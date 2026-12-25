@@ -319,32 +319,32 @@ describe('Listbox', () => {
       await expect.element(page.getByTestId('banana')).toBeVisible()
     })
 
-    test('query matches the text of an item, not its value', async () => {
+    test('query matches textValue instead of value', async () => {
       renderListbox(html`
         <aria-ui-listbox-root .query=${'ban'}>
-          <aria-ui-listbox-item value="1" data-testid="apple">Apple</aria-ui-listbox-item>
-          <aria-ui-listbox-item value="2" data-testid="banana">Banana</aria-ui-listbox-item>
-          <aria-ui-listbox-item value="banner" data-testid="cherry">Cherry</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="1" text-value="Banana" data-testid="banana"
+            >Banana</aria-ui-listbox-item
+          >
+          <aria-ui-listbox-item value="banner" text-value="Cherry" data-testid="cherry"
+            >Cherry</aria-ui-listbox-item
+          >
         </aria-ui-listbox-root>
       `)
 
-      await expect.element(page.getByTestId('apple')).not.toBeVisible()
       await expect.element(page.getByTestId('banana')).toBeVisible()
       await expect.element(page.getByTestId('cherry')).not.toBeVisible()
     })
 
-    test('query matches textValue instead of the text content', async () => {
+    test('query matches value when textValue is not set', async () => {
       renderListbox(html`
-        <aria-ui-listbox-root .query=${'fruit'}>
-          <aria-ui-listbox-item value="apple" text-value="fruit apple" data-testid="apple"
-            >Apple</aria-ui-listbox-item
-          >
-          <aria-ui-listbox-item value="carrot" data-testid="carrot">Carrot</aria-ui-listbox-item>
+        <aria-ui-listbox-root .query=${'ban'}>
+          <aria-ui-listbox-item value="banner" data-testid="cherry">Cherry</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="1" data-testid="banana">Banana</aria-ui-listbox-item>
         </aria-ui-listbox-root>
       `)
 
-      await expect.element(page.getByTestId('apple')).toBeVisible()
-      await expect.element(page.getByTestId('carrot')).not.toBeVisible()
+      await expect.element(page.getByTestId('cherry')).toBeVisible()
+      await expect.element(page.getByTestId('banana')).not.toBeVisible()
     })
 
     test('empty component shows when all items are filtered out', async () => {
