@@ -130,7 +130,9 @@ describe('position', () => {
     stop = position(floating, reference, {
       placement: 'bottom',
       hide: true,
-      onHiddenChange: (hidden) => changes.push(hidden),
+      onHiddenChange: (hidden) => {
+        changes.push(hidden)
+      },
     })
     await expect.poll(() => floating.style.transform).toMatch(/translate\(/)
     expect(changes).toEqual([])
