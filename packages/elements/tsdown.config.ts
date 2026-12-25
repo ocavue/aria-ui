@@ -10,7 +10,6 @@ export default defineConfig({
     './src/tooltip/index.ts',
   ],
   platform: 'browser',
-  target: 'es2021',
   // TODO: resolver should work without explicitly setting to "tsc"
   dts: { build: true, incremental: true, resolver: 'tsc' },
 })
