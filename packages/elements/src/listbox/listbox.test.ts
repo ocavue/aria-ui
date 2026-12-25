@@ -1,3 +1,4 @@
+import { checkPattern } from '@ui-sdk/core/testing'
 import { html, render, type TemplateResult } from 'lit-html'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { page, type Locator } from 'vitest/browser'
@@ -379,6 +380,30 @@ describe('Listbox', () => {
       // Re-enabling restores the auto-highlight on the first item.
       root.disabled = false
       await expect.element(page.getByTestId('apple')).toHaveAttribute('data-highlighted', '')
+    })
+  })
+
+  describe('APG pattern', () => {
+    test.fails('single-select listbox matches the listbox pattern', async () => {
+      const container = renderListbox(html`
+        <aria-ui-listbox-root aria-label="Fruits">
+          <aria-ui-listbox-item value="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana">Banana</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="cherry">Cherry</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+      await checkPattern(container, 'listbox')
+    })
+
+    test.fails('multi-select listbox matches the listbox pattern', async () => {
+      const container = renderListbox(html`
+        <aria-ui-listbox-root aria-label="Fruits" .multiple=${true}>
+          <aria-ui-listbox-item value="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana">Banana</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="cherry">Cherry</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+      await checkPattern(container, 'listbox')
     })
   })
 })
