@@ -84,6 +84,43 @@ describe('Listbox', () => {
       expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ detail: 'apple' }))
     })
 
+    test('clicking another item moves the selection', async () => {
+      const container = renderListbox(html`
+        <aria-ui-listbox-root>
+          <aria-ui-listbox-item value="apple" data-testid="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana" data-testid="banana">Banana</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+
+      const onValueChange = vi.fn()
+      const root = container.querySelector('aria-ui-listbox-root') as HTMLElement & {
+        value: string
+      }
+      root.addEventListener('valueChange', onValueChange)
+
+      await page.getByTestId('apple').click()
+      await page.getByTestId('banana').click()
+      await expect.element(page.getByTestId('apple')).toHaveAttribute('aria-selected', 'false')
+      await expect.element(page.getByTestId('banana')).toHaveAttribute('aria-selected', 'true')
+      expect(root.value).toBe('banana')
+      expect(onValueChange).toHaveBeenLastCalledWith(expect.objectContaining({ detail: 'banana' }))
+    })
+
+    test('clicking selected item deselects it', async () => {
+      renderListbox(html`
+        <aria-ui-listbox-root>
+          <aria-ui-listbox-item value="apple" data-testid="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana" data-testid="banana">Banana</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+
+      await page.getByTestId('apple').click()
+      await expect.element(page.getByTestId('apple')).toHaveAttribute('aria-selected', 'true')
+
+      await page.getByTestId('apple').click()
+      await expect.element(page.getByTestId('apple')).toHaveAttribute('aria-selected', 'false')
+    })
+
     test('value prop sets initial selection', async () => {
       renderListbox(html`
         <aria-ui-listbox-root .value=${'banana'}>
@@ -169,6 +206,41 @@ describe('Listbox', () => {
       await expect.element(page.getByTestId('cherry')).toHaveAttribute('data-highlighted', '')
     })
 
+    test('arrow keys stop at the first and last item by default', async () => {
+      renderListbox(html`
+        <aria-ui-listbox-root data-testid="root">
+          <aria-ui-listbox-item value="apple" data-testid="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana" data-testid="banana">Banana</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+
+      const root = page.getByTestId('root')
+      focus(root)
+      pressKey(root, 'ArrowUp')
+      await expect.element(page.getByTestId('apple')).toHaveAttribute('data-highlighted', '')
+
+      pressKey(root, 'ArrowDown')
+      pressKey(root, 'ArrowDown')
+      await expect.element(page.getByTestId('banana')).toHaveAttribute('data-highlighted', '')
+    })
+
+    test('arrow keys wrap around with loop', async () => {
+      renderListbox(html`
+        <aria-ui-listbox-root .loop=${true} data-testid="root">
+          <aria-ui-listbox-item value="apple" data-testid="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana" data-testid="banana">Banana</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+
+      const root = page.getByTestId('root')
+      focus(root)
+      pressKey(root, 'ArrowUp')
+      await expect.element(page.getByTestId('banana')).toHaveAttribute('data-highlighted', '')
+
+      pressKey(root, 'ArrowDown')
+      await expect.element(page.getByTestId('apple')).toHaveAttribute('data-highlighted', '')
+    })
+
     test('Home key moves to first item', async () => {
       renderListbox(html`
         <aria-ui-listbox-root data-testid="root">
@@ -183,6 +255,79 @@ describe('Listbox', () => {
       pressKey(root, 'End')
       pressKey(root, 'Home')
 
+      await expect.element(page.getByTestId('apple')).toHaveAttribute('data-highlighted', '')
+    })
+
+    test('root points aria-activedescendant at the highlighted item', async () => {
+      renderListbox(html`
+        <aria-ui-listbox-root data-testid="root">
+          <aria-ui-listbox-item value="apple" data-testid="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana" id="banana">Banana</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+
+      const root = page.getByTestId('root')
+      await expect.element(root).not.toHaveAttribute('aria-activedescendant')
+
+      focus(root)
+      const appleId = page.getByTestId('apple').element().id
+      expect(appleId).not.toBe('')
+      await expect.element(root).toHaveAttribute('aria-activedescendant', appleId)
+
+      pressKey(root, 'End')
+      await expect.element(root).toHaveAttribute('aria-activedescendant', 'banana')
+
+      pressKey(root, 'Home')
+      await expect.element(root).toHaveAttribute('aria-activedescendant', appleId)
+    })
+
+    test('typing a character highlights the next item that starts with it', async () => {
+      renderListbox(html`
+        <aria-ui-listbox-root data-testid="root">
+          <aria-ui-listbox-item value="1" data-testid="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="2" data-testid="banana">Banana</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="3" data-testid="blueberry">Blueberry</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+
+      const root = page.getByTestId('root')
+      focus(root)
+      pressKey(root, 'b')
+      await expect.element(page.getByTestId('banana')).toHaveAttribute('data-highlighted', '')
+      pressKey(root, 'l')
+      await expect.element(page.getByTestId('blueberry')).toHaveAttribute('data-highlighted', '')
+    })
+
+    test('typing in an input inside the listbox does not move the highlight', async () => {
+      renderListbox(html`
+        <aria-ui-listbox-root .autoHighlight=${true}>
+          <input data-testid="input" />
+          <aria-ui-listbox-item value="apple" data-testid="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana" data-testid="banana">Banana</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+
+      await expect.element(page.getByTestId('apple')).toHaveAttribute('data-highlighted', '')
+      const input = page.getByTestId('input')
+      pressKey(input, 'b')
+      pressKey(input, 'ArrowDown')
+      pressKey(input, 'ArrowUp')
+      await expect.element(page.getByTestId('apple')).toHaveAttribute('data-highlighted', '')
+    })
+
+    test('typing does not move the highlight when eventTarget is set', async () => {
+      const eventTarget = new EventTarget()
+      renderListbox(html`
+        <aria-ui-listbox-root .eventTarget=${eventTarget} .autoHighlight=${true}>
+          <aria-ui-listbox-item value="apple" data-testid="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana" data-testid="banana">Banana</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+
+      await expect.element(page.getByTestId('apple')).toHaveAttribute('data-highlighted', '')
+      eventTarget.dispatchEvent(new KeyboardEvent('keydown', { key: 'b' }))
+      eventTarget.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }))
+      eventTarget.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }))
       await expect.element(page.getByTestId('apple')).toHaveAttribute('data-highlighted', '')
     })
 
@@ -267,6 +412,22 @@ describe('Listbox', () => {
       `)
 
       await expect.element(page.getByTestId('empty')).not.toBeVisible()
+    })
+
+    test('query matches textValue instead of value', async () => {
+      renderListbox(html`
+        <aria-ui-listbox-root .query=${'ban'}>
+          <aria-ui-listbox-item value="1" text-value="Banana" data-testid="banana"
+            >Banana</aria-ui-listbox-item
+          >
+          <aria-ui-listbox-item value="banner" text-value="Cherry" data-testid="cherry"
+            >Cherry</aria-ui-listbox-item
+          >
+        </aria-ui-listbox-root>
+      `)
+
+      await expect.element(page.getByTestId('banana')).toBeVisible()
+      await expect.element(page.getByTestId('cherry')).not.toBeVisible()
     })
   })
 
@@ -385,7 +546,7 @@ describe('Listbox', () => {
   })
 
   describe('APG pattern', () => {
-    test.fails('single-select listbox matches the listbox pattern', async () => {
+    test('single-select listbox matches the listbox pattern', async () => {
       const container = renderListbox(html`
         <aria-ui-listbox-root aria-label="Fruits">
           <aria-ui-listbox-item value="apple">Apple</aria-ui-listbox-item>
@@ -396,7 +557,7 @@ describe('Listbox', () => {
       await checkPattern(container, 'listbox')
     })
 
-    test.fails('multi-select listbox matches the listbox pattern', async () => {
+    test('multi-select listbox matches the listbox pattern', async () => {
       const container = renderListbox(html`
         <aria-ui-listbox-root aria-label="Fruits" .multiple=${true}>
           <aria-ui-listbox-item value="apple">Apple</aria-ui-listbox-item>

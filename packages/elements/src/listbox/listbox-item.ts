@@ -8,7 +8,12 @@ import {
   useEffect,
   type State,
 } from '@aria-ui/core'
-import { setupCollectionItem, useAriaSelected, useEventListener } from '@aria-ui/utils'
+import {
+  setupCollectionItem,
+  useAriaSelected,
+  useElementId,
+  useEventListener,
+} from '@aria-ui/utils'
 
 import { SelectEvent } from '../events/index.ts'
 
@@ -23,6 +28,14 @@ export interface ListboxItemProps {
    * @default ""
    */
   value: string
+
+  /**
+   * The text that the filter matches against. If not provided, the filter
+   * matches `value`.
+   *
+   * @default ""
+   */
+  textValue: string
 
   /**
    * Whether this option is disabled.
@@ -44,6 +57,7 @@ export interface ListboxItemEvents {
  */
 export const ListboxItemPropsDeclaration = defineProps<ListboxItemProps>({
   value: { default: '', attribute: 'value', type: 'string' },
+  textValue: { default: '', attribute: 'text-value', type: 'string' },
   disabled: { default: false, attribute: 'disabled', type: 'boolean' },
 })
 
@@ -55,6 +69,8 @@ export function setupListboxItem(host: HostElement, props: State<ListboxItemProp
     host.role = 'option'
   })
 
+  useElementId(host)
+
   const getStore = ListboxStoreContext.consume(host)
 
   const getVisible = computed(() => {
@@ -64,7 +80,7 @@ export function setupListboxItem(host: HostElement, props: State<ListboxItemProp
     const query = store.getQuery()
     const filter = store.getFilter()
 
-    const value = props.value.get()
+    const value = props.textValue.get() || props.value.get()
     return filter ? filter({ value, query }) : true
   })
 
@@ -89,7 +105,14 @@ export function setupListboxItem(host: HostElement, props: State<ListboxItemProp
     store.setHighlightedValue(value)
 
     const current = store.selectedValues.get()
-    const next = current.includes(value) ? current.filter((v) => v !== value) : [...current, value]
+    let next: string[]
+    if (current.includes(value)) {
+      next = current.filter((v) => v !== value)
+    } else if (store.getMultiple()) {
+      next = [...current, value]
+    } else {
+      next = [value]
+    }
     store.emitSelectionChange(next)
     host.dispatchEvent(new SelectEvent(value))
   })

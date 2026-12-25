@@ -6,6 +6,6 @@ export default defineConfig({
   format: 'esm',
   target: 'es2020',
   clean: true,
-  dts: { build: true },
-  external: ['typescript'],
+  dts: { tsc: { build: true } },
+  deps: { neverBundle: ['typescript'] },
 })
