@@ -6,9 +6,25 @@ import { defu } from 'defu'
 const debug = !!process.env.debug && !process.env.CI
 
 /**
+ * @returns {'chromium' | 'firefox' | 'webkit'}
+ */
+function resolveBrowserName() {
+  const name = process.env.ARIA_UI_TEST_BROWSER
+  if (!name) {
+    return 'chromium'
+  } else if (name === 'chromium' || name === 'firefox' || name === 'webkit') {
+    return name
+  } else {
+    throw new Error(`Unsupported browser: ${name}`)
+  }
+}
+
+/**
  * @returns {import('vitest/config').UserWorkspaceConfig}
  */
 function getDefaultConfig() {
+  const browserName = resolveBrowserName()
+
   return {
     resolve: {
       conditions: ['aria-ui-source'],
@@ -28,6 +44,8 @@ function getDefaultConfig() {
           contextOptions: {
             reducedMotion: 'reduce',
             hasTouch: true,
+            permissions:
+              browserName === 'chromium' ? ['clipboard-read', 'clipboard-write'] : undefined,
           },
         }),
         headless: !debug,
@@ -38,13 +56,7 @@ function getDefaultConfig() {
         screenshotFailures: debug,
         instances: [
           {
-            browser: 'chromium',
-          },
-          {
-            browser: 'firefox',
-          },
-          {
-            browser: 'webkit',
+            browser: browserName,
           },
         ],
       },

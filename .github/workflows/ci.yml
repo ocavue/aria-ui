@@ -39,14 +39,22 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    name: test-${{ matrix.browser }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/setup
 
-      - name: Install Playwright
-        run: node_modules/.bin/playwright install --with-deps chromium firefox webkit
+      - name: Install
+        run: pnpm run test:install:${{ matrix.browser }} --with-deps
 
       - name: Test
         run: pnpm run test
+        env:
+          ARIA_UI_TEST_BROWSER: ${{ matrix.browser }}
