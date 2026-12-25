@@ -263,6 +263,23 @@ describe('Listbox', () => {
       await expect.element(page.getByTestId('blueberry')).toHaveAttribute('data-highlighted', '')
     })
 
+    test('typing in an input inside the listbox does not move the highlight', async () => {
+      renderListbox(html`
+        <aria-ui-listbox-root .autoHighlight=${true}>
+          <input data-testid="input" />
+          <aria-ui-listbox-item value="apple" data-testid="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana" data-testid="banana">Banana</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+
+      await expect.element(page.getByTestId('apple')).toHaveAttribute('data-highlighted', '')
+      const input = page.getByTestId('input')
+      pressKey(input, 'b')
+      pressKey(input, 'ArrowDown')
+      pressKey(input, 'ArrowUp')
+      await expect.element(page.getByTestId('apple')).toHaveAttribute('data-highlighted', '')
+    })
+
     test('typing does not move the highlight when eventTarget is set', async () => {
       const eventTarget = new EventTarget()
       renderListbox(html`

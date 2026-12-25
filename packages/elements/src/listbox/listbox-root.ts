@@ -275,7 +275,7 @@ export function setupListboxRoot(host: HostElement, props: State<ListboxRootProp
         return
       }
       default: {
-        if (props.eventTarget.get()) return
+        if (props.eventTarget.get() || event.target !== host) return
         if (typeahead.handleKeydown(event, store)) {
           updateScroll()
         }
