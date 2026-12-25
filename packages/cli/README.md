@@ -25,7 +25,7 @@ pnpm add -D @aria-ui/cli
 ## CLI usage
 
 ```bash
-npx aria-ui build \
+npx aria-ui \
   --tsconfig ./tsconfig.json \
   --entry node_modules/@aria-ui/elements/src/listbox/index.ts \
   --output ./src/components/listbox \
