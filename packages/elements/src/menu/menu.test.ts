@@ -314,9 +314,37 @@ describe('Menu', () => {
       await openMenu()
       const { popup } = getMenu()
       pressKey(popup, 'c')
-      await expect.element(page.getByTestId('cut')).toHaveAttribute('data-highlighted', '')
-      pressKey(popup, 'o')
       await expect.element(page.getByTestId('copy')).toHaveAttribute('data-highlighted', '')
+      pressKey(popup, 'u')
+      await expect.element(page.getByTestId('cut')).toHaveAttribute('data-highlighted', '')
+    })
+
+    test('typing the same character again moves to the next match', async () => {
+      renderMenu()
+      await openMenu()
+      const { popup } = getMenu()
+      await expect.element(page.getByTestId('cut')).toHaveAttribute('data-highlighted', '')
+      pressKey(popup, 'c')
+      await expect.element(page.getByTestId('copy')).toHaveAttribute('data-highlighted', '')
+      pressKey(popup, 'c')
+      await expect.element(page.getByTestId('cut')).toHaveAttribute('data-highlighted', '')
+    })
+
+    test('typing matches the text of an item, not its value', async () => {
+      renderMenu(html`
+        <aria-ui-menu-root>
+          <aria-ui-menu-trigger tabindex="0" data-testid="trigger">Open</aria-ui-menu-trigger>
+          <aria-ui-menu-positioner>
+            <aria-ui-menu-popup data-testid="popup">
+              <aria-ui-menu-item value="item-1" data-testid="cut">Cut</aria-ui-menu-item>
+              <aria-ui-menu-item value="item-2" data-testid="paste">Paste</aria-ui-menu-item>
+            </aria-ui-menu-popup>
+          </aria-ui-menu-positioner>
+        </aria-ui-menu-root>
+      `)
+      await openMenu()
+      pressKey(getMenu().popup, 'p')
+      await expect.element(page.getByTestId('paste')).toHaveAttribute('data-highlighted', '')
     })
   })
 
@@ -583,6 +611,20 @@ describe('Menu', () => {
       await expect.element(page.getByTestId('email')).toHaveAttribute('data-highlighted', '')
       pressKey(subPopup, 'ArrowDown')
       await expect.element(page.getByTestId('slack')).toHaveAttribute('data-highlighted', '')
+    })
+
+    test('typing in a submenu and then in its parent menu matches each menu on its own', async () => {
+      renderMenu(SUBMENU_TEMPLATE)
+      await openMenu()
+      const { popup } = getMenu()
+      const { popup: subPopup } = getSubmenu()
+      pressKey(popup, 'ArrowDown')
+      pressKey(popup, 'ArrowRight')
+      await expect.element(page.getByTestId('email')).toHaveAttribute('data-highlighted', '')
+      pressKey(subPopup, 's')
+      await expect.element(page.getByTestId('slack')).toHaveAttribute('data-highlighted', '')
+      pressKey(popup, 'd')
+      await expect.element(page.getByTestId('delete')).toHaveAttribute('data-highlighted', '')
     })
 
     test('ArrowRight on non-submenu-trigger item does nothing', async () => {

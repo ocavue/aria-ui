@@ -9,6 +9,7 @@ import {
   type State,
 } from '@aria-ui/core'
 import {
+  createTypeahead,
   getAriaHasPopup,
   handleCollectionNavigation,
   useAriaActivedescendant,
@@ -19,7 +20,7 @@ import { isHTMLElement } from '@zag-js/dom-query'
 
 import { setupOverlayPopup } from '../overlay/index.ts'
 
-import { closeMenuTree, MenuStoreContext, type MenuStore } from './menu-store.ts'
+import { closeMenuTree, MenuStoreContext } from './menu-store.ts'
 
 export interface MenuPopupProps {
   /**
@@ -45,6 +46,7 @@ export function setupMenuPopup(host: HostElement, props: State<MenuPopupProps>) 
   const getMenuStore = MenuStoreContext.consume(host)
   const getOverlayStore = computed(() => getMenuStore()?.overlayStore)
   const id = useElementId(host)
+  const typeahead = createTypeahead()
 
   useEffect(host, () => {
     getOverlayStore()?.setPopupId(id)
@@ -82,7 +84,7 @@ export function setupMenuPopup(host: HostElement, props: State<MenuPopupProps>) 
     const open = overlayStore.getIsOpen()
 
     if (open) {
-      resetTypeahead()
+      typeahead.reset()
       const id = requestAnimationFrame(() => {
         host.focus()
         const collection = menuStore.getCollection()
@@ -156,9 +158,8 @@ export function setupMenuPopup(host: HostElement, props: State<MenuPopupProps>) 
       }
 
       default: {
-        if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        if (typeahead.handleKeydown(event, menuStore)) {
           event.stopPropagation()
-          handleTypeahead(event.key, menuStore)
         }
         return
       }
@@ -218,37 +219,6 @@ export function setupMenuPopup(host: HostElement, props: State<MenuPopupProps>) 
       },
     })
   })
-}
-
-let typeaheadBuffer = ''
-let typeaheadTimer: ReturnType<typeof setTimeout> | undefined
-const TYPEAHEAD_TIMEOUT = 500
-
-function resetTypeahead() {
-  typeaheadBuffer = ''
-  if (typeaheadTimer) {
-    clearTimeout(typeaheadTimer)
-    typeaheadTimer = undefined
-  }
-}
-
-function handleTypeahead(char: string, menuStore: MenuStore) {
-  if (typeaheadTimer) clearTimeout(typeaheadTimer)
-
-  typeaheadBuffer += char.toLowerCase()
-  typeaheadTimer = setTimeout(() => {
-    typeaheadBuffer = ''
-  }, TYPEAHEAD_TIMEOUT)
-
-  const collection = menuStore.getCollection()
-  const values = collection.getValues()
-
-  for (const value of values) {
-    if (value.toLowerCase().startsWith(typeaheadBuffer)) {
-      menuStore.setHighlightedValue(value)
-      break
-    }
-  }
 }
 
 /**
