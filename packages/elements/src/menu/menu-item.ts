@@ -42,7 +42,7 @@ export interface MenuItemProps {
  */
 export const MenuItemPropsDeclaration = /* @__PURE__ */ defineProps<MenuItemProps>({
   value: { default: '', attribute: 'value', type: 'string' },
-  disabled: { default: false, attribute: 'disabled', type: 'boolean' },
+  disabled: { default: false, attribute: 'disabled', type: 'boolean', reflect: true },
   closeOnSelect: { default: true, attribute: 'close-on-select', type: 'boolean' },
 })
 

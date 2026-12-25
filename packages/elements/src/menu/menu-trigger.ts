@@ -36,6 +36,7 @@ export const MenuTriggerPropsDeclaration = /* @__PURE__ */ defineProps<MenuTrigg
     default: false,
     attribute: 'disabled',
     type: 'boolean',
+    reflect: true,
   },
 })
 

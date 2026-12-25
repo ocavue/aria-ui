@@ -127,7 +127,7 @@ export const ListboxRootPropsDeclaration = defineProps<ListboxRootProps>({
   value: { default: '', attribute: 'value', type: 'string' },
   values: { default: [], attribute: 'values', type: 'json' },
   multiple: { default: false, attribute: 'multiple', type: 'boolean' },
-  disabled: { default: false, attribute: 'disabled', type: 'boolean' },
+  disabled: { default: false, attribute: 'disabled', type: 'boolean', reflect: true },
   orientation: {
     default: 'vertical',
     attribute: 'orientation',

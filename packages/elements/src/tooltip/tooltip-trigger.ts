@@ -42,6 +42,7 @@ export const TooltipTriggerPropsDeclaration = /* @__PURE__ */ defineProps<Toolti
     default: false,
     attribute: 'disabled',
     type: 'boolean',
+    reflect: true,
   },
   openDelay: {
     default: 600,

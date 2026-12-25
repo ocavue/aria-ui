@@ -55,6 +55,7 @@ export const PopoverTriggerPropsDeclaration = /* @__PURE__ */ defineProps<Popove
     default: false,
     attribute: 'disabled',
     type: 'boolean',
+    reflect: true,
   },
   openOnHover: {
     default: false,

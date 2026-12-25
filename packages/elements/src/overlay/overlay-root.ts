@@ -39,11 +39,13 @@ export const OverlayRootPropsDeclaration: PropsDeclaration<OverlayRootProps> =
       default: null,
       attribute: 'open',
       type: 'json',
+      reflect: true,
     },
     disabled: {
       default: false,
       attribute: 'disabled',
       type: 'boolean',
+      reflect: true,
     },
   })
 

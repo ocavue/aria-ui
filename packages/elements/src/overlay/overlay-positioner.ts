@@ -172,7 +172,7 @@ export interface OverlayPositionerProps {
 export const OverlayPositionerPropsDeclaration =
   /* @__PURE__ */ defineProps<OverlayPositionerProps>({
     strategy: { default: 'absolute', attribute: 'strategy', type: 'string' },
-    placement: { default: 'top', attribute: 'placement', type: 'string' },
+    placement: { default: 'top', attribute: 'placement', type: 'string', reflect: true },
     autoUpdate: { default: true, attribute: false },
     hoist: { default: true, attribute: 'hoist', type: 'boolean' },
     offset: { default: 6, attribute: false },

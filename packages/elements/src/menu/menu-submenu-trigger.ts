@@ -39,7 +39,7 @@ export interface MenuSubmenuTriggerProps {
 export const MenuSubmenuTriggerPropsDeclaration =
   /* @__PURE__ */ defineProps<MenuSubmenuTriggerProps>({
     value: { default: '', attribute: 'value', type: 'string' },
-    disabled: { default: false, attribute: 'disabled', type: 'boolean' },
+    disabled: { default: false, attribute: 'disabled', type: 'boolean', reflect: true },
   })
 
 /**
