@@ -54,6 +54,100 @@ describe('Context', () => {
     expect(consumer.value).toBe('hello')
   })
 
+  it('should clear the value when the consumer moves out of the provider', () => {
+    const ctx = createContext<string>(`test-${getId()}`)
+    const providerTag = `test-provider-${getId()}`
+    const consumerTag = `test-consumer-${getId()}`
+
+    customElements.define(
+      providerTag,
+      class extends HostElement {
+        constructor() {
+          super()
+          ctx.provide(this, 'hello')
+        }
+      },
+    )
+
+    customElements.define(
+      consumerTag,
+      class extends HostElement {
+        value: string | undefined
+        constructor() {
+          super()
+          const getValue = ctx.consume(this)
+          useEffect(this, () => {
+            this.value = getValue()
+          })
+        }
+      },
+    )
+
+    const provider = document.createElement(providerTag)
+    const consumer = document.createElement(consumerTag) as HostElement & {
+      value: string | undefined
+    }
+    provider.appendChild(consumer)
+    document.body.appendChild(provider)
+    expect(consumer.value).toBe('hello')
+
+    document.body.appendChild(consumer)
+    expect(consumer.value).toBe(undefined)
+
+    provider.appendChild(consumer)
+    expect(consumer.value).toBe('hello')
+  })
+
+  it('should keep the value of the nearest provider when the consumer moves inside it', () => {
+    const ctx = createContext<string>(`test-${getId()}`)
+    const providerTag = `test-provider-${getId()}`
+    const consumerTag = `test-consumer-${getId()}`
+
+    customElements.define(
+      providerTag,
+      class extends HostElement {
+        constructor() {
+          super()
+          ctx.provide(this, this.getAttribute('value') ?? '')
+        }
+      },
+    )
+
+    customElements.define(
+      consumerTag,
+      class extends HostElement {
+        value: string | undefined
+        constructor() {
+          super()
+          const getValue = ctx.consume(this)
+          useEffect(this, () => {
+            this.value = getValue()
+          })
+        }
+      },
+    )
+
+    const container = document.createElement('div')
+    container.innerHTML = `
+      <${providerTag} value="outer">
+        <${providerTag} value="inner" data-testid="inner">
+          <${consumerTag} data-testid="first"></${consumerTag}>
+          <${consumerTag} data-testid="second"></${consumerTag}>
+        </${providerTag}>
+      </${providerTag}>
+    `
+    document.body.appendChild(container)
+
+    const inner = page.getByTestId('inner').element()
+    const first = page.getByTestId('first').element() as HostElement & {
+      value: string | undefined
+    }
+    expect(first.value).toBe('inner')
+
+    inner.appendChild(first)
+    expect(first.value).toBe('inner')
+  })
+
   it('should work with multiple element types pre-rendered via innerHTML', async () => {
     const ctx = createContext<{ getValue: () => string }>(`test-${getId()}`)
     const rootTag = `test-root-${getId()}`
