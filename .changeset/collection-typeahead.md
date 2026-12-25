@@ -1,5 +1,6 @@
 ---
 '@aria-ui/elements': minor
+'@aria-ui/utils': patch
 ---
 
 `<aria-ui-listbox-root>` now supports typeahead: typing a character highlights the next item whose text starts with it. Typeahead is off when `eventTarget` is set.
