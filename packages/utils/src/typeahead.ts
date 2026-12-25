@@ -26,7 +26,6 @@ export function createTypeahead(): Typeahead {
   const handleKeydown = (event: KeyboardEvent, store: CollectionStore): boolean => {
     const key = event.key
     if (key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return false
-    if (key === ' ' && !buffer) return false
 
     clearTimeout(timer)
     timer = setTimeout(reset, TYPEAHEAD_TIMEOUT_MS)
