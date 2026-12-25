@@ -1,4 +1,4 @@
-import { getId } from '@ocavue/utils'
+import { getId, noop } from '@ocavue/utils'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { defineCustomElement } from './define-custom-element.ts'
@@ -16,7 +16,7 @@ describe('attribute', () => {
   })
 
   function createElement() {
-    const TestElement = defineCustomElement<Props>(() => {}, PropsDeclaration)
+    const TestElement = defineCustomElement<Props>(noop, PropsDeclaration)
     const tagName = `test-attribute-${getId()}`
     customElements.define(tagName, TestElement)
     const element = document.createElement(tagName) as InstanceType<typeof TestElement>
