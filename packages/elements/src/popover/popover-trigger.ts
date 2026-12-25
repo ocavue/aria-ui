@@ -84,7 +84,14 @@ export function setupPopoverTrigger(host: HostElement, props: State<PopoverTrigg
 
   usePress(host, () => {
     if (getDisabled()) return
-    getStore()?.requestOpenToggle()
+    const store = getStore()
+    if (!store) return
+    store.setIsOpenedByHover(false)
+    store.requestOpenToggle()
+  })
+
+  useEffect(host, () => {
+    if (!getOpen()) getStore()?.setIsOpenedByHover(false)
   })
 
   // Handle hover interactions
@@ -100,7 +107,10 @@ export function setupPopoverTrigger(host: HostElement, props: State<PopoverTrigg
     return useHover(host, {
       openDelay,
       closeDelay,
-      onOpen: () => store.requestOpenChange(true),
+      onOpen: () => {
+        if (!store.getIsOpen()) store.setIsOpenedByHover(true)
+        store.requestOpenChange(true)
+      },
       onClose: () => store.requestOpenChange(false),
     })
   })

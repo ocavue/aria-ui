@@ -1,5 +1,11 @@
 import type { HostElement } from '@aria-ui/core'
-import { defineCustomElement, defineProps, registerCustomElement, type State } from '@aria-ui/core'
+import {
+  createSignal,
+  defineCustomElement,
+  defineProps,
+  registerCustomElement,
+  type State,
+} from '@aria-ui/core'
 
 import { OpenChangeCompleteEvent } from '../overlay/open-change-complete-event.ts'
 import { OpenChangeEvent } from '../overlay/open-change-event.ts'
@@ -50,8 +56,13 @@ export interface PopoverRootEvents {
  * @internal
  */
 export function setupPopoverRoot(host: HostElement, props: State<PopoverRootProps>) {
-  const store = useOverlayStore(host, props)
-  PopoverStoreContext.provide(host, store)
+  const overlayStore = useOverlayStore(host, props)
+  const isOpenedByHover = createSignal(false)
+  PopoverStoreContext.provide(host, {
+    ...overlayStore,
+    getIsOpenedByHover: isOpenedByHover.get,
+    setIsOpenedByHover: isOpenedByHover.set,
+  })
 }
 
 /**

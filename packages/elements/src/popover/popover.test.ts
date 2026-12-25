@@ -183,6 +183,108 @@ function runTests() {
     })
   })
 
+  describe('Focus', () => {
+    test('opening moves focus to the first tabbable element in the popup', async () => {
+      renderPopover(html`
+        <aria-ui-popover-root>
+          <aria-ui-popover-trigger data-testid="trigger">Trigger</aria-ui-popover-trigger>
+          <aria-ui-popover-positioner>
+            <aria-ui-popover-popup data-testid="popup">
+              <button disabled>Disabled</button>
+              <button data-testid="copy">Copy link</button>
+            </aria-ui-popover-popup>
+          </aria-ui-popover-positioner>
+        </aria-ui-popover-root>
+      `)
+
+      await getPopover().trigger.click()
+      await expect.element(page.getByTestId('copy')).toHaveFocus()
+    })
+
+    test('opening moves focus to the popup when it has no tabbable element', async () => {
+      renderPopover(POPOVER_TEMPLATE)
+
+      const { trigger, popup } = getPopover()
+      await trigger.click()
+      await expect.element(popup).toHaveFocus()
+    })
+
+    test('closing returns focus to the element that had it before', async () => {
+      const container = renderPopover(html`
+        <aria-ui-popover-root>
+          <aria-ui-popover-trigger>
+            <button data-testid="trigger">Trigger</button>
+          </aria-ui-popover-trigger>
+          <aria-ui-popover-positioner>
+            <aria-ui-popover-popup data-testid="popup">
+              <button data-testid="copy">Copy link</button>
+            </aria-ui-popover-popup>
+          </aria-ui-popover-positioner>
+        </aria-ui-popover-root>
+      `)
+
+      const { trigger, popup } = getPopover()
+      await trigger.click()
+      await expect.element(page.getByTestId('copy')).toHaveFocus()
+
+      const rootElement = container.querySelector('aria-ui-popover-root')!
+      rootElement.open = false
+      await expect.element(popup).not.toBeVisible()
+      await expect.element(trigger).toHaveFocus()
+    })
+
+    test('closing keeps focus on an element outside the popup', async () => {
+      const container = renderPopover(html`
+        <input data-testid="outside" aria-label="Outside" />
+        <aria-ui-popover-root>
+          <aria-ui-popover-trigger>
+            <button data-testid="trigger">Trigger</button>
+          </aria-ui-popover-trigger>
+          <aria-ui-popover-positioner>
+            <aria-ui-popover-popup data-testid="popup">
+              <button data-testid="copy">Copy link</button>
+            </aria-ui-popover-popup>
+          </aria-ui-popover-positioner>
+        </aria-ui-popover-root>
+      `)
+
+      const { trigger, popup } = getPopover()
+      await trigger.click()
+      await expect.element(page.getByTestId('copy')).toHaveFocus()
+
+      const outside = page.getByTestId('outside')
+      outside.element().focus()
+      const rootElement = container.querySelector('aria-ui-popover-root')!
+      rootElement.open = false
+      await expect.element(popup).not.toBeVisible()
+      await expect.element(outside).toHaveFocus()
+    })
+
+    test('opening on hover keeps focus where it is', async () => {
+      const onOpenChangeComplete = vi.fn()
+      renderPopover(html`
+        <input data-testid="outside" aria-label="Outside" />
+        <aria-ui-popover-root @openChangeComplete=${onOpenChangeComplete}>
+          <aria-ui-popover-trigger .openOnHover=${true} .delay=${0} data-testid="trigger">
+            Trigger
+          </aria-ui-popover-trigger>
+          <aria-ui-popover-positioner>
+            <aria-ui-popover-popup data-testid="popup">
+              <button>Copy link</button>
+            </aria-ui-popover-popup>
+          </aria-ui-popover-positioner>
+        </aria-ui-popover-root>
+      `)
+
+      const { trigger } = getPopover()
+      const outside = page.getByTestId('outside')
+      await outside.click()
+      await trigger.hover()
+      await vi.waitFor(() => expect(onOpenChangeComplete).toHaveBeenCalled())
+      await expect.element(outside).toHaveFocus()
+    })
+  })
+
   describe('Controlled Mode', () => {
     test('controlled open prop overrides internal state', async () => {
       const container = renderPopover(html`

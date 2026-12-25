@@ -18,13 +18,15 @@ import { trackDismissableElement } from '@zag-js/dismissable'
 import { isHTMLElement } from '@zag-js/dom-query'
 
 import { setupOverlayPopup } from '../overlay/index.ts'
+import { useOverlayFocus } from '../overlay/overlay-focus.ts'
 
 import { closeMenuTree, MenuStoreContext, type MenuStore } from './menu-store.ts'
 
 export interface MenuPopupProps {
   /**
    * By default, the MenuPopup element will listen for keydown events.
-   * You can pass a different element to listen for keydown events.
+   * You can pass a different element to listen for keydown events. In that
+   * case, the menu leaves the focus where it is when it opens and closes.
    *
    * @default null
    */
@@ -84,7 +86,6 @@ export function setupMenuPopup(host: HostElement, props: State<MenuPopupProps>) 
     if (open) {
       resetTypeahead()
       const id = requestAnimationFrame(() => {
-        host.focus()
         const collection = menuStore.getCollection()
         menuStore.setHighlightedValue(collection.first())
       })
@@ -219,6 +220,13 @@ export function setupMenuPopup(host: HostElement, props: State<MenuPopupProps>) 
       },
     })
   })
+
+  useOverlayFocus(
+    host,
+    getOverlayStore,
+    () => !props.eventTarget.get(),
+    () => host,
+  )
 }
 
 let typeaheadBuffer = ''

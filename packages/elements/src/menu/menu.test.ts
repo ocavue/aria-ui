@@ -299,6 +299,23 @@ describe('Menu', () => {
       pressKey(popup, 'Escape')
       await expect.element(popup).toHaveAttribute('data-state', 'closed')
     })
+
+    test('Escape returns focus to the trigger', async () => {
+      renderMenu()
+      await openMenu()
+      const { trigger, popup } = getMenu()
+      pressKey(popup, 'Escape')
+      await expect.element(trigger).toHaveFocus()
+    })
+
+    test('selecting an item returns focus to the trigger', async () => {
+      renderMenu()
+      await openMenu()
+      const { trigger, popup } = getMenu()
+      pressKey(popup, 'Enter')
+      await expect.element(popup).toHaveAttribute('data-state', 'closed')
+      await expect.element(trigger).toHaveFocus()
+    })
   })
 
   describe('Typeahead', () => {
@@ -404,6 +421,36 @@ describe('Menu', () => {
       // entire point of this test (it verifies the eventTarget forwarding).
       customTarget.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
       await expect.element(page.getByTestId('copy')).toHaveAttribute('data-highlighted', '')
+    })
+
+    test('focus stays on the focused element when the menu opens and closes', async () => {
+      const customTarget = document.createElement('input')
+      customTarget.dataset.testid = 'input'
+      customTarget.ariaLabel = 'Editor'
+      document.body.appendChild(customTarget)
+      customTarget.focus()
+
+      renderMenu(html`
+        <aria-ui-menu-root .defaultOpen=${true}>
+          <aria-ui-menu-trigger tabindex="0" data-testid="trigger">Open</aria-ui-menu-trigger>
+          <aria-ui-menu-positioner>
+            <aria-ui-menu-popup data-testid="popup" .eventTarget=${customTarget}>
+              <aria-ui-menu-item value="cut" data-testid="cut">Cut</aria-ui-menu-item>
+              <aria-ui-menu-item value="copy" data-testid="copy">Copy</aria-ui-menu-item>
+            </aria-ui-menu-popup>
+          </aria-ui-menu-positioner>
+        </aria-ui-menu-root>
+      `)
+
+      const { popup } = getMenu()
+      const input = page.getByTestId('input')
+      await expect.element(popup).toHaveAttribute('data-state', 'open')
+      await expect.element(page.getByTestId('cut')).toHaveAttribute('data-highlighted', '')
+      await expect.element(input).toHaveFocus()
+
+      customTarget.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+      await expect.element(popup).toHaveAttribute('data-state', 'closed')
+      await expect.element(input).toHaveFocus()
     })
   })
 
@@ -543,6 +590,20 @@ describe('Menu', () => {
       await expect.element(popup).toHaveAttribute('data-state', 'open')
     })
 
+    test('closing a submenu returns focus to the parent menu', async () => {
+      renderMenu(SUBMENU_TEMPLATE)
+      await openMenu()
+      const { popup } = getMenu()
+      const { popup: subPopup } = getSubmenu()
+      pressKey(popup, 'ArrowDown')
+      pressKey(popup, 'ArrowRight')
+      await expect.element(subPopup).toHaveFocus()
+      pressKey(subPopup, 'Escape')
+      await expect.element(popup).toHaveFocus()
+      pressKey(popup, 'ArrowDown')
+      await expect.element(page.getByTestId('delete')).toHaveAttribute('data-highlighted', '')
+    })
+
     test('clicking a regular item in submenu closes entire menu tree', async () => {
       renderMenu(SUBMENU_TEMPLATE)
       await openMenu()
@@ -627,13 +688,13 @@ describe('Menu', () => {
   })
 
   describe('APG pattern', () => {
-    test.fails('open menu matches the menu pattern', async () => {
+    test('open menu matches the menu pattern', async () => {
       const container = renderMenu()
       await openMenu()
       await checkPattern(container, 'menu')
     })
 
-    test.fails('open menu with a submenu matches the menu pattern', async () => {
+    test('open menu with a submenu matches the menu pattern', async () => {
       const container = renderMenu(SUBMENU_TEMPLATE)
       await openMenu()
       await checkPattern(container, 'menu')
