@@ -28,7 +28,6 @@ function getDefaultConfig() {
           contextOptions: {
             reducedMotion: 'reduce',
             hasTouch: true,
-            permissions: ['clipboard-read', 'clipboard-write'],
           },
         }),
         headless: !debug,
@@ -40,6 +39,12 @@ function getDefaultConfig() {
         instances: [
           {
             browser: 'chromium',
+          },
+          {
+            browser: 'firefox',
+          },
+          {
+            browser: 'webkit',
           },
         ],
       },

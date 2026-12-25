@@ -48,7 +48,7 @@ jobs:
       - uses: ./.github/actions/setup
 
       - name: Install Playwright
-        run: node_modules/.bin/playwright install
+        run: node_modules/.bin/playwright install --with-deps chromium firefox webkit
 
       - name: Test
         run: pnpm run test

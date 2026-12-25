@@ -42,6 +42,7 @@ async function openMenu() {
   const { trigger, popup } = getMenu()
   await trigger.click()
   await expect.element(popup).toHaveAttribute('data-state', 'open')
+  await expect.element(popup).toHaveFocus()
 }
 
 // The menu's keydown listener is attached to the popup host (see menu-popup.ts),
