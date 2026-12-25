@@ -744,28 +744,18 @@ function generateSolidComponentFile(
 
   const needsElement = hasProps || hasEvents
 
-  if (needsElement) {
-    sourceFile.addImportDeclaration({
-      moduleSpecifier: 'solid-js',
-      namedImports: ['createEffect', 'createSignal', 'merge', 'omit'],
-    })
-  }
+  sourceFile.addImportDeclaration({
+    moduleSpecifier: '@solidjs/web',
+    namedImports: ['dynamic', { name: 'JSX', isTypeOnly: true }],
+  })
 
   sourceFile.addImportDeclaration({
     moduleSpecifier: 'solid-js',
-    namedImports: ['Component'],
-    isTypeOnly: true,
-  })
-
-  sourceFile.addImportDeclaration({
-    moduleSpecifier: '@solidjs/web',
-    namedImports: ['JSX'],
-    isTypeOnly: true,
-  })
-
-  sourceFile.addImportDeclaration({
-    moduleSpecifier: '@solidjs/h',
-    defaultImport: 'h',
+    namedImports: [
+      'createComponent',
+      ...(needsElement ? ['createEffect', 'createSignal', 'merge', 'omit'] : []),
+      { name: 'Component', isTypeOnly: true },
+    ],
   })
   addWrapperImports(sourceFile, slots.imports)
 
@@ -822,7 +812,7 @@ function generateSolidComponentFile(
       bodyLines.push('  const ac = new AbortController()')
       for (const handler of eventHandlers) {
         bodyLines.push(
-          `  element.addEventListener('${handler.eventName}', (event: Event) => { (props.${handler.handlerName} as ((event: Event) => void) | undefined)?.(event) }, { signal: ac.signal })`,
+          `  element.addEventListener('${handler.eventName}', (event: Event) => { props.${handler.handlerName}?.(event as ${eventsTypeName}['${handler.eventName}']) }, { signal: ac.signal })`,
         )
       }
       bodyLines.push('  return () => ac.abort()')
@@ -830,20 +820,31 @@ function generateSolidComponentFile(
     }
 
     bodyLines.push('')
-    bodyLines.push(`return h(`)
-    bodyLines.push(`  '${tagName}',`)
+    bodyLines.push(`return createComponent(`)
+    bodyLines.push(`  ${componentName}Tag,`)
     bodyLines.push(
       `  merge(omit(props, ${omittedKeys.join(', ')}), { ref: [props.ref, setElement] }),`,
     )
     bodyLines.push(`)`)
   } else {
     bodyLines.push('')
-    bodyLines.push(`return h('${tagName}', props)`)
+    bodyLines.push(`return createComponent(${componentName}Tag, props)`)
   }
 
-  const componentInitializer = `(props): any => {
+  const componentInitializer = `(props) => {
 ${bodyLines.join('\n')}
 }`
+
+  sourceFile.addVariableStatement({
+    declarationKind: VariableDeclarationKind.Const,
+    declarations: [
+      {
+        name: `${componentName}Tag`,
+        initializer:
+          `dynamic(() => '${tagName}', { static: true }) as Component<JSX.HTMLAttributes<${componentName}Element>>`,
+      },
+    ],
+  })
 
   sourceFile.addVariableStatement({
     isExported: true,
