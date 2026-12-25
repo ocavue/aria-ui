@@ -4,7 +4,7 @@ import { html, render, type TemplateResult } from 'lit-html'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
-import { registerElements } from '../index.ts'
+import { registerElements, type PopoverRootElement } from '../index.ts'
 import { checkAxe } from '../testing/check-axe.ts'
 
 interface Environment {
@@ -180,6 +180,69 @@ function runTests() {
       // Hover to open
       await trigger.hover()
       await expect.element(popup).toBeVisible()
+    })
+  })
+
+  describe('Focus', () => {
+    const FOCUS_TEMPLATE = html`
+      <aria-ui-popover-root>
+        <aria-ui-popover-trigger data-testid="trigger">
+          <button>Trigger</button>
+        </aria-ui-popover-trigger>
+        <aria-ui-popover-positioner>
+          <aria-ui-popover-popup data-testid="popup" aria-label="Share">
+            <button disabled>Disabled</button>
+            <button>Copy link</button>
+          </aria-ui-popover-popup>
+        </aria-ui-popover-positioner>
+      </aria-ui-popover-root>
+    `
+
+    test('opening moves focus to the first tabbable element in the popup', async () => {
+      renderPopover(FOCUS_TEMPLATE)
+      await getPopover().trigger.click()
+      await expect.element(page.getByText('Copy link')).toHaveFocus()
+    })
+
+    test('opening moves focus to the popup when it has no tabbable element', async () => {
+      renderPopover(POPOVER_TEMPLATE)
+      const { trigger, popup } = getPopover()
+      await trigger.click()
+      await expect.element(popup).toHaveFocus()
+    })
+
+    test('closing returns focus to the element that had it before', async () => {
+      renderPopover(FOCUS_TEMPLATE)
+      const root = document.querySelector('aria-ui-popover-root') as PopoverRootElement
+      const { trigger, popup } = getPopover()
+      await trigger.click()
+      await expect.element(page.getByText('Copy link')).toHaveFocus()
+      root.open = false
+      await expect.element(popup).not.toBeVisible()
+      await expect.element(page.getByText('Trigger')).toHaveFocus()
+    })
+
+    test('opening on hover keeps focus where it is', async () => {
+      renderPopover(html`
+        <input aria-label="Outside" />
+        <aria-ui-popover-root>
+          <aria-ui-popover-trigger .openOnHover=${true} .delay=${0} data-testid="trigger">
+            Trigger
+          </aria-ui-popover-trigger>
+          <aria-ui-popover-positioner>
+            <aria-ui-popover-popup data-testid="popup">
+              <button>Copy link</button>
+            </aria-ui-popover-popup>
+          </aria-ui-popover-positioner>
+        </aria-ui-popover-root>
+      `)
+      const { trigger, popup } = getPopover()
+      const outside = page.getByLabelText('Outside')
+      await outside.click()
+      await trigger.hover()
+      await expect.element(popup).toBeVisible()
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+      await expect.element(outside).toHaveFocus()
     })
   })
 

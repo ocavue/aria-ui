@@ -1,6 +1,7 @@
 import type { HostElement, State } from '@aria-ui/core'
 import { defineCustomElement, onMount, registerCustomElement } from '@aria-ui/core'
 
+import { findFirstTabbable, useOverlayFocus } from '../overlay/overlay-focus.ts'
 import {
   OverlayPopupPropsDeclaration,
   setupOverlayPopup,
@@ -23,8 +24,16 @@ export function setupPopoverPopup(host: HostElement, _props: State<PopoverPopupP
   const getStore: () => PopoverStore | undefined = PopoverStoreContext.consume(host)
   setupOverlayPopup(host, getStore)
 
+  useOverlayFocus(
+    host,
+    getStore,
+    () => !getStore()?.getIsOpenedByHover(),
+    () => findFirstTabbable(host) ?? host,
+  )
+
   onMount(host, () => {
     host.role = 'dialog'
+    host.tabIndex = -1
   })
 }
 
