@@ -1,6 +1,5 @@
 import path from 'node:path'
 
-import type { PropDeclaration } from '@aria-ui/core'
 import * as listbox from '@aria-ui/elements/listbox'
 import * as menu from '@aria-ui/elements/menu'
 import * as popover from '@aria-ui/elements/popover'
@@ -9,22 +8,19 @@ import { Project, SyntaxKind, type InterfaceDeclaration, type SourceFile } from 
 
 const runtimeExports: Record<string, unknown> = { ...listbox, ...menu, ...popover, ...tooltip }
 
-export interface PropDoc {
+interface MemberDoc {
   name: string
-  attribute: string | undefined
   type: string
+  detailType: string
   defaultValue: string | undefined
   description: string
 }
 
-export interface EventDoc {
-  name: string
-  type: string
-  detailType: string
-  description: string
+interface PropDoc extends MemberDoc {
+  attribute: string | undefined
 }
 
-export interface TableRowDoc {
+interface TableRowDoc {
   name: string
   description: string
 }
@@ -33,7 +29,7 @@ export interface ElementDoc {
   name: string
   tagName: string
   props: PropDoc[]
-  events: EventDoc[]
+  events: MemberDoc[]
   dataAttributes: TableRowDoc[]
   cssVariables: TableRowDoc[]
 }
@@ -95,39 +91,24 @@ function extractElementDoc(name: string): ElementDoc {
 function extractProps(sourceFile: SourceFile, name: string): PropDoc[] {
   const members = extractMembers(sourceFile.getInterfaceOrThrow(`${name}Props`))
   const declarations = runtimeExports[`${name}PropsDeclaration`] as
-    | Record<string, PropDeclaration<unknown>>
+    | Record<string, { attribute: string | false } | undefined>
     | undefined
   if (!declarations) {
     throw new Error(`Unable to find the export "${name}PropsDeclaration" in @aria-ui/elements`)
   }
 
-  return members.map(({ name, type, defaultValue, description }) => ({
-    name,
-    attribute: declarations[name].attribute || undefined,
-    type,
-    defaultValue,
-    description,
-  }))
+  return members.map((member) => {
+    const declaration = declarations[member.name]
+    if (!declaration) {
+      throw new Error(`Unable to find "${member.name}" in "${name}PropsDeclaration"`)
+    }
+    return { ...member, attribute: declaration.attribute || undefined }
+  })
 }
 
-function extractEvents(sourceFile: SourceFile, name: string): EventDoc[] {
+function extractEvents(sourceFile: SourceFile, name: string): MemberDoc[] {
   const declaration = sourceFile.getInterface(`${name}Events`)
-  if (!declaration) return []
-
-  return extractMembers(declaration).map(({ name, type, detailType, description }) => ({
-    name,
-    type,
-    detailType,
-    description,
-  }))
-}
-
-interface MemberDoc {
-  name: string
-  type: string
-  detailType: string
-  defaultValue: string | undefined
-  description: string
+  return declaration ? extractMembers(declaration) : []
 }
 
 function extractMembers(declaration: InterfaceDeclaration): MemberDoc[] {

@@ -34,7 +34,7 @@ export function getExample(name: string): Example {
   const [group] = name.split('/')
   const Component = components[`./${name}.html`]
   const html = htmlSources[`./${name}.html`]
-  if (!Component || html == null) {
+  if (!Component) {
     const names = Object.keys(components).map((key) => key.slice(2, -5))
     throw new Error(`Unknown example "${name}". Available examples: ${names.join(', ')}`)
   }
