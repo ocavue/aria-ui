@@ -13,26 +13,13 @@ import { PopoverStoreContext } from './popover-store.ts'
 
 export { OpenChangeCompleteEvent, OpenChangeEvent }
 
-export interface PopoverRootProps extends OverlayRootProps {
-  /**
-   * Whether the popover should be modal.
-   * When true, the popover will trap focus and prevent interaction with the rest of the page.
-   *
-   * @default false
-   */
-  modal: boolean
-}
+export interface PopoverRootProps extends OverlayRootProps {}
 
 /**
  * @internal
  */
 export const PopoverRootPropsDeclaration = defineProps<PopoverRootProps>({
   ...OverlayRootPropsDeclaration,
-  modal: {
-    default: false,
-    attribute: 'modal',
-    type: 'boolean',
-  },
 })
 
 export interface PopoverRootEvents {
