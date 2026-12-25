@@ -1,7 +1,7 @@
 import { checkPattern } from '@ui-sdk/core/testing'
 import { html, render } from 'lit-html'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
-import { page, type Locator } from 'vitest/browser'
+import { page, userEvent, type Locator } from 'vitest/browser'
 
 import { registerElements } from '../index.ts'
 import { checkAxe } from '../testing/check-axe.ts'
@@ -354,6 +354,30 @@ describe('Menu', () => {
       await expect.element(popup).toHaveAttribute('data-state', 'closed')
       await expect.element(outside).toHaveFocus()
     })
+
+    test('Escape in a modal dialog closes menu and keeps the dialog open', async () => {
+      renderMenu(html`
+        <dialog data-testid="dialog" aria-label="Settings">
+          <aria-ui-menu-root>
+            <aria-ui-menu-trigger tabindex="0" data-testid="trigger"
+              >Open Menu</aria-ui-menu-trigger
+            >
+            <aria-ui-menu-positioner>
+              <aria-ui-menu-popup data-testid="popup">
+                <aria-ui-menu-item value="cut" data-testid="cut">Cut</aria-ui-menu-item>
+              </aria-ui-menu-popup>
+            </aria-ui-menu-positioner>
+          </aria-ui-menu-root>
+        </dialog>
+      `)
+      const dialog = page.getByTestId('dialog').element() as HTMLDialogElement
+      dialog.showModal()
+      await openMenu()
+      const { popup } = getMenu()
+      await userEvent.keyboard('{Escape}')
+      await expect.element(popup).toHaveAttribute('data-state', 'closed')
+      expect(dialog.open).toBe(true)
+    })
   })
 
   describe('Typeahead', () => {
@@ -489,6 +513,33 @@ describe('Menu', () => {
       customTarget.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
       await expect.element(popup).toHaveAttribute('data-state', 'closed')
       await expect.element(input).toHaveFocus()
+    })
+
+    test('Escape closes menu and reaches the focused element without preventDefault', async () => {
+      const customTarget = document.createElement('input')
+      customTarget.dataset.testid = 'input'
+      customTarget.ariaLabel = 'Editor'
+      document.body.appendChild(customTarget)
+      customTarget.focus()
+      const onKeydown = vi.fn((event: KeyboardEvent) => event.defaultPrevented)
+      customTarget.addEventListener('keydown', onKeydown)
+
+      renderMenu(html`
+        <aria-ui-menu-root .defaultOpen=${true}>
+          <aria-ui-menu-trigger tabindex="0" data-testid="trigger">Open</aria-ui-menu-trigger>
+          <aria-ui-menu-positioner>
+            <aria-ui-menu-popup data-testid="popup" .eventTarget=${customTarget}>
+              <aria-ui-menu-item value="cut" data-testid="cut">Cut</aria-ui-menu-item>
+            </aria-ui-menu-popup>
+          </aria-ui-menu-positioner>
+        </aria-ui-menu-root>
+      `)
+
+      const { popup } = getMenu()
+      await expect.element(popup).toHaveAttribute('data-state', 'open')
+      await userEvent.keyboard('{Escape}')
+      await expect.element(popup).toHaveAttribute('data-state', 'closed')
+      expect(onKeydown).toHaveReturnedWith(false)
     })
   })
 

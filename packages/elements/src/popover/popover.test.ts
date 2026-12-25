@@ -2,7 +2,7 @@ import { FeatureDetectionInternals } from '@aria-ui/utils'
 import { checkPattern } from '@ui-sdk/core/testing'
 import { html, render, type TemplateResult } from 'lit-html'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 
 import { registerElements } from '../index.ts'
 import { checkAxe } from '../testing/check-axe.ts'
@@ -278,6 +278,28 @@ function runTests() {
       ;(outside.element() as HTMLElement).focus()
       await expect.element(popup).not.toBeVisible()
       await expect.element(outside).toHaveFocus()
+    })
+
+    test('Escape in a modal dialog closes popover and keeps the dialog open', async () => {
+      renderPopover(html`
+        <dialog data-testid="dialog" aria-label="Settings">
+          <aria-ui-popover-root>
+            <aria-ui-popover-trigger data-testid="trigger">Trigger</aria-ui-popover-trigger>
+            <aria-ui-popover-positioner>
+              <aria-ui-popover-popup data-testid="popup">Content</aria-ui-popover-popup>
+            </aria-ui-popover-positioner>
+          </aria-ui-popover-root>
+        </dialog>
+      `)
+
+      const dialog = page.getByTestId('dialog').element() as HTMLDialogElement
+      dialog.showModal()
+      const { trigger, popup } = getPopover()
+      await trigger.click()
+      await expect.element(popup).toHaveFocus()
+      await userEvent.keyboard('{Escape}')
+      await expect.element(popup).not.toBeVisible()
+      expect(dialog.open).toBe(true)
     })
   })
 

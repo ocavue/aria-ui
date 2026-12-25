@@ -46,6 +46,7 @@ export function useOverlayDismiss(
       (event) => {
         if (event.key !== 'Escape' || event.isComposing) return
         if (escapeLayers[escapeLayers.length - 1] !== host) return
+        if (isInside(event)) event.preventDefault()
         dismiss()
       },
       listenerOptions,
