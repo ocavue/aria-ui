@@ -279,6 +279,20 @@ function runTests() {
       await expect.element(page.getByTestId('positioner')).toHaveStyle({ position: 'absolute' })
     })
 
+    test('closed positioner is not in the top layer', async () => {
+      renderPopover(html`
+        <aria-ui-popover-root>
+          <aria-ui-popover-trigger>Trigger</aria-ui-popover-trigger>
+          <aria-ui-popover-positioner data-testid="positioner">
+            <aria-ui-popover-popup data-testid="popup">Content</aria-ui-popover-popup>
+          </aria-ui-popover-positioner>
+        </aria-ui-popover-root>
+      `)
+
+      await expect.element(page.getByTestId('popup')).not.toBeVisible()
+      expect(page.getByTestId('positioner').element().matches(':popover-open')).toBe(false)
+    })
+
     test('positioner respects strategy prop', async () => {
       renderPopover(html`
         <aria-ui-popover-root .open=${true}>
