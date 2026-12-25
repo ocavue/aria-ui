@@ -152,7 +152,7 @@ export function setupMenuPopup(host: HostElement, props: State<MenuPopupProps>) 
         if (parentStore) {
           event.preventDefault()
           event.stopPropagation()
-          parentStore.overlayStore.requestOpenChange(false)
+          overlayStore.requestOpenChange(false)
         }
         return
       }

@@ -96,7 +96,14 @@ export function setupListboxItem(host: HostElement, props: State<ListboxItemProp
     store.setHighlightedValue(value)
 
     const current = store.selectedValues.get()
-    const next = current.includes(value) ? current.filter((v) => v !== value) : [...current, value]
+    let next: string[]
+    if (current.includes(value)) {
+      next = current.filter((v) => v !== value)
+    } else if (store.getMultiple()) {
+      next = [...current, value]
+    } else {
+      next = [value]
+    }
     store.emitSelectionChange(next)
     host.dispatchEvent(new SelectEvent(value))
   })

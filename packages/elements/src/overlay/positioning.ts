@@ -169,8 +169,7 @@ export function updatePlacement(
         }
 
         if (!topLeftSet) {
-          floating.style.top = '0px'
-          floating.style.left = '0px'
+          floating.style.inset = '0 auto auto 0'
           topLeftSet = true
         }
 
