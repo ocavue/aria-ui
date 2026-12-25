@@ -840,8 +840,7 @@ ${bodyLines.join('\n')}
     declarations: [
       {
         name: `${componentName}Tag`,
-        initializer:
-          `dynamic(() => '${tagName}', { static: true }) as Component<JSX.HTMLAttributes<${componentName}Element>>`,
+        initializer: `dynamic(() => '${tagName}', { static: true }) as Component<JSX.HTMLAttributes<${componentName}Element>>`,
       },
     ],
   })
