@@ -171,6 +171,9 @@ importers:
       '@ui-sdk/core':
         specifier: 0.1.0-beta.26
         version: 0.1.0-beta.26
+      axe-core:
+        specifier: ^4.14.1
+        version: 4.14.1
       lit-html:
         specifier: ^3.3.3
         version: 3.3.3
@@ -2153,6 +2156,10 @@ packages:
     peerDependenciesMeta:
       astro:
         optional: true
+
+  axe-core@4.14.1:
+    resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
+    engines: {node: '>=4'}
 
   axobject-query@4.1.0:
     resolution: {integrity: sha512-qIj0G9wZbMGNLjLmg1PT6v2mE9AH2zlnADJD/2tC6E00hgmhUOfEB6greHPAfLRSufHqROIUTkw6E+M3lH0PTQ==}
@@ -5990,6 +5997,8 @@ snapshots:
       astro: 7.4.1(@types/node@24.12.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
     transitivePeerDependencies:
       - typescript
+
+  axe-core@4.14.1: {}
 
   axobject-query@4.1.0: {}
 
