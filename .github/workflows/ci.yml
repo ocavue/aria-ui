@@ -38,13 +38,19 @@ jobs:
         run: pnpm run ci:publish:pr
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
     name: test-${{ matrix.browser }}
 
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        include:
+          - browser: chromium
+            runner: ubuntu-latest
+          - browser: firefox
+            runner: ubuntu-latest
+          - browser: webkit
+            runner: macos-latest
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
