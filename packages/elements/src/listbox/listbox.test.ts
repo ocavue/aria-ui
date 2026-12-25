@@ -186,6 +186,22 @@ describe('Listbox', () => {
       await expect.element(page.getByTestId('apple')).toHaveAttribute('data-highlighted', '')
     })
 
+    test('Enter key selects active item in multi-select mode', async () => {
+      renderListbox(html`
+        <aria-ui-listbox-root .multiple=${true} data-testid="root">
+          <aria-ui-listbox-item value="apple" data-testid="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana" data-testid="banana">Banana</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+
+      const root = page.getByTestId('root')
+      focus(root)
+      pressKey(root, 'ArrowDown')
+      pressKey(root, 'Enter')
+
+      await expect.element(page.getByTestId('banana')).toHaveAttribute('aria-selected', 'true')
+    })
+
     test('highlight moves to a new element that replaces the highlighted item', async () => {
       const container = renderListbox(html`
         <aria-ui-listbox-root data-testid="root">
@@ -206,22 +222,6 @@ describe('Listbox', () => {
 
       await expect.element(replacement).toHaveAttribute('data-highlighted', '')
       expect(container.querySelectorAll('[data-highlighted]').length).toBe(1)
-    })
-
-    test('Enter key selects active item in multi-select mode', async () => {
-      renderListbox(html`
-        <aria-ui-listbox-root .multiple=${true} data-testid="root">
-          <aria-ui-listbox-item value="apple" data-testid="apple">Apple</aria-ui-listbox-item>
-          <aria-ui-listbox-item value="banana" data-testid="banana">Banana</aria-ui-listbox-item>
-        </aria-ui-listbox-root>
-      `)
-
-      const root = page.getByTestId('root')
-      focus(root)
-      pressKey(root, 'ArrowDown')
-      pressKey(root, 'Enter')
-
-      await expect.element(page.getByTestId('banana')).toHaveAttribute('aria-selected', 'true')
     })
 
     test('skips disabled items', async () => {
