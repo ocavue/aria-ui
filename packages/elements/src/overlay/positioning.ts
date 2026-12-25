@@ -20,6 +20,8 @@ import {
 import type { AutoUpdateOptions, Boundary, OffsetOptions } from '@floating-ui/dom'
 import { getWindow, isElementLike } from '@ocavue/utils'
 
+import type { OverlayPositionerProps } from './overlay-positioner.ts'
+
 /**
  * @internal
  */
@@ -51,6 +53,55 @@ interface UpdatePlacementOpinions {
   setIsHidden: (hidden: boolean) => void
 }
 
+export interface PositionOptions extends Partial<OverlayPositionerProps> {
+  /**
+   * Called when the `hide` option is on and the floating element starts or
+   * stops being fully clipped. While it is clipped, its position is not
+   * updated.
+   */
+  onHiddenChange?: (hidden: boolean) => void
+}
+
+/**
+ * Positions a floating element next to a reference element, and keeps the
+ * position up to date. The options and their defaults are the same as the
+ * props of a positioner element.
+ *
+ * @returns A function that stops the positioning.
+ */
+export function position(
+  floating: HTMLElement,
+  reference: ReferenceElement,
+  options?: PositionOptions,
+): VoidFunction {
+  const onHiddenChange = options?.onHiddenChange
+  let isHidden = false
+
+  return updatePlacement(floating, reference, {
+    disableFirstUpdateTransition: true,
+    strategy: options?.strategy ?? 'absolute',
+    placement: options?.placement ?? 'top',
+    autoUpdate: options?.autoUpdate ?? true,
+    hoist: options?.hoist ?? true,
+    offset: options?.offset ?? 6,
+    flip: options?.flip ?? true,
+    shift: options?.shift ?? true,
+    overlap: options?.overlap ?? false,
+    fitViewport: options?.fitViewport ?? false,
+    sameWidth: options?.sameWidth ?? false,
+    inline: options?.inline ?? false,
+    hide: options?.hide ?? false,
+    boundary: options?.boundary ?? 'clippingAncestors',
+    overflowPadding: options?.overflowPadding ?? 4,
+
+    setIsHidden: (hidden) => {
+      if (isHidden === hidden) return
+      isHidden = hidden
+      onHiddenChange?.(hidden)
+    },
+  })
+}
+
 /**
  * @internal
  */
@@ -58,7 +109,7 @@ export function updatePlacement(
   floating: FloatingElement,
   reference: ReferenceElement,
   options: UpdatePlacementOpinions,
-): VoidFunction | undefined {
+): VoidFunction {
   /* -----------------------------------------------------------------------------
    * The middleware stack
    * -----------------------------------------------------------------------------*/
