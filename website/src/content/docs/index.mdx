@@ -1,0 +1,36 @@
+---
+title: Unstyled web components
+description: Unstyled, accessible web components that render in the light DOM.
+template: splash
+hero:
+  tagline: Unstyled, accessible web components that render in the light DOM.
+  actions:
+    - text: Get started
+      link: /getting-started/introduction/
+      icon: right-arrow
+    - text: Components
+      link: /components/listbox/
+      variant: minimal
+---
+
+import Example from '../../components/Example.astro'
+
+```html
+<aria-ui-popover-root>
+  <aria-ui-popover-trigger tabindex="0">Open</aria-ui-popover-trigger>
+  <aria-ui-popover-positioner>
+    <aria-ui-popover-popup>Hello from a popover.</aria-ui-popover-popup>
+  </aria-ui-popover-positioner>
+</aria-ui-popover-root>
+```
+
+## Why Aria UI
+
+- **Light DOM only.** The elements have no Shadow DOM. Your global CSS, Tailwind classes, and selectors such as `[aria-selected='true']` apply directly.
+- **Unstyled.** The elements ship no CSS. They show their state through ARIA attributes and `data-*` attributes.
+- **Accessible.** Roles, focus, and keyboard interaction follow the [WAI-ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/).
+- **Works with any framework.** Use the elements in plain HTML, or generate typed wrappers for React, Preact, Vue, Svelte, and Solid.
+
+## Try it
+
+<Example name="menu/basic" />

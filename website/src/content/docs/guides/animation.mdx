@@ -1,0 +1,62 @@
+---
+title: Animation
+description: Animate a popup when it opens and closes.
+sidebar:
+  order: 2
+---
+
+import Example from '../../../components/Example.astro'
+
+A popup has `data-state="open"` when it is visible and `data-state="closed"` otherwise. When a popup closes, the element waits for the CSS transitions and animations of the popup to end. Then it hides the popup.
+
+<Example name="popover/basic" />
+
+## Open
+
+Use [`@starting-style`](https://developer.mozilla.org/en-US/docs/Web/CSS/@starting-style) to set the styles that the transition starts from.
+
+```css
+aria-ui-popover-popup {
+  transition:
+    transform 200ms ease,
+    opacity 200ms ease;
+}
+
+aria-ui-popover-popup[data-state='open'] {
+  @starting-style {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+}
+```
+
+## Close
+
+Set the end styles on `data-state="closed"`.
+
+```css
+aria-ui-popover-popup[data-state='closed'] {
+  transform: scale(0.9);
+  opacity: 0;
+}
+```
+
+## Transform origin
+
+The positioner sets the `--transform-origin` CSS variable. Its value is the point where the popup touches its anchor. Use it to make a scale animation start from the trigger.
+
+```css
+aria-ui-popover-popup {
+  transform-origin: var(--transform-origin);
+}
+```
+
+## Run code after the animation
+
+The root dispatches `openChangeComplete` after the popup finishes opening or closing, animations included.
+
+```ts
+root.addEventListener('openChangeComplete', (event) => {
+  console.log(event.detail ? 'opened' : 'closed')
+})
+```

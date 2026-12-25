@@ -1,0 +1,91 @@
+---
+title: Styling
+description: Style the elements with your own CSS.
+sidebar:
+  order: 1
+---
+
+import Example from '../../../components/Example.astro'
+
+The elements ship no CSS. They render in the light DOM, so every CSS selector that works on a `<div>` works on them.
+
+## Set `display`
+
+A custom element is `display: inline` by default. Set a `display` value on each element that needs a width, a height, or a padding.
+
+```css
+aria-ui-listbox-root,
+aria-ui-listbox-item {
+  display: block;
+}
+```
+
+## Select by state
+
+The elements show their state in attributes. Use attribute selectors to style each state.
+
+| Attribute                 | Where               | Meaning                                                       |
+| ------------------------- | ------------------- | ------------------------------------------------------------- |
+| `data-state`              | positioner, popup   | `open` when the popup is visible, `closed` otherwise          |
+| `data-highlighted`        | item                | The item is the current target of the keyboard or the pointer |
+| `aria-selected`           | listbox item        | `true` when the item is selected                              |
+| `aria-disabled`           | root, trigger, item | `true` when the element is disabled                           |
+| `aria-expanded`           | trigger             | `true` while the popup is open                                |
+| `data-side`, `data-align` | positioner          | The side and the alignment that the positioner uses now       |
+
+The **API** section of each component page lists the data attributes of each element.
+
+```css
+aria-ui-listbox-item[data-highlighted] {
+  outline: 2px solid royalblue;
+}
+
+aria-ui-listbox-item[aria-selected='true'] {
+  background: aliceblue;
+}
+
+aria-ui-listbox-item[aria-disabled='true'] {
+  color: gray;
+}
+```
+
+## Use utility classes
+
+The examples in this documentation use [Tailwind CSS](https://tailwindcss.com). An arbitrary variant selects an attribute:
+
+```html
+<aria-ui-listbox-item
+  value="apple"
+  class="block px-3 py-2 [&[data-highlighted]]:outline-2 [&[aria-selected=true]]:bg-blue-100"
+>
+  Apple
+</aria-ui-listbox-item>
+```
+
+<Example name="listbox/basic" />
+
+## Reset the positioner
+
+A positioner is a browser popover element by default. The browser gives a popover element a border, a padding, and `overflow: auto`. Remove them, and put your styles on the popup:
+
+```css
+aria-ui-popover-positioner {
+  border: none;
+  padding: 0;
+  overflow: visible;
+}
+```
+
+With Tailwind CSS, the base styles remove the border and the padding. Add the `overflow-visible` class.
+
+## Hide the popup before the elements load
+
+The elements hide a closed popup themselves. But before the script defines the elements, the browser shows the popup content as normal page content. A positioner gets the `data-state` attribute when it is ready, so hide it until then:
+
+```css
+aria-ui-popover-positioner:not([data-state]) {
+  display: none;
+}
+```
+
+See [Animation](/guides/animation/) for the transition between the open state and the closed state.

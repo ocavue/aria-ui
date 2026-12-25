@@ -1,0 +1,69 @@
+---
+title: Listbox
+description: A list of options. The user selects one option or more.
+---
+
+import ApiReference from '../../../components/ApiReference.astro'
+import Example from '../../../components/Example.astro'
+
+<Example name="listbox/basic" />
+
+## Anatomy
+
+```html
+<aria-ui-listbox-root>
+  <aria-ui-listbox-item></aria-ui-listbox-item>
+  <aria-ui-listbox-empty></aria-ui-listbox-empty>
+</aria-ui-listbox-root>
+```
+
+- `aria-ui-listbox-root` has the `listbox` role and keeps the selection. It is in the tab sequence.
+- `aria-ui-listbox-item` is one option. Its `value` identifies it. Without a `value`, the item uses its text.
+- `aria-ui-listbox-empty` is optional. Use it for the text that shows when the filter matches no item.
+
+## Examples
+
+### Multiple selection
+
+Set `multiple` on the root. The selection is then in `values`, and the root dispatches `valuesChange`.
+
+<Example name="listbox/multiple" />
+
+### Filter
+
+Set `query` on the root to show only the items that match. The filter matches the `textValue` of an item, or its `value` when `textValue` is empty. Set `filter` to a function to use your own match rule, or to `null` to show all items.
+
+```ts
+type ItemFilter = (options: { value: string; query: string }) => boolean
+```
+
+<Example name="listbox/filter" />
+
+## Keyboard
+
+Focus stays on the root. The root points to the highlighted item with `aria-activedescendant`.
+
+| Key                                | Action                                                                           |
+| ---------------------------------- | -------------------------------------------------------------------------------- |
+| <kbd>ArrowDown</kbd>               | Highlights the next item.                                                        |
+| <kbd>ArrowUp</kbd>                 | Highlights the previous item.                                                    |
+| <kbd>Home</kbd>                    | Highlights the first item.                                                       |
+| <kbd>End</kbd>                     | Highlights the last item.                                                        |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Selects the highlighted item. If the item is selected, it removes the selection. |
+| A character                        | Highlights the next item that starts with the typed characters.                  |
+
+With `orientation="horizontal"`, <kbd>ArrowRight</kbd> and <kbd>ArrowLeft</kbd> replace <kbd>ArrowDown</kbd> and <kbd>ArrowUp</kbd>.
+
+## API
+
+### aria-ui-listbox-root
+
+<ApiReference name="ListboxRoot" />
+
+### aria-ui-listbox-item
+
+<ApiReference name="ListboxItem" />
+
+### aria-ui-listbox-empty
+
+This element has no properties.

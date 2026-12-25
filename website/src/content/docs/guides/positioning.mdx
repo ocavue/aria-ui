@@ -1,0 +1,47 @@
+---
+title: Positioning
+description: Place a popup next to its trigger.
+sidebar:
+  order: 3
+---
+
+import Example from '../../../components/Example.astro'
+
+The `positioner` element of a menu, a popover, or a tooltip places the popup next to the trigger. It uses [Floating UI](https://floating-ui.com) and updates the position when the page scrolls or resizes.
+
+<Example name="tooltip/placement" />
+
+## Placement
+
+Set `placement` to a side, with an optional alignment: `top`, `bottom-start`, `right-end`, and so on.
+
+```html
+<aria-ui-tooltip-positioner placement="right"></aria-ui-tooltip-positioner>
+```
+
+With `flip` on, the positioner uses the opposite side when the popup does not fit. With `shift` on, it moves the popup along the side to keep it in view. Both are on by default.
+
+The positioner writes the result to the `data-side` and `data-align` attributes. Use them when a style depends on the side.
+
+Some properties have no attribute. Set them from JavaScript:
+
+```ts
+const positioner = document.querySelector('aria-ui-tooltip-positioner')
+
+if (positioner) {
+  positioner.flip = false
+  positioner.offset = 12
+}
+```
+
+`offset` is the distance between the trigger and the popup.
+
+## Top layer
+
+With `hoist` on (the default), the positioner uses the browser [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API). The popup shows above other page content, and no ancestor with `overflow: hidden` clips it.
+
+The browser gives each popover element a border, a padding, and `overflow: auto`. See [Styling](/guides/styling/#reset-the-positioner) for the reset.
+
+## Properties
+
+Each component page lists all properties of its positioner: [Menu](/components/menu/#aria-ui-menu-positioner), [Popover](/components/popover/#aria-ui-popover-positioner), and [Tooltip](/components/tooltip/#aria-ui-tooltip-positioner).

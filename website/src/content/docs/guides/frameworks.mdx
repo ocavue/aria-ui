@@ -1,0 +1,59 @@
+---
+title: Frameworks
+description: Use the elements in React, Preact, Vue, Svelte, and Solid.
+sidebar:
+  order: 5
+---
+
+The elements are custom elements, so every framework that renders HTML can render them. For typed components with props and event handlers, generate wrappers with `@aria-ui/cli`.
+
+## Install
+
+```bash
+npm install --save-dev @aria-ui/cli
+```
+
+## Generate wrappers
+
+Run the command one time for each component and each framework.
+
+```bash
+npx aria-ui \
+  --tsconfig ./tsconfig.json \
+  --entry node_modules/@aria-ui/elements/src/listbox/index.ts \
+  --output ./src/components/listbox \
+  --framework react \
+  --import-source @aria-ui/elements/listbox
+```
+
+| Flag              | Required | Description                                                   |
+| ----------------- | -------- | ------------------------------------------------------------- |
+| `--tsconfig`      | yes      | The `tsconfig.json` that can resolve the entry file.          |
+| `--entry`         | yes      | The file that exports the elements to wrap.                   |
+| `--output`        | yes      | The directory for the generated files.                        |
+| `--framework`     | yes      | `react`, `preact`, `solid`, `vue`, or `svelte`.               |
+| `--import-source` | yes      | The module that the generated code imports the elements from. |
+| `--prefix`        | no       | The prefix of the tag names. The default is `aria-ui`.        |
+
+## What a wrapper does
+
+For each element, the command writes one component. The component:
+
+- registers the custom element,
+- passes each property to the element,
+- turns each event into a handler prop, such as `onValueChange`. The handler receives the original event, so the value is in `event.detail`.
+
+## Use the API from a script
+
+```ts
+import { build } from '@aria-ui/cli'
+
+await build({
+  tsconfig: './tsconfig.json',
+  entry: './node_modules/@aria-ui/elements/src/listbox/index.ts',
+  output: './src/components/listbox',
+  framework: 'react',
+  importSource: '@aria-ui/elements/listbox',
+  prefix: 'aria-ui',
+})
+```
