@@ -18,6 +18,11 @@ export interface PropDeclaration<T> {
   attribute: string | false
 
   /**
+   * Whether a change of the property is written back to the attribute. This is not used when `attribute` is `false`. The default value is `false`.
+   */
+  reflect?: boolean
+
+  /**
    * How the property is converted to and from an attribute string. This is not used when `attribute` is `false`. The default value is `"json"`.
    */
   type?: 'boolean' | 'string' | 'number' | 'json'

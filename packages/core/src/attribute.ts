@@ -14,7 +14,7 @@ export function usePropertiesToAttributes(
 ): void {
   for (const [propertyName, declaration] of Object.entries(declarations)) {
     const attributeName: string | false = declaration.attribute
-    if (!attributeName) {
+    if (!attributeName || !declaration.reflect) {
       continue
     }
     const defaultValue: unknown = declaration.default
