@@ -29,7 +29,6 @@
   },
   "dependencies": {
     "@ocavue/utils": "^1.12.0",
-    "@zag-js/dom-query": "^1.46.0",
     "alien-signals": "^3.2.1",
     "server-dom-shim": "^1.1.1"
   },

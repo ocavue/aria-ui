@@ -1,10 +1,12 @@
-import { getDocumentElement, getEventTarget } from '@zag-js/dom-query'
-
 import type { HostElement } from './host-element.ts'
 import type { ReactiveController } from './reactive-controller.ts'
 import { createSignal } from './signal.ts'
 
 type ContextCallback<T> = (value: T) => void
+
+function getEventTarget(event: Event): EventTarget | null {
+  return event.composedPath()[0] ?? event.target
+}
 
 class ContextRequestEvent<T> extends Event {
   public constructor(
@@ -109,7 +111,7 @@ class ContextImpl<T> implements Context<T> {
 
     const controller: ReactiveController = {
       hostConnected: () => {
-        ensureAttachRoot(getDocumentElement(element))
+        ensureAttachRoot(element.ownerDocument.documentElement)
         element.addEventListener('aria-ui:context-request', handleRequest)
         element.addEventListener('aria-ui:context-provider', handleProvider)
         element.dispatchEvent(new ContextProviderEvent(this.key))
@@ -144,7 +146,7 @@ class ConsumerController<T> implements ReactiveController {
   }
 
   hostConnected() {
-    ensureAttachRoot(getDocumentElement(this.host))
+    ensureAttachRoot(this.host.ownerDocument.documentElement)
 
     this.host.dispatchEvent(new ContextRequestEvent(this.key, this.set))
   }
@@ -181,9 +183,9 @@ function ensureAttachRoot(root: HTMLElement) {
  */
 function attachRoot(element: HTMLElement) {
   interface PendingRequests {
-    callbacks: WeakMap<HTMLElement, WeakSet<ContextCallback<unknown>>>
+    callbacks: WeakMap<EventTarget, WeakSet<ContextCallback<unknown>>>
     requests: Array<{
-      elementRef: WeakRef<HTMLElement>
+      elementRef: WeakRef<EventTarget>
       callbackRef: WeakRef<ContextCallback<unknown>>
     }>
   }
@@ -238,7 +240,7 @@ function attachRoot(element: HTMLElement) {
   }
 
   const onContextRequest = (event: ContextRequestEvent<unknown>) => {
-    const element = getEventTarget<HTMLElement>(event)
+    const element = getEventTarget(event)
     if (!element) {
       return
     }

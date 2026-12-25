@@ -27,8 +27,7 @@
     "build": "tsdown"
   },
   "dependencies": {
-    "@aria-ui/core": "workspace:*",
-    "@zag-js/dom-query": "^1.46.0"
+    "@aria-ui/core": "workspace:*"
   },
   "devDependencies": {
     "@aria-ui/config-vitest": "workspace:*",

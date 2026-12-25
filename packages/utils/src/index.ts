@@ -1,4 +1,3 @@
-export { getNearestOverflowAncestor } from '@zag-js/dom-query'
 export {
   getAriaHasPopup,
   setAriaHasPopup,
@@ -20,6 +19,7 @@ export { Collection, getCollectionItemValue } from './collection.ts'
 export { createDelayedToggle, type DelayedToggle } from './delayed-toggle.ts'
 export * as FeatureDetectionInternals from './feature-detection/feature-detection-internals.ts'
 export * as FeatureDetection from './feature-detection/feature-detection.ts'
+export { getNearestOverflowAncestor } from './get-nearest-overflow-ancestor.ts'
 export { useAttribute } from './use-attribute.ts'
 export { useDataState } from './use-data-state.ts'
 export { useDisabledMountTransitionStyle } from './use-disabled-mount-transition-style.ts'
