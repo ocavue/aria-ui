@@ -23,9 +23,9 @@ export interface PopoverRootProps extends OverlayRootProps {
   /**
    * Whether the popover is modal while it is open.
    *
-   * A modal popover keeps Tab focus inside the popup, makes the rest of the
-   * page `inert`, and sets `aria-modal="true"` on the popup. The page can
-   * still scroll. A popover that opens on hover is not modal.
+   * A modal popover makes the rest of the page `inert` and sets
+   * `aria-modal="true"` on the popup. The page can still scroll. A popover
+   * that was opened by hover is not modal.
    *
    * @default false
    */

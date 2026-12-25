@@ -430,72 +430,6 @@ function runTests() {
   })
 
   describe('Modal', () => {
-    test('Tab on the last tabbable element moves focus to the first', async () => {
-      renderPopover(html`
-        <aria-ui-popover-root modal>
-          <aria-ui-popover-trigger data-testid="trigger">Trigger</aria-ui-popover-trigger>
-          <aria-ui-popover-positioner>
-            <aria-ui-popover-popup data-testid="popup">
-              <input data-testid="first" aria-label="First" />
-              <input data-testid="last" aria-label="Last" />
-            </aria-ui-popover-popup>
-          </aria-ui-popover-positioner>
-        </aria-ui-popover-root>
-        <button>Next</button>
-      `)
-
-      const first = page.getByTestId('first')
-      const last = page.getByTestId('last')
-      await getPopover().trigger.click()
-      await expect.element(first).toHaveFocus()
-      await userEvent.keyboard('{Tab}')
-      await expect.element(last).toHaveFocus()
-      await userEvent.keyboard('{Tab}')
-      await expect.element(first).toHaveFocus()
-    })
-
-    test('Shift+Tab on the first tabbable element moves focus to the last', async () => {
-      renderPopover(html`
-        <button>Previous</button>
-        <aria-ui-popover-root modal>
-          <aria-ui-popover-trigger data-testid="trigger">Trigger</aria-ui-popover-trigger>
-          <aria-ui-popover-positioner>
-            <aria-ui-popover-popup data-testid="popup">
-              <input data-testid="first" aria-label="First" />
-              <input data-testid="last" aria-label="Last" />
-            </aria-ui-popover-popup>
-          </aria-ui-popover-positioner>
-        </aria-ui-popover-root>
-      `)
-
-      await getPopover().trigger.click()
-      await expect.element(page.getByTestId('first')).toHaveFocus()
-      await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
-      await expect.element(page.getByTestId('last')).toHaveFocus()
-    })
-
-    test('Tab keeps focus on a popup that has no tabbable element', async () => {
-      const onFocus = vi.fn()
-      renderPopover(html`
-        <aria-ui-popover-root modal>
-          <aria-ui-popover-trigger data-testid="trigger">Trigger</aria-ui-popover-trigger>
-          <aria-ui-popover-positioner>
-            <aria-ui-popover-popup data-testid="popup" @focusout=${onFocus}>
-              Content
-            </aria-ui-popover-popup>
-          </aria-ui-popover-positioner>
-        </aria-ui-popover-root>
-      `)
-
-      const { trigger, popup } = getPopover()
-      await trigger.click()
-      await expect.element(popup).toHaveFocus()
-      await userEvent.keyboard('{Tab}')
-      await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
-      await expect.element(popup).toHaveFocus()
-      expect(onFocus).not.toHaveBeenCalled()
-    })
-
     test('elements outside the popup are inert while the popover is open', async () => {
       renderPopover(html`
         <button data-testid="outside">Outside</button>
@@ -571,7 +505,7 @@ function runTests() {
       await expect.element(popup).not.toHaveAttribute('aria-modal')
     })
 
-    test('pressing outside closes popover and does not reach the pressed element', async () => {
+    test('pressing outside closes popover and does not click the pressed element', async () => {
       const onClick = vi.fn()
       renderPopover(html`
         <button data-testid="outside" @click=${onClick}>Outside</button>
