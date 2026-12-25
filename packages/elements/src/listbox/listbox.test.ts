@@ -75,13 +75,13 @@ describe('Listbox', () => {
         </aria-ui-listbox-root>
       `)
 
-      const onSelect = vi.fn()
-      page.getByTestId('apple').element().addEventListener('select', onSelect)
+      const onItemSelect = vi.fn()
+      page.getByTestId('apple').element().addEventListener('itemSelect', onItemSelect)
 
       await page.getByTestId('apple').click()
       await expect.element(page.getByTestId('apple')).toHaveAttribute('aria-selected', 'true')
       await expect.element(page.getByTestId('banana')).toHaveAttribute('aria-selected', 'false')
-      expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ detail: 'apple' }))
+      expect(onItemSelect).toHaveBeenCalledWith(expect.objectContaining({ detail: 'apple' }))
     })
 
     test('clicking another item moves the selection', async () => {
@@ -104,6 +104,28 @@ describe('Listbox', () => {
       await expect.element(page.getByTestId('banana')).toHaveAttribute('aria-selected', 'true')
       expect(root.value).toBe('banana')
       expect(onValueChange).toHaveBeenLastCalledWith(expect.objectContaining({ detail: 'banana' }))
+    })
+
+    test('a native select event inside an item is not an item selection', async () => {
+      renderListbox(html`
+        <aria-ui-listbox-root>
+          <aria-ui-listbox-item value="apple" data-testid="apple">
+            <input data-testid="input" value="Apple" />
+          </aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+
+      const onItemSelect = vi.fn()
+      page.getByTestId('apple').element().addEventListener('itemSelect', onItemSelect)
+
+      page
+        .getByTestId('input')
+        .element()
+        .dispatchEvent(new Event('select', { bubbles: true }))
+      expect(onItemSelect).not.toHaveBeenCalled()
+
+      await page.getByTestId('apple').click()
+      expect(onItemSelect).toHaveBeenCalledTimes(1)
     })
 
     test('value prop sets initial selection', async () => {

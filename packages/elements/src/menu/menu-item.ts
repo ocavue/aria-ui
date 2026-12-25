@@ -8,11 +8,11 @@ import {
 } from '@aria-ui/core'
 import { setupCollectionItem, useElementId, useEventListener } from '@aria-ui/utils'
 
-import { SelectEvent } from '../events/index.ts'
+import { ItemSelectEvent } from '../events/index.ts'
 
 import { closeMenuTree, MenuStoreContext } from './menu-store.ts'
 
-export { SelectEvent }
+export { ItemSelectEvent }
 
 export interface MenuItemProps {
   /**
@@ -50,7 +50,7 @@ export interface MenuItemEvents {
   /**
    * Emitted when the the item is selected.
    */
-  select: SelectEvent
+  itemSelect: ItemSelectEvent
 }
 
 /**
@@ -75,7 +75,7 @@ export function setupMenuItem(host: HostElement, props: State<MenuItemProps>) {
     const value = props.value.get()
     store.setHighlightedValue(value)
 
-    host.dispatchEvent(new SelectEvent(value))
+    host.dispatchEvent(new ItemSelectEvent(value))
 
     if (props.closeOnSelect.get()) {
       closeMenuTree(store)

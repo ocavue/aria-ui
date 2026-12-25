@@ -17,7 +17,7 @@ export {
   registerListboxItemElement,
   setupListboxItem,
   type ListboxItemEvents,
-  SelectEvent,
+  ItemSelectEvent,
   type ListboxItemProps,
 } from './listbox-item.ts'
 

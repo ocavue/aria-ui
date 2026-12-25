@@ -10,11 +10,11 @@ import {
 } from '@aria-ui/core'
 import { setupCollectionItem, useAriaSelected, useEventListener } from '@aria-ui/utils'
 
-import { SelectEvent } from '../events/index.ts'
+import { ItemSelectEvent } from '../events/index.ts'
 
 import { ListboxStoreContext } from './listbox-store.ts'
 
-export { SelectEvent }
+export { ItemSelectEvent }
 
 export interface ListboxItemProps {
   /**
@@ -36,7 +36,7 @@ export interface ListboxItemEvents {
   /**
    * Emitted when the the item is selected.
    */
-  select: SelectEvent
+  itemSelect: ItemSelectEvent
 }
 
 /**
@@ -98,7 +98,7 @@ export function setupListboxItem(host: HostElement, props: State<ListboxItemProp
       next = [value]
     }
     store.emitSelectionChange(next)
-    host.dispatchEvent(new SelectEvent(value))
+    host.dispatchEvent(new ItemSelectEvent(value))
   })
 }
 

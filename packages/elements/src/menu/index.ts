@@ -2,7 +2,7 @@ export {
   MenuItemElement,
   MenuItemPropsDeclaration,
   registerMenuItemElement,
-  SelectEvent,
+  ItemSelectEvent,
   setupMenuItem,
   type MenuItemEvents,
   type MenuItemProps,
