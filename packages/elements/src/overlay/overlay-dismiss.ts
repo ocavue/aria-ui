@@ -62,10 +62,10 @@ export function useOverlayDismiss(
     )
     doc.addEventListener(
       'click',
-      () => {
+      (event) => {
         if (!hasOutsideTouch) return
         hasOutsideTouch = false
-        dismiss()
+        dismissOutside(event)
       },
       listenerOptions,
     )
