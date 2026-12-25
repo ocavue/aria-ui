@@ -98,6 +98,62 @@ describe('Context', () => {
     expect(consumer.value).toBe('hello')
   })
 
+  it('should get the value when the consumer moves into an element that becomes a provider later', () => {
+    const ctx = createContext<string>(`test-context-${getId()}`)
+
+    const providerTag = `test-provider-${getId()}`
+    const lateProviderTag = `test-provider-${getId()}`
+    const consumerTag = `test-consumer-${getId()}`
+
+    customElements.define(
+      providerTag,
+      class extends HostElement {
+        constructor() {
+          super()
+          ctx.provide(this, 'hello')
+        }
+      },
+    )
+
+    customElements.define(
+      consumerTag,
+      class extends HostElement {
+        value: string | undefined
+        constructor() {
+          super()
+          const getValue = ctx.consume(this)
+          useEffect(this, () => {
+            this.value = getValue()
+          })
+        }
+      },
+    )
+
+    const provider = document.createElement(providerTag)
+    const lateProvider = document.createElement(lateProviderTag)
+    const consumer = document.createElement(consumerTag) as HostElement & {
+      value: string | undefined
+    }
+    provider.appendChild(consumer)
+    document.body.appendChild(provider)
+    document.body.appendChild(lateProvider)
+    expect(consumer.value).toBe('hello')
+
+    lateProvider.appendChild(consumer)
+    expect(consumer.value).toBe(undefined)
+
+    customElements.define(
+      lateProviderTag,
+      class extends HostElement {
+        constructor() {
+          super()
+          ctx.provide(this, 'late')
+        }
+      },
+    )
+    expect(consumer.value).toBe('late')
+  })
+
   it('should keep the value of the nearest provider when the consumer moves inside it', () => {
     const ctx = createContext<string>(`test-${getId()}`)
     const providerTag = `test-provider-${getId()}`
