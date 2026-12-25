@@ -1,7 +1,7 @@
 export { build, type BuildOptions } from './build'
-export { propFallback } from './extension'
 export {
   FRAMEWORKS,
+  propFallback,
   type Framework,
   type FrameworkHookResolver,
   type GenerateOptions,
@@ -9,4 +9,4 @@ export {
   type WrapperApplyContext,
   type WrapperExtension,
   type WrapperMatchContext,
-} from './options'
+} from './generate'

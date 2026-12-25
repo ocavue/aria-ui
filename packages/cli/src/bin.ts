@@ -3,7 +3,7 @@ import { buildApplication, buildCommand, run } from '@stricli/core'
 import { version } from '../package.json' with { type: 'json' }
 
 import { build, type BuildOptions } from './build'
-import { FRAMEWORKS } from './options'
+import { FRAMEWORKS } from './generate'
 
 type CliBuildOptions = Omit<BuildOptions, 'wrapperExtensions'>
 

@@ -1,8 +1,7 @@
 import path from 'node:path'
 
-import { generateFiles } from './generate'
+import { generateFiles, type Framework, type WrapperExtension } from './generate'
 import { logger } from './logger'
-import type { Framework, WrapperExtension } from './options'
 import { parse } from './parse'
 
 export interface BuildOptions {
