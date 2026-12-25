@@ -9,7 +9,6 @@ import {
   type State,
 } from '@aria-ui/core'
 import {
-  getCollectionItemText,
   setupCollectionItem,
   useAriaSelected,
   useElementId,
@@ -32,7 +31,8 @@ export interface ListboxItemProps {
 
   /**
    * The text that the filter and typeahead match against. If not provided,
-   * the text content of the item is used.
+   * the filter matches `value` and typeahead matches the text content of the
+   * item.
    *
    * @default ""
    */
@@ -82,7 +82,7 @@ export function setupListboxItem(host: HostElement, props: State<ListboxItemProp
     const filter = store.getFilter()
 
     const value = props.value.get()
-    const text = getCollectionItemText(host)
+    const text = props.textValue.get() || value
     return filter ? filter({ value, text, query }) : true
   })
 

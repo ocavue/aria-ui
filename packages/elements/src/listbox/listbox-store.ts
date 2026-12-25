@@ -8,9 +8,10 @@ export type ItemFilter = (options: {
   value: string
 
   /**
-   * The text of the item: its `textValue` prop, or else its text content.
+   * The text of the item: its `textValue` prop, or else its value. The
+   * listbox always passes it.
    */
-  text: string
+  text?: string
 
   /**
    * The query of the listbox.
