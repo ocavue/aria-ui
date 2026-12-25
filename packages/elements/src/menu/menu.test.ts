@@ -527,6 +527,7 @@ describe('Menu', () => {
       await expect.element(subPopup).toHaveAttribute('data-state', 'open')
       pressKey(subPopup, 'ArrowLeft')
       await expect.element(subPopup).toHaveAttribute('data-state', 'closed')
+      await expect.element(popup).toHaveAttribute('data-state', 'open')
     })
 
     test('Escape inside submenu closes submenu only (parent stays open)', async () => {
