@@ -233,7 +233,6 @@ export function setupOverlayPositioner(
       if (getHoist()) {
         popoverDirty = true
         host.popover = 'manual'
-        host.showPopover()
       } else if (popoverDirty) {
         host.popover = null
       }
