@@ -64,7 +64,6 @@ function defineGetterSetter(
         return (this._store[prop] as Signal<unknown>).get()
       },
       set(this: { _store: State<any> }, v: unknown) {
-         
         const signal = this._store[prop] as Signal<unknown>
         let assigned = assignedProps.get(this)
         if (v !== undefined) {
