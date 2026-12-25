@@ -355,6 +355,33 @@ function runTests() {
       await expect.element(trigger).toHaveFocus()
     })
 
+    test('closing keeps focus on an element outside the popup', async () => {
+      const container = renderPopover(html`
+        <input data-testid="outside" aria-label="Outside" />
+        <aria-ui-popover-root>
+          <aria-ui-popover-trigger>
+            <button data-testid="trigger">Trigger</button>
+          </aria-ui-popover-trigger>
+          <aria-ui-popover-positioner>
+            <aria-ui-popover-popup data-testid="popup">
+              <button data-testid="copy">Copy link</button>
+            </aria-ui-popover-popup>
+          </aria-ui-popover-positioner>
+        </aria-ui-popover-root>
+      `)
+
+      const { trigger, popup } = getPopover()
+      await trigger.click()
+      await expect.element(page.getByTestId('copy')).toHaveFocus()
+
+      const outside = page.getByTestId('outside')
+      outside.element().focus()
+      const rootElement = container.querySelector('aria-ui-popover-root')!
+      rootElement.open = false
+      await expect.element(popup).not.toBeVisible()
+      await expect.element(outside).toHaveFocus()
+    })
+
     test('opening on hover keeps focus where it is', async () => {
       const onOpenChangeComplete = vi.fn()
       renderPopover(html`

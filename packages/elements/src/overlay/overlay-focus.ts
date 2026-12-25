@@ -8,8 +8,6 @@ const TABBABLE_SELECTOR =
   'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]'
 
 /**
- * Returns the first element in the container that the Tab key can reach.
- *
  * @internal
  */
 export function findFirstTabbable(container: HTMLElement): HTMLElement | undefined {
@@ -21,9 +19,6 @@ export function findFirstTabbable(container: HTMLElement): HTMLElement | undefin
 }
 
 /**
- * Moves focus into the popup when the overlay opens, and returns focus to the
- * element that had it before when the overlay closes.
- *
  * @internal
  */
 export function useOverlayFocus(
@@ -53,7 +48,7 @@ export function useOverlayFocus(
       const targets = [previous, anchorElement, anchorElement && findFirstTabbable(anchorElement)]
       for (const target of targets) {
         if (target instanceof HTMLElement && target !== doc.body && !host.contains(target)) {
-          target.focus()
+          target.focus({ preventScroll: true })
           if (doc.activeElement === target) return
         }
       }
