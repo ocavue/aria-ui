@@ -17,7 +17,8 @@ import {
 import { trackDismissableElement } from '@zag-js/dismissable'
 import { isHTMLElement } from '@zag-js/dom-query'
 
-import { setupOverlayPopup, useOverlayFocus } from '../overlay/index.ts'
+import { setupOverlayPopup } from '../overlay/index.ts'
+import { useOverlayFocus } from '../overlay/overlay-focus.ts'
 
 import { closeMenuTree, MenuStoreContext, type MenuStore } from './menu-store.ts'
 
