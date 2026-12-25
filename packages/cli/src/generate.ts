@@ -832,7 +832,9 @@ function generateSolidComponentFile(
     bodyLines.push('')
     bodyLines.push(`return h(`)
     bodyLines.push(`  '${tagName}',`)
-    bodyLines.push(`  merge(omit(props, ${omittedKeys.join(', ')}), { ref: setElement }),`)
+    bodyLines.push(
+      `  merge(omit(props, ${omittedKeys.join(', ')}), { ref: [props.ref, setElement] }),`,
+    )
     bodyLines.push(`)`)
   } else {
     bodyLines.push('')
