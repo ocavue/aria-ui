@@ -1,21 +1,21 @@
-import MenuStory from './menu.astro'
+import Story from './story.astro'
 
 export default {
-  component: MenuStory,
+  component: Story,
 }
 
 export const Basic = {
-  args: { story: 'basic' },
+  args: { name: 'menu/basic' },
 }
 
 export const DisabledItems = {
-  args: { story: 'disabled-items' },
+  args: { name: 'menu/disabled-items' },
 }
 
 export const Submenu = {
-  args: { story: 'submenu' },
+  args: { name: 'menu/submenu' },
 }
 
 export const NestedSubmenu = {
-  args: { story: 'nested-submenu' },
+  args: { name: 'menu/nested-submenu' },
 }

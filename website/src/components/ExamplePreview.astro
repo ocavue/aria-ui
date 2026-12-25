@@ -1,0 +1,19 @@
+---
+import { getExample } from '../examples/index.ts'
+
+interface Props {
+  name: string
+}
+
+import.meta.glob('../examples/*/*.css', { eager: true })
+
+const { Component } = getExample(Astro.props.name)
+---
+
+<script>
+  import { registerElements } from '@aria-ui/elements'
+
+  registerElements()
+</script>
+
+<Component />

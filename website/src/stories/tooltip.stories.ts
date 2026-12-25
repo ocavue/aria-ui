@@ -1,17 +1,17 @@
-import TooltipStory from './tooltip.astro'
+import Story from './story.astro'
 
 export default {
-  component: TooltipStory,
+  component: Story,
 }
 
 export const Basic = {
-  args: { story: 'basic' },
+  args: { name: 'tooltip/basic' },
 }
 
 export const Placement = {
-  args: { story: 'placement' },
+  args: { name: 'tooltip/placement' },
 }
 
 export const Group = {
-  args: { story: 'group' },
+  args: { name: 'tooltip/group' },
 }

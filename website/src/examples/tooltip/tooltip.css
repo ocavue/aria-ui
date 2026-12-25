@@ -1,0 +1,22 @@
+aria-ui-tooltip-positioner:not([data-state]) {
+  display: none;
+}
+
+aria-ui-tooltip-popup {
+  transform-origin: var(--transform-origin);
+  transition:
+    transform 150ms ease,
+    opacity 150ms ease;
+}
+
+aria-ui-tooltip-popup[data-state='open'] {
+  @starting-style {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+}
+
+aria-ui-tooltip-popup[data-state='closed'] {
+  transform: scale(0.9);
+  opacity: 0;
+}
