@@ -15,5 +15,6 @@ minimumReleaseAgeExclude:
   - '@floating-ui/dom@1.8.0'
   - '@floating-ui/utils@0.2.12'
   - tsdown@0.22.5
+  - server-dom-shim@1.1.1
 
 strictPeerDependencies: true
