@@ -201,6 +201,38 @@ function runTests() {
       rootElement.open = false
       await expect.element(popup).not.toBeVisible()
     })
+
+    test('removing the open prop restores the default', async () => {
+      const container = renderPopover(html`
+        <aria-ui-popover-root .open=${true}>
+          <aria-ui-popover-trigger>Trigger</aria-ui-popover-trigger>
+          <aria-ui-popover-positioner>
+            <aria-ui-popover-popup data-testid="popup">Content</aria-ui-popover-popup>
+          </aria-ui-popover-positioner>
+        </aria-ui-popover-root>
+      `)
+
+      const popup = page.getByTestId('popup')
+      await expect.element(popup).toBeVisible()
+
+      const rootElement = container.querySelector('aria-ui-popover-root')!
+      Object.assign(rootElement, { open: undefined })
+      expect(rootElement.open).toBe(null)
+      await expect.element(popup).not.toBeVisible()
+    })
+
+    test('assigning undefined to a prop that was never set keeps the internal state', async () => {
+      const container = renderPopover(POPOVER_TEMPLATE)
+      const { trigger, popup } = getPopover()
+
+      await trigger.click()
+      await expect.element(popup).toBeVisible()
+
+      const rootElement = container.querySelector('aria-ui-popover-root')!
+      Object.assign(rootElement, { open: undefined })
+      expect(rootElement.open).toBe(true)
+      await expect.element(popup).toBeVisible()
+    })
   })
 
   describe('Events', () => {
