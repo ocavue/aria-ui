@@ -186,6 +186,29 @@ describe('Listbox', () => {
       await expect.element(page.getByTestId('apple')).toHaveAttribute('data-highlighted', '')
     })
 
+    test('root points aria-activedescendant at the highlighted item', async () => {
+      renderListbox(html`
+        <aria-ui-listbox-root data-testid="root">
+          <aria-ui-listbox-item value="apple" data-testid="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana" id="banana">Banana</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+
+      const root = page.getByTestId('root')
+      await expect.element(root).not.toHaveAttribute('aria-activedescendant')
+
+      focus(root)
+      const appleId = page.getByTestId('apple').element().id
+      expect(appleId).not.toBe('')
+      await expect.element(root).toHaveAttribute('aria-activedescendant', appleId)
+
+      pressKey(root, 'End')
+      await expect.element(root).toHaveAttribute('aria-activedescendant', 'banana')
+
+      pressKey(root, 'Home')
+      await expect.element(root).toHaveAttribute('aria-activedescendant', appleId)
+    })
+
     test('Enter key selects active item in multi-select mode', async () => {
       renderListbox(html`
         <aria-ui-listbox-root .multiple=${true} data-testid="root">

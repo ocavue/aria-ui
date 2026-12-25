@@ -293,6 +293,14 @@ function runTests() {
     })
   })
 
+  test('popup keeps an id that is set before it connects', () => {
+    renderPopover(POPOVER_TEMPLATE)
+    const popup = document.createElement('aria-ui-popover-popup')
+    popup.id = 'my-popup'
+    document.querySelector('aria-ui-popover-positioner')?.replaceChildren(popup)
+    expect(popup.id).toBe('my-popup')
+  })
+
   describe('APG pattern', () => {
     test.fails('open popover matches the dialog pattern', async () => {
       const container = renderPopover(html`
