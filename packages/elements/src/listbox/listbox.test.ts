@@ -413,6 +413,22 @@ describe('Listbox', () => {
 
       await expect.element(page.getByTestId('empty')).not.toBeVisible()
     })
+
+    test('query matches textValue instead of value', async () => {
+      renderListbox(html`
+        <aria-ui-listbox-root .query=${'ban'}>
+          <aria-ui-listbox-item value="1" text-value="Banana" data-testid="banana"
+            >Banana</aria-ui-listbox-item
+          >
+          <aria-ui-listbox-item value="banner" text-value="Cherry" data-testid="cherry"
+            >Cherry</aria-ui-listbox-item
+          >
+        </aria-ui-listbox-root>
+      `)
+
+      await expect.element(page.getByTestId('banana')).toBeVisible()
+      await expect.element(page.getByTestId('cherry')).not.toBeVisible()
+    })
   })
 
   describe('Disabled', () => {

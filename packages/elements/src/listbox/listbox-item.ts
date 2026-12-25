@@ -30,6 +30,14 @@ export interface ListboxItemProps {
   value: string
 
   /**
+   * The text that the filter matches against. If not provided, the filter
+   * matches `value`.
+   *
+   * @default ""
+   */
+  textValue: string
+
+  /**
    * Whether this option is disabled.
    *
    * @default false
@@ -49,6 +57,7 @@ export interface ListboxItemEvents {
  */
 export const ListboxItemPropsDeclaration = defineProps<ListboxItemProps>({
   value: { default: '', attribute: 'value', type: 'string' },
+  textValue: { default: '', attribute: 'text-value', type: 'string' },
   disabled: { default: false, attribute: 'disabled', type: 'boolean' },
 })
 
@@ -71,7 +80,7 @@ export function setupListboxItem(host: HostElement, props: State<ListboxItemProp
     const query = store.getQuery()
     const filter = store.getFilter()
 
-    const value = props.value.get()
+    const value = props.textValue.get() || props.value.get()
     return filter ? filter({ value, query }) : true
   })
 
