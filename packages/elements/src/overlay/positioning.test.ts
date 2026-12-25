@@ -117,3 +117,28 @@ describe('overlay positioning with a hidden anchor', () => {
       .toBe(true)
   })
 })
+
+describe('overlay positioner in the top layer', () => {
+  beforeEach(() => {
+    document.body.innerHTML = ''
+    registerElements()
+  })
+
+  test('enters the top layer when it opens', async () => {
+    renderTemplate(html`
+      <aria-ui-popover-root>
+        <aria-ui-popover-trigger data-testid="trigger">Trigger</aria-ui-popover-trigger>
+        <aria-ui-popover-positioner>
+          <aria-ui-popover-popup data-testid="popup">Content</aria-ui-popover-popup>
+        </aria-ui-popover-positioner>
+      </aria-ui-popover-root>
+    `)
+    const positioner = getPositioner()
+    await expect.poll(() => positioner.getAttribute('popover')).toBe('manual')
+    expect(positioner.matches(':popover-open')).toBe(false)
+
+    await page.getByTestId('trigger').click()
+    await expect.element(page.getByTestId('popup')).toBeVisible()
+    expect(positioner.matches(':popover-open')).toBe(true)
+  })
+})
