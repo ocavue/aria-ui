@@ -169,23 +169,6 @@ describe('Listbox', () => {
       await expect.element(page.getByTestId('cherry')).toHaveAttribute('data-highlighted', '')
     })
 
-    test('Home key moves to first item', async () => {
-      renderListbox(html`
-        <aria-ui-listbox-root data-testid="root">
-          <aria-ui-listbox-item value="apple" data-testid="apple">Apple</aria-ui-listbox-item>
-          <aria-ui-listbox-item value="banana" data-testid="banana">Banana</aria-ui-listbox-item>
-          <aria-ui-listbox-item value="cherry" data-testid="cherry">Cherry</aria-ui-listbox-item>
-        </aria-ui-listbox-root>
-      `)
-
-      const root = page.getByTestId('root')
-      focus(root)
-      pressKey(root, 'End')
-      pressKey(root, 'Home')
-
-      await expect.element(page.getByTestId('apple')).toHaveAttribute('data-highlighted', '')
-    })
-
     test('arrow keys stop at the first and last item by default', async () => {
       renderListbox(html`
         <aria-ui-listbox-root data-testid="root">
@@ -218,6 +201,23 @@ describe('Listbox', () => {
       await expect.element(page.getByTestId('banana')).toHaveAttribute('data-highlighted', '')
 
       pressKey(root, 'ArrowDown')
+      await expect.element(page.getByTestId('apple')).toHaveAttribute('data-highlighted', '')
+    })
+
+    test('Home key moves to first item', async () => {
+      renderListbox(html`
+        <aria-ui-listbox-root data-testid="root">
+          <aria-ui-listbox-item value="apple" data-testid="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana" data-testid="banana">Banana</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="cherry" data-testid="cherry">Cherry</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+
+      const root = page.getByTestId('root')
+      focus(root)
+      pressKey(root, 'End')
+      pressKey(root, 'Home')
+
       await expect.element(page.getByTestId('apple')).toHaveAttribute('data-highlighted', '')
     })
 
