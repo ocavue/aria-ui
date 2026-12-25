@@ -84,6 +84,28 @@ describe('Listbox', () => {
       expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ detail: 'apple' }))
     })
 
+    test('clicking another item moves the selection', async () => {
+      const container = renderListbox(html`
+        <aria-ui-listbox-root>
+          <aria-ui-listbox-item value="apple" data-testid="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana" data-testid="banana">Banana</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+
+      const onValueChange = vi.fn()
+      const root = container.querySelector('aria-ui-listbox-root') as HTMLElement & {
+        value: string
+      }
+      root.addEventListener('valueChange', onValueChange)
+
+      await page.getByTestId('apple').click()
+      await page.getByTestId('banana').click()
+      await expect.element(page.getByTestId('apple')).toHaveAttribute('aria-selected', 'false')
+      await expect.element(page.getByTestId('banana')).toHaveAttribute('aria-selected', 'true')
+      expect(root.value).toBe('banana')
+      expect(onValueChange).toHaveBeenLastCalledWith(expect.objectContaining({ detail: 'banana' }))
+    })
+
     test('value prop sets initial selection', async () => {
       renderListbox(html`
         <aria-ui-listbox-root .value=${'banana'}>
