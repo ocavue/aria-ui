@@ -1,5 +1,6 @@
 import type { HostElement } from '@aria-ui/core'
 import { useEffect } from '@aria-ui/core'
+import { isElementLike } from '@ocavue/utils'
 
 import type { OverlayStore } from './overlay-store.ts'
 
@@ -30,7 +31,7 @@ export function useOverlayDismiss(
     const isInside = (event: Event) => {
       const path = event.composedPath()
       const anchor = store.getAnchorElement()
-      return path.includes(host) || (anchor instanceof Element && path.includes(anchor))
+      return path.includes(host) || (isElementLike(anchor) && path.includes(anchor))
     }
 
     const dismissOutside = (event: Event) => {
