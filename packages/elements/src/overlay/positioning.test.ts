@@ -5,6 +5,8 @@ import { page } from 'vitest/browser'
 
 import { registerElements } from '../index.ts'
 
+import { position } from './positioning.ts'
+
 function renderTemplate(template: TemplateResult) {
   const container = document.createElement('div')
   document.body.appendChild(container)
@@ -39,6 +41,107 @@ const TEMPLATE = html`
     </aria-ui-popover-root>
   </div>
 `
+
+describe('position', () => {
+  let stop: VoidFunction | undefined
+
+  beforeEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  afterEach(() => {
+    stop?.()
+    stop = undefined
+  })
+
+  function nextFrame() {
+    return new Promise((resolve) => requestAnimationFrame(resolve))
+  }
+
+  function getGap(reference: Element, floating: Element) {
+    const referenceRect = reference.getBoundingClientRect()
+    const floatingRect = floating.getBoundingClientRect()
+    const referenceCenterX = referenceRect.x + referenceRect.width / 2
+    const floatingCenterX = floatingRect.x + floatingRect.width / 2
+    return {
+      x: Math.round(floatingCenterX - referenceCenterX),
+      y: Math.round(floatingRect.y - referenceRect.bottom),
+    }
+  }
+
+  test('follows the reference element until it is stopped', async () => {
+    const container = renderTemplate(html`
+      <div style="padding: 100px">
+        <button data-testid="reference" style="width: 100px">Reference</button>
+        <div data-testid="floating" style="box-sizing: border-box; width: 80px">Floating</div>
+      </div>
+    `)
+    const reference = container.querySelector<HTMLElement>('[data-testid="reference"]')
+    const floating = container.querySelector<HTMLElement>('[data-testid="floating"]')
+    if (!reference || !floating) throw new Error('reference or floating not found')
+
+    stop = position(floating, reference, { placement: 'bottom', offset: 10 })
+    await expect.poll(() => getGap(reference, floating)).toEqual({ x: 0, y: 10 })
+
+    reference.style.width = '200px'
+    await nextFrame()
+    await nextFrame()
+    expect(getGap(reference, floating)).toEqual({ x: 0, y: 10 })
+
+    stop()
+    reference.style.width = '300px'
+    await nextFrame()
+    await nextFrame()
+    expect(getGap(reference, floating)).toEqual({ x: -50, y: 10 })
+  })
+
+  test('accepts a virtual reference element', async () => {
+    const container = renderTemplate(html`<div data-testid="floating">Floating</div>`)
+    const floating = container.querySelector<HTMLElement>('[data-testid="floating"]')
+    if (!floating) throw new Error('floating not found')
+
+    const reference = {
+      getBoundingClientRect: () => new DOMRect(200, 100, 40, 20),
+    }
+
+    stop = position(floating, reference, { placement: 'bottom-start', offset: 0 })
+    await expect
+      .poll(() => {
+        const rect = floating.getBoundingClientRect()
+        return { x: Math.round(rect.x), y: Math.round(rect.y) }
+      })
+      .toEqual({ x: 200, y: 120 })
+  })
+
+  test('reports when the reference element is clipped', async () => {
+    const container = renderTemplate(html`
+      <div data-testid="scroller" style="height: 100px; overflow: auto">
+        <button data-testid="reference">Reference</button>
+        <div style="height: 1000px"></div>
+      </div>
+      <div data-testid="floating">Floating</div>
+    `)
+    const scroller = container.querySelector<HTMLElement>('[data-testid="scroller"]')
+    const reference = container.querySelector<HTMLElement>('[data-testid="reference"]')
+    const floating = container.querySelector<HTMLElement>('[data-testid="floating"]')
+    if (!scroller || !reference || !floating) throw new Error('elements not found')
+
+    const changes: boolean[] = []
+    stop = position(floating, reference, {
+      placement: 'bottom',
+      hide: true,
+      onHiddenChange: (hidden) => changes.push(hidden),
+    })
+    await expect.poll(() => floating.style.transform).toMatch(/translate\(/)
+    expect(changes).toEqual([])
+
+    scroller.scrollTop = 500
+    await expect.poll(() => changes).toEqual([true])
+
+    scroller.scrollTop = 0
+    await expect.poll(() => changes).toEqual([true, false])
+  })
+})
 
 describe('overlay positioning with a hidden anchor', () => {
   let transitionStyle: HTMLStyleElement | undefined
