@@ -27,6 +27,7 @@ export function defineCustomElement<Props extends AnyProps = object>(
     static observedAttributes = observedAttributes
 
     readonly _store: State<Props>
+    _assigned?: Set<string>
     private _isSetup = false
 
     constructor() {
@@ -61,8 +62,6 @@ function defineGetterSetter(
   ElementConstructor: new () => { _store: State<any> },
   props: Record<string, PropDeclaration<unknown>>,
 ) {
-  const assignedProps = new WeakMap<object, Set<string>>()
-
   for (const prop of Object.keys(props)) {
     Object.defineProperty(ElementConstructor.prototype, prop, {
       enumerable: true,
@@ -71,17 +70,12 @@ function defineGetterSetter(
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
         return (this._store[prop] as Signal<unknown>).get()
       },
-      set(this: { _store: State<any> }, v: unknown) {
+      set(this: { _store: State<any>; _assigned?: Set<string> }, v: unknown) {
         const signal = this._store[prop] as Signal<unknown>
-        let assigned = assignedProps.get(this)
         if (v !== undefined) {
-          if (!assigned) {
-            assigned = new Set()
-            assignedProps.set(this, assigned)
-          }
-          assigned.add(prop)
+          ;(this._assigned ??= new Set()).add(prop)
           signal.set(v)
-        } else if (assigned?.delete(prop)) {
+        } else if (this._assigned?.delete(prop)) {
           signal.set(props[prop].default)
         }
       },
