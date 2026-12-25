@@ -12,7 +12,7 @@ env:
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -23,7 +23,7 @@ jobs:
         run: pnpm run lint
 
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,13 +38,19 @@ jobs:
         run: pnpm run ci:publish:pr
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
     name: test-${{ matrix.browser }}
 
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        include:
+          - browser: chromium
+            runner: ubuntu-26.04
+          - browser: firefox
+            runner: ubuntu-26.04
+          - browser: webkit
+            runner: macos-26
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,9 +58,26 @@ jobs:
       - uses: ./.github/actions/setup
 
       - name: Install
-        run: pnpm run test:install:${{ matrix.browser }} --with-deps
+        run: pnpm run test:install:${{ matrix.browser }}
 
       - name: Test
         run: pnpm run test
         env:
           ARIA_UI_TEST_BROWSER: ${{ matrix.browser }}
+
+  all-green:
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+
+    if: always()
+    needs:
+      - lint
+      - build
+      - test
+
+    steps:
+      - name: Verify that all jobs succeeded
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}
+        run: |
+          echo 'Some jobs did not succeed: ${{ toJSON(needs) }}'
+          exit 1
