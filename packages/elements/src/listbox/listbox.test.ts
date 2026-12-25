@@ -209,6 +209,39 @@ describe('Listbox', () => {
       await expect.element(root).toHaveAttribute('aria-activedescendant', appleId)
     })
 
+    test('typing a character highlights the next item that starts with it', async () => {
+      renderListbox(html`
+        <aria-ui-listbox-root data-testid="root">
+          <aria-ui-listbox-item value="1" data-testid="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="2" data-testid="banana">Banana</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="3" data-testid="blueberry">Blueberry</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+
+      const root = page.getByTestId('root')
+      focus(root)
+      pressKey(root, 'b')
+      await expect.element(page.getByTestId('banana')).toHaveAttribute('data-highlighted', '')
+      pressKey(root, 'l')
+      await expect.element(page.getByTestId('blueberry')).toHaveAttribute('data-highlighted', '')
+    })
+
+    test('typing does not move the highlight when eventTarget is set', async () => {
+      const eventTarget = new EventTarget()
+      renderListbox(html`
+        <aria-ui-listbox-root .eventTarget=${eventTarget} .autoHighlight=${true}>
+          <aria-ui-listbox-item value="apple" data-testid="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana" data-testid="banana">Banana</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+
+      await expect.element(page.getByTestId('apple')).toHaveAttribute('data-highlighted', '')
+      eventTarget.dispatchEvent(new KeyboardEvent('keydown', { key: 'b' }))
+      eventTarget.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }))
+      eventTarget.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }))
+      await expect.element(page.getByTestId('apple')).toHaveAttribute('data-highlighted', '')
+    })
+
     test('Enter key selects active item in multi-select mode', async () => {
       renderListbox(html`
         <aria-ui-listbox-root .multiple=${true} data-testid="root">
@@ -408,7 +441,7 @@ describe('Listbox', () => {
   })
 
   describe('APG pattern', () => {
-    test.fails('single-select listbox matches the listbox pattern', async () => {
+    test('single-select listbox matches the listbox pattern', async () => {
       const container = renderListbox(html`
         <aria-ui-listbox-root aria-label="Fruits">
           <aria-ui-listbox-item value="apple">Apple</aria-ui-listbox-item>
@@ -419,7 +452,7 @@ describe('Listbox', () => {
       await checkPattern(container, 'listbox')
     })
 
-    test.fails('multi-select listbox matches the listbox pattern', async () => {
+    test('multi-select listbox matches the listbox pattern', async () => {
       const container = renderListbox(html`
         <aria-ui-listbox-root aria-label="Fruits" .multiple=${true}>
           <aria-ui-listbox-item value="apple">Apple</aria-ui-listbox-item>
