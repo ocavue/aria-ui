@@ -21,13 +21,6 @@ class ContextProviderEvent extends Event {
   }
 }
 
-declare global {
-  interface HTMLElementEventMap {
-    'aria-ui:context-request': ContextRequestEvent<unknown>
-    'aria-ui:context-provider': ContextProviderEvent
-  }
-}
-
 /**
  * A context is a way to provide and consume signals in a HTML tree.
  *
@@ -110,13 +103,13 @@ class ContextImpl<T> implements Context<T> {
     const controller: ReactiveController = {
       hostConnected: () => {
         ensureAttachRoot(getDocumentElement(element))
-        element.addEventListener('aria-ui:context-request', handleRequest)
-        element.addEventListener('aria-ui:context-provider', handleProvider)
+        element.addEventListener('aria-ui:context-request', handleRequest as EventListener)
+        element.addEventListener('aria-ui:context-provider', handleProvider as EventListener)
         element.dispatchEvent(new ContextProviderEvent(this.key))
       },
       hostDisconnected: () => {
-        element.removeEventListener('aria-ui:context-request', handleRequest)
-        element.removeEventListener('aria-ui:context-provider', handleProvider)
+        element.removeEventListener('aria-ui:context-request', handleRequest as EventListener)
+        element.removeEventListener('aria-ui:context-provider', handleProvider as EventListener)
       },
     }
 
@@ -265,6 +258,6 @@ function attachRoot(element: HTMLElement) {
     })
   }
 
-  element.addEventListener('aria-ui:context-request', onContextRequest)
-  element.addEventListener('aria-ui:context-provider', onContextProvider)
+  element.addEventListener('aria-ui:context-request', onContextRequest as EventListener)
+  element.addEventListener('aria-ui:context-provider', onContextProvider as EventListener)
 }
