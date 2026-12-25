@@ -6,7 +6,7 @@ A set of unstyled, accessible **Light-DOM-Only Web Components** for building use
 
 ## Features
 
-- **Light DOM only.** No Shadow DOM, so your global stylesheet, Tailwind classes, and selectors like `[aria-selected="true"]` or `[data-active]` apply directly to the elements you put on the page.
+- **Light DOM only.** No Shadow DOM, so your global stylesheet, Tailwind classes, and selectors like `[aria-selected="true"]` or `[data-highlighted]` apply directly to the elements you put on the page.
 - **Unstyled by design.** Every component ships zero CSS. State is exposed via standard ARIA attributes and `data-*` attributes for you to style however you like.
 - **Built on the WAI-ARIA APG.** Keyboard interactions, focus management, and ARIA roles follow the [WAI-ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/) patterns.
 - **Composable parts.** Each component is split into focused custom elements (`*-root`, `*-trigger`, `*-popup`, `*-positioner`, `*-item`, …) that communicate through a shared store.
@@ -132,7 +132,7 @@ Components expose their state through standard accessibility attributes and a fe
 | `aria-selected="true"`          | listbox items                 | The option is selected                                                    |
 | `aria-expanded="true"`          | popover/menu/tooltip triggers | The overlay is open                                                       |
 | `aria-disabled="true"`          | any element                   | The element is disabled                                                   |
-| `data-active`                   | listbox items, menu items     | The element is the currently highlighted option (`aria-activedescendant`) |
+| `data-highlighted`              | listbox items, menu items     | The element is the currently highlighted option (`aria-activedescendant`) |
 | `data-state="open" \| "closed"` | overlay popups                | Overlay open state, useful for transitions                                |
 
 Example with Tailwind:
@@ -140,7 +140,7 @@ Example with Tailwind:
 ```html
 <aria-ui-listbox-item
   value="apple"
-  class="block px-3 py-2 cursor-pointer hover:bg-blue-50 aria-selected:bg-blue-100 data-active:outline-2 data-active:outline-blue-500"
+  class="block px-3 py-2 cursor-pointer hover:bg-blue-50 aria-selected:bg-blue-100 data-highlighted:outline-2 data-highlighted:outline-blue-500"
 >
   Apple
 </aria-ui-listbox-item>
