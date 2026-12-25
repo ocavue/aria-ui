@@ -1,5 +1,6 @@
 import type { HostElement } from '@aria-ui/core'
 import { useEffect } from '@aria-ui/core'
+import { isHTMLElement } from '@ocavue/utils'
 
 import type { OverlayStore } from './overlay-store.ts'
 
@@ -19,7 +20,7 @@ export function useOverlayModal(
     let node: HTMLElement = host
     while (node !== doc.body && node.parentElement) {
       for (const sibling of node.parentElement.children) {
-        if (sibling !== node && sibling instanceof HTMLElement && !sibling.inert) {
+        if (sibling !== node && isHTMLElement(sibling) && !sibling.inert) {
           sibling.inert = true
           inertElements.push(sibling)
         }
