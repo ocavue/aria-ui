@@ -10,6 +10,7 @@ export default defineConfig({
     './src/tooltip/index.ts',
   ],
   platform: 'browser',
-  // TODO: resolver should work without explicitly setting to "tsc"
-  dts: { build: true, incremental: true, resolver: 'tsc' },
+  target: 'es2021',
+  deps: { onlyBundle: ['@ocavue/utils'] },
+  dts: { tsc: { build: true, incremental: true } },
 })

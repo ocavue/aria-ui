@@ -8,7 +8,12 @@ import {
   useEffect,
   type State,
 } from '@aria-ui/core'
-import { setupCollectionItem, useAriaSelected, useEventListener } from '@aria-ui/utils'
+import {
+  setupCollectionItem,
+  useAriaSelected,
+  useElementId,
+  useEventListener,
+} from '@aria-ui/utils'
 
 import { SelectEvent } from '../events/index.ts'
 
@@ -54,6 +59,8 @@ export function setupListboxItem(host: HostElement, props: State<ListboxItemProp
   onMount(host, () => {
     host.role = 'option'
   })
+
+  useElementId(host)
 
   const getStore = ListboxStoreContext.consume(host)
 

@@ -27,14 +27,22 @@ export function defineCustomElement<Props extends AnyProps = object>(
     static observedAttributes = observedAttributes
 
     readonly _store: State<Props>
+    private _isSetup = false
 
     constructor() {
       super()
       this._store = createState(props)
-      setup(this, this._store)
-      if (hasAttributes) {
-        usePropertiesToAttributes(this, this._store, props)
+    }
+
+    override connectedCallback(): void {
+      if (!this._isSetup) {
+        this._isSetup = true
+        setup(this, this._store)
+        if (hasAttributes) {
+          usePropertiesToAttributes(this, this._store, props)
+        }
       }
+      super.connectedCallback()
     }
 
     attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null): void {
