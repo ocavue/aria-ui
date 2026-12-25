@@ -36,7 +36,7 @@
     "@ocavue/utils": "^1.12.0",
     "@types/node": "^24.0.0",
     "@typescript/lib-dom": "npm:@types/web@^0.0.359",
-    "tsdown": "^0.23.1",
+    "tsdown": "^0.23.12",
     "typescript": "^6.0.3",
     "vitest": "^5.0.5"
   },
