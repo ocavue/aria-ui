@@ -21,8 +21,11 @@ export { OpenChangeCompleteEvent, OpenChangeEvent }
 
 export interface PopoverRootProps extends OverlayRootProps {
   /**
-   * Whether the popover should be modal.
-   * When true, the popover will trap focus and prevent interaction with the rest of the page.
+   * Whether the popover is modal while it is open.
+   *
+   * A modal popover keeps Tab focus inside the popup, makes the rest of the
+   * page `inert`, and sets `aria-modal="true"` on the popup. The page can
+   * still scroll. A popover that opens on hover is not modal.
    *
    * @default false
    */
@@ -60,6 +63,7 @@ export function setupPopoverRoot(host: HostElement, props: State<PopoverRootProp
   const isOpenedByHover = createSignal(false)
   PopoverStoreContext.provide(host, {
     ...overlayStore,
+    getIsModal: props.modal.get,
     getIsOpenedByHover: isOpenedByHover.get,
     setIsOpenedByHover: isOpenedByHover.set,
   })
