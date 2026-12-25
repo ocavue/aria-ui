@@ -1,9 +1,8 @@
-import { t as SelectEvent } from "./index-BGvzXBYK.js";
-import { i as OverlayPositionerProps, l as OpenChangeEvent, t as OverlayRootProps, u as OpenChangeCompleteEvent } from "./overlay-root-CuJoYUCf.js";
+import { SelectEvent } from "./index-cfd4912c.js";
+import { OpenChangeCompleteEvent, OpenChangeEvent, OverlayPositionerProps, OverlayRootProps } from "./overlay-root-291ee294.js";
 import { HostElement, State } from "@aria-ui/core";
 import { Placement } from "@floating-ui/dom";
-//#region src/menu/menu-item.d.ts
-interface MenuItemProps {
+export interface MenuItemProps {
   /**
    * The unique value for this menu item.
    *
@@ -26,12 +25,12 @@ interface MenuItemProps {
 /**
  * @internal
  */
-declare const MenuItemPropsDeclaration: Readonly<{
+export declare const MenuItemPropsDeclaration: Readonly<{
   value: import("@aria-ui/core").PropDeclaration<string>;
   disabled: import("@aria-ui/core").PropDeclaration<boolean>;
   closeOnSelect: import("@aria-ui/core").PropDeclaration<boolean>;
 }>;
-interface MenuItemEvents {
+export interface MenuItemEvents {
   /**
    * Emitted when the the item is selected.
    */
@@ -40,7 +39,7 @@ interface MenuItemEvents {
 /**
  * @internal
  */
-declare function setupMenuItem(host: HostElement, props: State<MenuItemProps>): void;
+export declare function setupMenuItem(host: HostElement, props: State<MenuItemProps>): void;
 declare const MenuItemElement_base: import("@aria-ui/core").HostElementConstructor<MenuItemProps>;
 /**
  * `<aria-ui-menu-item>` custom element.
@@ -55,14 +54,12 @@ declare const MenuItemElement_base: import("@aria-ui/core").HostElementConstruct
  * | --- | --- |
  * | `data-highlighted` | Present when the item is the currently highlighted option |
  */
-declare class MenuItemElement extends MenuItemElement_base {}
+export declare class MenuItemElement extends MenuItemElement_base {}
 /**
  * @internal
  */
-declare function registerMenuItemElement(): void;
-//#endregion
-//#region src/menu/menu-popup.d.ts
-interface MenuPopupProps {
+export declare function registerMenuItemElement(): void;
+export interface MenuPopupProps {
   /**
    * By default, the MenuPopup element will listen for keydown events.
    * You can pass a different element to listen for keydown events.
@@ -74,13 +71,13 @@ interface MenuPopupProps {
 /**
  * @internal
  */
-declare const MenuPopupPropsDeclaration: Readonly<{
+export declare const MenuPopupPropsDeclaration: Readonly<{
   eventTarget: import("@aria-ui/core").PropDeclaration<EventTarget | HTMLElement | null>;
 }>;
 /**
  * @internal
  */
-declare function setupMenuPopup(host: HostElement, props: State<MenuPopupProps>): void;
+export declare function setupMenuPopup(host: HostElement, props: State<MenuPopupProps>): void;
 declare const MenuPopupElement_base: import("@aria-ui/core").HostElementConstructor<MenuPopupProps>;
 /**
  * `<aria-ui-menu-popup>` custom element.
@@ -93,14 +90,12 @@ declare const MenuPopupElement_base: import("@aria-ui/core").HostElementConstruc
  * | --- | --- |
  * | `data-state` | `"open"` when the menu is visible, `"closed"` otherwise |
  */
-declare class MenuPopupElement extends MenuPopupElement_base {}
+export declare class MenuPopupElement extends MenuPopupElement_base {}
 /**
  * @internal
  */
-declare function registerMenuPopupElement(): void;
-//#endregion
-//#region src/menu/menu-positioner.d.ts
-interface MenuPositionerProps extends Omit<OverlayPositionerProps, 'placement'> {
+export declare function registerMenuPopupElement(): void;
+export interface MenuPositionerProps extends Omit<OverlayPositionerProps, 'placement'> {
   /**
    * The initial placement of the floating element
    *
@@ -111,7 +106,7 @@ interface MenuPositionerProps extends Omit<OverlayPositionerProps, 'placement'> 
 /**
  * @internal
  */
-declare const MenuPositionerPropsDeclaration: Readonly<{
+export declare const MenuPositionerPropsDeclaration: Readonly<{
   placement: import("@aria-ui/core").PropDeclaration<Placement>;
   strategy: import("@aria-ui/core").PropDeclaration<"absolute" | "fixed">;
   autoUpdate: import("@aria-ui/core").PropDeclaration<boolean | import("@floating-ui/dom").AutoUpdateOptions>;
@@ -134,7 +129,7 @@ declare const MenuPositionerPropsDeclaration: Readonly<{
 /**
  * @internal
  */
-declare function setupMenuPositioner(host: HostElement, props: State<MenuPositionerProps>): void;
+export declare function setupMenuPositioner(host: HostElement, props: State<MenuPositionerProps>): void;
 declare const MenuPositionerElement_base: import("@aria-ui/core").HostElementConstructor<MenuPositionerProps>;
 /**
  * `<aria-ui-menu-positioner>` custom element.
@@ -155,23 +150,21 @@ declare const MenuPositionerElement_base: import("@aria-ui/core").HostElementCon
  * | --- | --- |
  * | `--transform-origin` | The coordinates that this element is anchored to. Useful for scale animations. |
  */
-declare class MenuPositionerElement extends MenuPositionerElement_base {}
+export declare class MenuPositionerElement extends MenuPositionerElement_base {}
 /**
  * @internal
  */
-declare function registerMenuPositionerElement(): void;
-//#endregion
-//#region src/menu/menu-root.d.ts
-interface MenuRootProps extends OverlayRootProps {}
+export declare function registerMenuPositionerElement(): void;
+export interface MenuRootProps extends OverlayRootProps {}
 /**
  * @internal
  */
-declare const MenuRootPropsDeclaration: Readonly<{
+export declare const MenuRootPropsDeclaration: Readonly<{
   defaultOpen: import("@aria-ui/core").PropDeclaration<boolean>;
   open: import("@aria-ui/core").PropDeclaration<boolean | null>;
   disabled: import("@aria-ui/core").PropDeclaration<boolean>;
 }>;
-interface MenuRootEvents {
+export interface MenuRootEvents {
   /**
    * Emitted when the menu is opened or closed.
    */
@@ -184,7 +177,7 @@ interface MenuRootEvents {
 /**
  * @internal
  */
-declare function setupMenuRoot(host: HostElement, props: State<MenuRootProps>): void;
+export declare function setupMenuRoot(host: HostElement, props: State<MenuRootProps>): void;
 declare const MenuRootElement_base: import("@aria-ui/core").HostElementConstructor<MenuRootProps>;
 /**
  * `<aria-ui-menu-root>` custom element.
@@ -199,23 +192,21 @@ declare const MenuRootElement_base: import("@aria-ui/core").HostElementConstruct
  * | --- | --- |
  * | `data-menu-root` | Always present on the element |
  */
-declare class MenuRootElement extends MenuRootElement_base {}
+export declare class MenuRootElement extends MenuRootElement_base {}
 /**
  * @internal
  */
-declare function registerMenuRootElement(): void;
-//#endregion
-//#region src/menu/menu-submenu-root.d.ts
-interface MenuSubmenuRootProps extends OverlayRootProps {}
+export declare function registerMenuRootElement(): void;
+export interface MenuSubmenuRootProps extends OverlayRootProps {}
 /**
  * @internal
  */
-declare const MenuSubmenuRootPropsDeclaration: Readonly<{
+export declare const MenuSubmenuRootPropsDeclaration: Readonly<{
   defaultOpen: import("@aria-ui/core").PropDeclaration<boolean>;
   open: import("@aria-ui/core").PropDeclaration<boolean | null>;
   disabled: import("@aria-ui/core").PropDeclaration<boolean>;
 }>;
-interface MenuSubmenuRootEvents {
+export interface MenuSubmenuRootEvents {
   /**
    * Emitted when the submenu is opened or closed.
    */
@@ -228,7 +219,7 @@ interface MenuSubmenuRootEvents {
 /**
  * @internal
  */
-declare function setupMenuSubmenuRoot(host: HostElement, props: State<MenuSubmenuRootProps>): void;
+export declare function setupMenuSubmenuRoot(host: HostElement, props: State<MenuSubmenuRootProps>): void;
 declare const MenuSubmenuRootElement_base: import("@aria-ui/core").HostElementConstructor<MenuSubmenuRootProps>;
 /**
  * `<aria-ui-menu-submenu-root>` custom element.
@@ -243,14 +234,12 @@ declare const MenuSubmenuRootElement_base: import("@aria-ui/core").HostElementCo
  * | --- | --- |
  * | `data-menu-submenu-root` | Always present on the element |
  */
-declare class MenuSubmenuRootElement extends MenuSubmenuRootElement_base {}
+export declare class MenuSubmenuRootElement extends MenuSubmenuRootElement_base {}
 /**
  * @internal
  */
-declare function registerMenuSubmenuRootElement(): void;
-//#endregion
-//#region src/menu/menu-submenu-trigger.d.ts
-interface MenuSubmenuTriggerProps {
+export declare function registerMenuSubmenuRootElement(): void;
+export interface MenuSubmenuTriggerProps {
   /**
    * The unique value for this submenu trigger in the parent menu.
    *
@@ -267,14 +256,14 @@ interface MenuSubmenuTriggerProps {
 /**
  * @internal
  */
-declare const MenuSubmenuTriggerPropsDeclaration: Readonly<{
+export declare const MenuSubmenuTriggerPropsDeclaration: Readonly<{
   value: import("@aria-ui/core").PropDeclaration<string>;
   disabled: import("@aria-ui/core").PropDeclaration<boolean>;
 }>;
 /**
  * @internal
  */
-declare function setupMenuSubmenuTrigger(host: HostElement, props: State<MenuSubmenuTriggerProps>): void;
+export declare function setupMenuSubmenuTrigger(host: HostElement, props: State<MenuSubmenuTriggerProps>): void;
 declare const MenuSubmenuTriggerElement_base: import("@aria-ui/core").HostElementConstructor<MenuSubmenuTriggerProps>;
 /**
  * `<aria-ui-menu-submenu-trigger>` custom element.
@@ -287,14 +276,12 @@ declare const MenuSubmenuTriggerElement_base: import("@aria-ui/core").HostElemen
  * | --- | --- |
  * | `data-highlighted` | Present when the item is the currently highlighted option |
  */
-declare class MenuSubmenuTriggerElement extends MenuSubmenuTriggerElement_base {}
+export declare class MenuSubmenuTriggerElement extends MenuSubmenuTriggerElement_base {}
 /**
  * @internal
  */
-declare function registerMenuSubmenuTriggerElement(): void;
-//#endregion
-//#region src/menu/menu-trigger.d.ts
-interface MenuTriggerProps {
+export declare function registerMenuSubmenuTriggerElement(): void;
+export interface MenuTriggerProps {
   /**
    * Whether the component should ignore user interaction.
    *
@@ -305,24 +292,23 @@ interface MenuTriggerProps {
 /**
  * @internal
  */
-declare const MenuTriggerPropsDeclaration: Readonly<{
+export declare const MenuTriggerPropsDeclaration: Readonly<{
   disabled: import("@aria-ui/core").PropDeclaration<boolean>;
 }>;
 /**
  * @internal
  */
-declare function setupMenuTrigger(host: HostElement, props: State<MenuTriggerProps>): void;
+export declare function setupMenuTrigger(host: HostElement, props: State<MenuTriggerProps>): void;
 declare const MenuTriggerElement_base: import("@aria-ui/core").HostElementConstructor<MenuTriggerProps>;
 /**
  * `<aria-ui-menu-trigger>` custom element.
  *
  * Properties: {@link MenuTriggerProps}
  */
-declare class MenuTriggerElement extends MenuTriggerElement_base {}
+export declare class MenuTriggerElement extends MenuTriggerElement_base {}
 /**
  * @internal
  */
-declare function registerMenuTriggerElement(): void;
-//#endregion
-export { MenuPopupPropsDeclaration as A, MenuPositionerElement as C, setupMenuPositioner as D, registerMenuPositionerElement as E, MenuItemProps as F, MenuItemPropsDeclaration as I, registerMenuItemElement as L, setupMenuPopup as M, MenuItemElement as N, MenuPopupElement as O, MenuItemEvents as P, setupMenuItem as R, setupMenuRoot as S, MenuPositionerPropsDeclaration as T, MenuRootElement as _, setupMenuTrigger as a, MenuRootPropsDeclaration as b, MenuSubmenuTriggerPropsDeclaration as c, MenuSubmenuRootElement as d, MenuSubmenuRootEvents as f, setupMenuSubmenuRoot as g, registerMenuSubmenuRootElement as h, registerMenuTriggerElement as i, registerMenuPopupElement as j, MenuPopupProps as k, registerMenuSubmenuTriggerElement as l, MenuSubmenuRootPropsDeclaration as m, MenuTriggerProps as n, MenuSubmenuTriggerElement as o, MenuSubmenuRootProps as p, MenuTriggerPropsDeclaration as r, MenuSubmenuTriggerProps as s, MenuTriggerElement as t, setupMenuSubmenuTrigger as u, MenuRootEvents as v, MenuPositionerProps as w, registerMenuRootElement as x, MenuRootProps as y };
-//# sourceMappingURL=menu-trigger-BSVcKyoi.d.ts.map
+export declare function registerMenuTriggerElement(): void;
+export {};
+//# sourceMappingURL=menu-trigger-5b425fa2.d.ts.map

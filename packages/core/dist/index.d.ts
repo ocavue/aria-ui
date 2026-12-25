@@ -1,6 +1,5 @@
 import { computed } from "alien-signals";
 import { HTMLElement as HTMLElement$1 } from "server-dom-shim";
-//#region src/define-props.d.ts
 /**
  * @internal
  */
@@ -30,8 +29,6 @@ type PropsDeclaration<Props extends AnyProps> = Readonly<{ [K in keyof Props]: P
  * Define a set of properties.
  */
 export declare function defineProps<Props extends AnyProps>(props: PropsDeclaration<Props>): PropsDeclaration<Props>;
-//#endregion
-//#region src/reactive-controller.d.ts
 interface ReactiveControllerHost {
   addController(controller: ReactiveController): void;
   removeController(controller: ReactiveController): void;
@@ -40,8 +37,6 @@ interface ReactiveController {
   hostConnected?(): void;
   hostDisconnected?(): void;
 }
-//#endregion
-//#region src/host-element.d.ts
 export declare class HostElement extends HTMLElement$1 implements ReactiveControllerHost {
   private _controllers;
   private _connected;
@@ -50,8 +45,6 @@ export declare class HostElement extends HTMLElement$1 implements ReactiveContro
   connectedCallback(): void;
   disconnectedCallback(): void;
 }
-//#endregion
-//#region src/signal.d.ts
 /**
  * A reactive signal.
  */
@@ -65,8 +58,6 @@ interface Signal<T> {
  * @internal
  */
 export declare function createSignal<T>(initialValue: T): Signal<T>;
-//#endregion
-//#region src/store.d.ts
 /**
  * A state is simply a collection of signals.
  */
@@ -75,8 +66,6 @@ type State<Props extends AnyProps> = { [Key in keyof Props]: Signal<Props[Key]>;
  * @internal
  */
 export declare function createState<Props extends AnyProps>(propsDeclaration: PropsDeclaration<Props>): State<Props>;
-//#endregion
-//#region src/attribute.d.ts
 /**
  * @internal
  */
@@ -89,8 +78,6 @@ export declare function handleAttributeChanged(store: State<AnyProps>, declarati
  * @internal
  */
 export declare function createAttributePropertyNameMap(declarations: PropsDeclaration<AnyProps>): Map<string, string>;
-//#endregion
-//#region src/context.d.ts
 type ContextCallback<T> = (value: T) => void;
 declare class ContextRequestEvent<T> extends Event {
   readonly key: string | symbol;
@@ -130,26 +117,17 @@ interface Context<T> {
  * @group Contexts
  */
 export declare function createContext<T>(key: string | symbol): Context<T>;
-//#endregion
-//#region src/define-custom-element.d.ts
 /**
  * @internal
  */
 type HostElementConstructor<Props extends AnyProps> = new () => HostElement & Props;
 type SetupFunction<Props extends AnyProps> = (host: HostElement, props: State<Props>) => void;
 export declare function defineCustomElement<Props extends AnyProps = object>(setup: SetupFunction<Props>, props: PropsDeclaration<Props>): HostElementConstructor<Props>;
-//#endregion
-//#region src/on-mount.d.ts
 export declare function onMount(host: HostElement, callback: () => VoidFunction | void): VoidFunction;
-//#endregion
-//#region src/register-custom-element.d.ts
 /**
  * Adds the given custom element to the custom element registry.
  */
 export declare function registerCustomElement(name: string, constructor: CustomElementConstructor): void;
-//#endregion
-//#region src/use-effect.d.ts
 export declare function useEffect(host: HostElement, callback: () => VoidFunction | void): VoidFunction;
-//#endregion
 export { type AnyProps, type Context, type HostElementConstructor, type PropDeclaration, type PropsDeclaration, type Signal, type State, computed };
 //# sourceMappingURL=index.d.ts.map

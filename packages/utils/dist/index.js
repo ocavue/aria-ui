@@ -1,7 +1,7 @@
-import { t as __exportAll } from "./rolldown-runtime-D7D4PA-g.js";
+import { __exportAll } from "./rolldown-runtime-b58cbfc3.js";
 import { getNearestOverflowAncestor } from "@zag-js/dom-query";
 import { computed, createSignal, onMount, useEffect } from "@aria-ui/core";
-//#region src/aria.ts
+// src/aria.ts
 function useAriaDisabled(host, getAriaDisabled) {
 	return useEffect(host, () => {
 		host.ariaDisabled = getAriaDisabled() ? "true" : null;
@@ -61,8 +61,7 @@ function setAriaHasPopup(element, value) {
 	if (value) element.setAttribute("aria-haspopup", value);
 	else element.removeAttribute("aria-haspopup");
 }
-//#endregion
-//#region src/apply-styles-without-transition.ts
+// src/apply-styles-without-transition.ts
 /**
 * Applies style changes with CSS transitions disabled, so that the element
 * jumps to its new styles instead of animating from the old ones.
@@ -80,8 +79,7 @@ function applyStylesWithoutTransition(element, applyStyles) {
 	element.offsetWidth;
 	element.style.transition = inlineTransition;
 }
-//#endregion
-//#region src/collection.ts
+// src/collection.ts
 /**
 * Get the value of an HTMLElement.
 *
@@ -152,8 +150,7 @@ var Collection = class {
 		return this._items.map(getCollectionItemValue);
 	}
 };
-//#endregion
-//#region src/use-attribute.ts
+// src/use-attribute.ts
 /**
 * Sets the computed attribute of the element when it's connected.
 *
@@ -166,8 +163,7 @@ function useAttribute(element, key, compute) {
 		else element.setAttribute(key, String(value));
 	});
 }
-//#endregion
-//#region src/use-event-listener.ts
+// src/use-event-listener.ts
 function useEventListener(host, type, listener, options) {
 	return onMount(host, () => {
 		host.addEventListener(type, listener, options);
@@ -176,8 +172,7 @@ function useEventListener(host, type, listener, options) {
 		};
 	});
 }
-//#endregion
-//#region ../../node_modules/.pnpm/@ocavue+utils@1.12.0/node_modules/@ocavue/utils/dist/index.js
+// ../../node_modules/.pnpm/@ocavue+utils@1.12.0/node_modules/@ocavue/utils/dist/index.js
 /**
 * A map that counts occurrences of keys.
 *
@@ -328,16 +323,14 @@ var DefaultMap = class extends Map {
 		return this.set(key, value), value;
 	}
 };
-let id = 0;
-let maxSafeInteger = 2 ** 53 - 1;
+let id = 0, maxSafeInteger = 2 ** 53 - 1;
 /**
 * Generates a unique positive integer.
 */
 function getId() {
 	return id++, id >= maxSafeInteger && (id = 1), id;
 }
-//#endregion
-//#region src/use-global-event-listener.ts
+// src/use-global-event-listener.ts
 const eventListenerMap = /* @__PURE__ */ new DefaultMap(() => new Counter());
 const abortControllerMap = /* @__PURE__ */ new Map();
 function addEventListener(type) {
@@ -373,8 +366,7 @@ function useGlobalEventListener(host, type, listener) {
 		};
 	});
 }
-//#endregion
-//#region src/use-is-mouse-active.ts
+// src/use-is-mouse-active.ts
 /**
 * Returns a function that tracks whether the mouse is currently active (i.e. the user has recently moved the mouse or clicked).
 *
@@ -389,8 +381,7 @@ function useIsMouseActive(host) {
 	useGlobalEventListener(host, "keydown", handleKeyboardAction);
 	return getIsMouseActive;
 }
-//#endregion
-//#region src/collection-item.ts
+// src/collection-item.ts
 /**
 * Shared setup logic for collection items (listbox options, menu items, etc.).
 *
@@ -435,8 +426,7 @@ function setupCollectionItem(host, props, getStore, shouldRegisterItem) {
 	useEventListener(host, "mouseenter", handleMouseAction);
 	useEventListener(host, "mousedown", handleMouseAction);
 }
-//#endregion
-//#region src/collection-navigation.ts
+// src/collection-navigation.ts
 /**
 * @internal
 */
@@ -465,8 +455,7 @@ function handleCollectionNavigation(event, collection, getHighlightedValue, setH
 	if (nextValue != null) setHighlightedValue(nextValue);
 	return true;
 }
-//#endregion
-//#region src/sort-elements.ts
+// src/sort-elements.ts
 function sortElements(elements) {
 	return [...elements].sort((a, b) => {
 		const pos = a.compareDocumentPosition(b);
@@ -475,8 +464,7 @@ function sortElements(elements) {
 		return 0;
 	});
 }
-//#endregion
-//#region src/collection-store.ts
+// src/collection-store.ts
 /**
 * @internal
 */
@@ -522,8 +510,7 @@ function createCollectionStore() {
 		markDirty: notify
 	};
 }
-//#endregion
-//#region src/delayed-toggle.ts
+// src/delayed-toggle.ts
 /**
 * @internal
 */
@@ -565,8 +552,7 @@ function createDelayedToggle(onOpen, onClose) {
 		}
 	};
 }
-//#endregion
-//#region src/feature-detection/popover.ts
+// src/feature-detection/popover.ts
 var popover_exports = /* @__PURE__ */ __exportAll({
 	detect: () => detect,
 	get: () => get,
@@ -603,22 +589,18 @@ function override(support) {
 function reset() {
 	result = void 0;
 }
-//#endregion
-//#region src/feature-detection/feature-detection-internals.ts
+// src/feature-detection/feature-detection-internals.ts
 var feature_detection_internals_exports = /* @__PURE__ */ __exportAll({ Popover: () => popover_exports });
-//#endregion
-//#region src/feature-detection/feature-detection.ts
+// src/feature-detection/feature-detection.ts
 var feature_detection_exports = /* @__PURE__ */ __exportAll({ supportsPopover: () => get });
-//#endregion
-//#region src/use-data-state.ts
+// src/use-data-state.ts
 function useDataState(host, getOpen) {
 	const getDataState = computed(() => getOpen() ? "open" : "closed");
 	useEffect(host, () => {
 		host.dataset.state = getDataState();
 	});
 }
-//#endregion
-//#region src/use-disabled-mount-transition-style.ts
+// src/use-disabled-mount-transition-style.ts
 /** @internal */
 function useDisabledMountTransitionStyle(host, getTransitionStatus) {
 	let currentValue = "";
@@ -633,8 +615,7 @@ function useDisabledMountTransitionStyle(host, getTransitionStatus) {
 		else update("");
 	});
 }
-//#endregion
-//#region src/use-element-id.ts
+// src/use-element-id.ts
 /**
 * Generates a unique id for an element if it doesn't already have one. Returns the existing id if it has one.
 */
@@ -647,8 +628,7 @@ function useElementId(element) {
 	});
 	return newId;
 }
-//#endregion
-//#region src/is-element-hidden.ts
+// src/is-element-hidden.ts
 /**
 * Whether the element is not rendered, e.g. it or one of its ancestors has
 * `display: none`. Such an element has no box, so `getBoundingClientRect()`
@@ -664,8 +644,7 @@ function isElementHidden(element) {
 	}
 	return true;
 }
-//#endregion
-//#region src/use-hover.ts
+// src/use-hover.ts
 /**
 * Attaches hover event listeners to a target element with configurable delays.
 *
@@ -719,8 +698,7 @@ function useHover(target, options) {
 		if (closeTimeout !== void 0) clearTimeout(closeTimeout);
 	};
 }
-//#endregion
-//#region src/use-presence.ts
+// src/use-presence.ts
 /**
 * Manages element visibility with CSS animation awareness.
 *
@@ -780,7 +758,7 @@ async function waitForAnimations(element, signal) {
 * infinite animations never resolve `finished`.
 */
 function isFinishing(animation) {
-	return animation.playState === "running" && animation.effect?.getComputedTiming().endTime !== Infinity;
+	return animation.playState === "running" && animation.effect?.getComputedTiming().endTime !== 1e400;
 }
 function show(element) {
 	if (element.style.display === "none") element.style.display = "";
@@ -788,8 +766,7 @@ function show(element) {
 function hide(element) {
 	element.style.display = "none";
 }
-//#endregion
-//#region src/use-press.ts
+// src/use-press.ts
 function usePress(host, handler) {
 	const disposeClick = useEventListener(host, "click", handler);
 	const disposeKeyDown = useEventListener(host, "keydown", (event) => {
@@ -804,8 +781,7 @@ function usePress(host, handler) {
 		disposeKeyDown();
 	};
 }
-//#endregion
-//#region src/use-transition-status.ts
+// src/use-transition-status.ts
 /** @internal */
 function useTransitionStatus(host, getOpen) {
 	const status = createSignal("exited");
@@ -828,7 +804,6 @@ function useTransitionStatus(host, getOpen) {
 	});
 	return status.get;
 }
-//#endregion
 export { Collection, feature_detection_exports as FeatureDetection, feature_detection_internals_exports as FeatureDetectionInternals, applyStylesWithoutTransition, createCollectionStore, createDelayedToggle, getAriaHasPopup, getCollectionItemValue, getNearestOverflowAncestor, handleCollectionNavigation, isElementHidden, setAriaHasPopup, setupCollectionItem, useAriaActivedescendant, useAriaControls, useAriaDescribedBy, useAriaDisabled, useAriaExpanded, useAriaHasPopup, useAriaMultiselectable, useAriaOrientation, useAriaSelected, useAttribute, useDataState, useDisabledMountTransitionStyle, useElementId, useEventListener, useGlobalEventListener, useHover, useIsMouseActive, usePresence, usePress, useTransitionStatus };
 
 //# sourceMappingURL=index.js.map

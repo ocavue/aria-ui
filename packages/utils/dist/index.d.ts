@@ -1,6 +1,5 @@
 import { getNearestOverflowAncestor } from "@zag-js/dom-query";
 import { HostElement, State } from "@aria-ui/core";
-//#region src/aria.d.ts
 export declare function useAriaDisabled(host: HostElement, getAriaDisabled: () => boolean): VoidFunction;
 export declare function useAriaExpanded(host: HostElement, getAriaExpanded: () => boolean | undefined): VoidFunction;
 export declare function useAriaControls(host: HostElement, getAriaControls: () => string | undefined): VoidFunction;
@@ -13,8 +12,6 @@ type AriaHasPopup = 'menu' | 'listbox' | 'tree' | 'grid' | 'dialog' | 'true' | '
 export declare function useAriaHasPopup(host: HostElement, getHasPopup: () => AriaHasPopup | undefined | null): VoidFunction;
 export declare function getAriaHasPopup(element: Element): AriaHasPopup | undefined | null;
 export declare function setAriaHasPopup(element: Element, value: AriaHasPopup | undefined | null): void;
-//#endregion
-//#region src/apply-styles-without-transition.d.ts
 /**
  * Applies style changes with CSS transitions disabled, so that the element
  * jumps to its new styles instead of animating from the old ones.
@@ -26,8 +23,6 @@ export declare function setAriaHasPopup(element: Element, value: AriaHasPopup | 
  * animate them.
  */
 export declare function applyStylesWithoutTransition(element: HTMLElement, applyStyles: VoidFunction): void;
-//#endregion
-//#region src/collection.d.ts
 /**
  * Get the value of an HTMLElement.
  *
@@ -52,8 +47,6 @@ export declare class Collection {
   getElement(value: string): HTMLElement | undefined;
   getValues(): string[];
 }
-//#endregion
-//#region src/collection-store.d.ts
 /**
  * @internal
  */
@@ -69,8 +62,6 @@ interface CollectionStore {
  * @internal
  */
 export declare function createCollectionStore(): CollectionStore;
-//#endregion
-//#region src/collection-item.d.ts
 /**
  * Shared setup logic for collection items (listbox options, menu items, etc.).
  *
@@ -83,14 +74,10 @@ export declare function setupCollectionItem(host: HostElement, props: State<{
   value: string;
   disabled: boolean;
 }>, getStore: () => CollectionStore | undefined, shouldRegisterItem?: (element: HTMLElement) => boolean): void;
-//#endregion
-//#region src/collection-navigation.d.ts
 /**
  * @internal
  */
 export declare function handleCollectionNavigation(event: KeyboardEvent, collection: Collection, getHighlightedValue: () => string | undefined, setHighlightedValue: (value: string | undefined) => void, orientation?: 'vertical' | 'horizontal', stopPropagation?: boolean): boolean;
-//#endregion
-//#region src/delayed-toggle.d.ts
 /**
  * @internal
  */
@@ -127,41 +114,25 @@ declare namespace feature_detection_internals_d_exports {
 declare namespace feature_detection_d_exports {
   export { get as supportsPopover };
 }
-//#endregion
-//#region src/use-attribute.d.ts
 /**
  * Sets the computed attribute of the element when it's connected.
  *
  * @internal
  */
 export declare function useAttribute(element: HostElement, key: string, compute: () => string | number | undefined | null): VoidFunction;
-//#endregion
-//#region src/use-data-state.d.ts
 export declare function useDataState(host: HostElement, getOpen: () => boolean): void;
-//#endregion
-//#region src/use-transition-status.d.ts
 /** @internal */
 type TransitionStatus = 'entering' | 'entered' | 'exiting' | 'exited';
 /** @internal */
 export declare function useTransitionStatus(host: HostElement, getOpen: () => boolean): () => TransitionStatus;
-//#endregion
-//#region src/use-disabled-mount-transition-style.d.ts
 /** @internal */
 export declare function useDisabledMountTransitionStyle(host: HostElement, getTransitionStatus: () => TransitionStatus): void;
-//#endregion
-//#region src/use-element-id.d.ts
 /**
  * Generates a unique id for an element if it doesn't already have one. Returns the existing id if it has one.
  */
 export declare function useElementId(element: HostElement): string;
-//#endregion
-//#region src/use-event-listener.d.ts
 export declare function useEventListener<K extends keyof HTMLElementEventMap>(host: HostElement, type: K, listener: (event: HTMLElementEventMap[K]) => void, options?: boolean | AddEventListenerOptions): VoidFunction;
-//#endregion
-//#region src/use-global-event-listener.d.ts
 export declare function useGlobalEventListener<K extends keyof WindowEventMap>(host: HostElement, type: K, listener: (event: WindowEventMap[K]) => void): VoidFunction;
-//#endregion
-//#region src/is-element-hidden.d.ts
 /**
  * Whether the element is not rendered, e.g. it or one of its ancestors has
  * `display: none`. Such an element has no box, so `getBoundingClientRect()`
@@ -169,8 +140,6 @@ export declare function useGlobalEventListener<K extends keyof WindowEventMap>(h
  * browsers without `checkVisibility` support.
  */
 export declare function isElementHidden(element: Element | undefined): boolean;
-//#endregion
-//#region src/use-hover.d.ts
 /**
  * Options for the useHover hook
  */
@@ -219,16 +188,12 @@ interface UseHoverOptions {
  * ```
  */
 export declare function useHover(target: HTMLElement, options: UseHoverOptions): VoidFunction;
-//#endregion
-//#region src/use-is-mouse-active.d.ts
 /**
  * Returns a function that tracks whether the mouse is currently active (i.e. the user has recently moved the mouse or clicked).
  *
  * This is useful for components that want to ignore mouse hover styles when the user is using keyboard navigation.
  */
 export declare function useIsMouseActive(host: HostElement): () => boolean;
-//#endregion
-//#region src/use-presence.d.ts
 /**
  * @internal
  */
@@ -250,9 +215,6 @@ interface UsePresenceOptions {
  * @internal
  */
 export declare function usePresence(host: HostElement, getOpen: () => boolean, options?: UsePresenceOptions): () => boolean;
-//#endregion
-//#region src/use-press.d.ts
 export declare function usePress(host: HostElement, handler: () => void): VoidFunction;
-//#endregion
 export { type CollectionStore, type DelayedToggle, feature_detection_d_exports as FeatureDetection, feature_detection_internals_d_exports as FeatureDetectionInternals, type TransitionStatus, type UseHoverOptions, type UsePresenceOptions, getNearestOverflowAncestor };
 //# sourceMappingURL=index.d.ts.map

@@ -1,10 +1,10 @@
-import { t as SelectEvent } from "./events-HqWWLGoO.js";
-import { a as OverlayPositionerPropsDeclaration, c as setupOverlayPopup, d as noop, i as createOverlayStore, n as OverlayRootPropsDeclaration, o as setupOverlayPositioner, t as setupOverlayTrigger } from "./overlay-trigger-qdTRkLXk.js";
+import { SelectEvent } from "./events-341c2849.js";
+import { OverlayPositionerPropsDeclaration, OverlayRootPropsDeclaration, createOverlayStore, noop, setupOverlayPopup, setupOverlayPositioner, setupOverlayTrigger } from "./overlay-trigger-bcf4a197.js";
 import { computed, createContext, defineCustomElement, defineProps, onMount, registerCustomElement, useEffect } from "@aria-ui/core";
-import { createCollectionStore, getAriaHasPopup, handleCollectionNavigation, setAriaHasPopup, setupCollectionItem, useAriaActivedescendant, useAriaControls, useAriaDisabled, useAriaExpanded, useElementId, useEventListener, usePress } from "@aria-ui/utils";
+import { createCollectionStore, getAriaHasPopup, handleCollectionNavigation, setAriaHasPopup as setAriaHasPopup$1, setupCollectionItem, useAriaActivedescendant, useAriaControls, useAriaDisabled, useAriaExpanded, useElementId, useEventListener, usePress } from "@aria-ui/utils";
 import { trackDismissableElement } from "@zag-js/dismissable";
 import { isHTMLElement } from "@zag-js/dom-query";
-//#region src/menu/menu-store.ts
+// src/menu/menu-store.ts
 /**
 * @internal
 */
@@ -27,8 +27,7 @@ function closeMenuTree(store) {
 	const parentStore = store.getParentStore();
 	if (parentStore) closeMenuTree(parentStore);
 }
-//#endregion
-//#region src/menu/menu-item.ts
+// src/menu/menu-item.ts
 /**
 * @internal
 */
@@ -89,8 +88,7 @@ var MenuItemElement = class extends defineCustomElement(setupMenuItem, MenuItemP
 function registerMenuItemElement() {
 	registerCustomElement("aria-ui-menu-item", MenuItemElement);
 }
-//#endregion
-//#region src/menu/menu-popup.ts
+// src/menu/menu-popup.ts
 /**
 * @internal
 */
@@ -260,8 +258,7 @@ var MenuPopupElement = class extends defineCustomElement(setupMenuPopup, MenuPop
 function registerMenuPopupElement() {
 	registerCustomElement("aria-ui-menu-popup", MenuPopupElement);
 }
-//#endregion
-//#region src/menu/menu-positioner.ts
+// src/menu/menu-positioner.ts
 /**
 * @internal
 */
@@ -307,8 +304,7 @@ var MenuPositionerElement = class extends defineCustomElement(setupMenuPositione
 function registerMenuPositionerElement() {
 	registerCustomElement("aria-ui-menu-positioner", MenuPositionerElement);
 }
-//#endregion
-//#region src/menu/menu-root.ts
+// src/menu/menu-root.ts
 /**
 * @internal
 */
@@ -345,8 +341,7 @@ var MenuRootElement = class extends defineCustomElement(setupMenuRoot, MenuRootP
 function registerMenuRootElement() {
 	registerCustomElement("aria-ui-menu-root", MenuRootElement);
 }
-//#endregion
-//#region src/menu/menu-submenu-root.ts
+// src/menu/menu-submenu-root.ts
 /**
 * @internal
 */
@@ -392,14 +387,12 @@ var MenuSubmenuRootElement = class extends defineCustomElement(setupMenuSubmenuR
 function registerMenuSubmenuRootElement() {
 	registerCustomElement("aria-ui-menu-submenu-root", MenuSubmenuRootElement);
 }
-//#endregion
-//#region ../utils/src/aria.ts
-function setAriaHasPopup$1(element, value) {
+// ../utils/src/aria.ts
+function setAriaHasPopup(element, value) {
 	if (value) element.setAttribute("aria-haspopup", value);
 	else element.removeAttribute("aria-haspopup");
 }
-//#endregion
-//#region src/menu/menu-submenu-trigger.ts
+// src/menu/menu-submenu-trigger.ts
 const OPEN_DELAY = 200;
 const CLOSE_DELAY = 150;
 /**
@@ -423,7 +416,7 @@ const MenuSubmenuTriggerPropsDeclaration = /* @__PURE__ */ defineProps({
 function setupMenuSubmenuTrigger(host, props) {
 	onMount(host, () => {
 		host.role = "menuitem";
-		setAriaHasPopup$1(host, "menu");
+		setAriaHasPopup(host, "menu");
 	});
 	useElementId(host);
 	const getMenuStore = MenuStoreContext.consume(host);
@@ -504,8 +497,7 @@ var MenuSubmenuTriggerElement = class extends defineCustomElement(setupMenuSubme
 function registerMenuSubmenuTriggerElement() {
 	registerCustomElement("aria-ui-menu-submenu-trigger", MenuSubmenuTriggerElement);
 }
-//#endregion
-//#region src/menu/menu-trigger.ts
+// src/menu/menu-trigger.ts
 /**
 * @internal
 */
@@ -533,7 +525,7 @@ function setupMenuTrigger(host, props) {
 	const getAriaControls = computed(() => getOpen() ? getPopupId() : void 0);
 	useAriaControls(host, getAriaControls);
 	onMount(host, () => {
-		setAriaHasPopup(host, "menu");
+		setAriaHasPopup$1(host, "menu");
 	});
 }
 /**
@@ -548,7 +540,6 @@ var MenuTriggerElement = class extends defineCustomElement(setupMenuTrigger, Men
 function registerMenuTriggerElement() {
 	registerCustomElement("aria-ui-menu-trigger", MenuTriggerElement);
 }
-//#endregion
-export { closeMenuTree as A, registerMenuPopupElement as C, registerMenuItemElement as D, MenuItemPropsDeclaration as E, setupMenuItem as O, MenuPopupPropsDeclaration as S, MenuItemElement as T, MenuPositionerElement as _, MenuSubmenuTriggerElement as a, setupMenuPositioner as b, setupMenuSubmenuTrigger as c, registerMenuSubmenuRootElement as d, setupMenuSubmenuRoot as f, setupMenuRoot as g, registerMenuRootElement as h, setupMenuTrigger as i, createMenuStore as j, MenuStoreContext as k, MenuSubmenuRootElement as l, MenuRootPropsDeclaration as m, MenuTriggerPropsDeclaration as n, MenuSubmenuTriggerPropsDeclaration as o, MenuRootElement as p, registerMenuTriggerElement as r, registerMenuSubmenuTriggerElement as s, MenuTriggerElement as t, MenuSubmenuRootPropsDeclaration as u, MenuPositionerPropsDeclaration as v, setupMenuPopup as w, MenuPopupElement as x, registerMenuPositionerElement as y };
+export { MenuItemElement, MenuItemPropsDeclaration, MenuPopupElement, MenuPopupPropsDeclaration, MenuPositionerElement, MenuPositionerPropsDeclaration, MenuRootElement, MenuRootPropsDeclaration, MenuStoreContext, MenuSubmenuRootElement, MenuSubmenuRootPropsDeclaration, MenuSubmenuTriggerElement, MenuSubmenuTriggerPropsDeclaration, MenuTriggerElement, MenuTriggerPropsDeclaration, closeMenuTree, createMenuStore, registerMenuItemElement, registerMenuPopupElement, registerMenuPositionerElement, registerMenuRootElement, registerMenuSubmenuRootElement, registerMenuSubmenuTriggerElement, registerMenuTriggerElement, setupMenuItem, setupMenuPopup, setupMenuPositioner, setupMenuRoot, setupMenuSubmenuRoot, setupMenuSubmenuTrigger, setupMenuTrigger };
 
-//# sourceMappingURL=menu-trigger-9jRyrIDd.js.map
+//# sourceMappingURL=menu-trigger-b6c3933f.js.map

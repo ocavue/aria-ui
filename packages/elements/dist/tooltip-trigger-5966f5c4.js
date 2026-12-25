@@ -1,13 +1,12 @@
-import { a as OverlayPositionerPropsDeclaration, c as setupOverlayPopup, n as OverlayRootPropsDeclaration, o as setupOverlayPositioner, r as useOverlayStore, s as OverlayPopupPropsDeclaration, t as setupOverlayTrigger } from "./overlay-trigger-qdTRkLXk.js";
+import { OverlayPopupPropsDeclaration, OverlayPositionerPropsDeclaration, OverlayRootPropsDeclaration, setupOverlayPopup, setupOverlayPositioner, setupOverlayTrigger, useOverlayStore } from "./overlay-trigger-bcf4a197.js";
 import { computed, createContext, defineCustomElement, defineProps, onMount, registerCustomElement, useEffect } from "@aria-ui/core";
 import { createDelayedToggle, useAriaDescribedBy, useAriaDisabled, useEventListener } from "@aria-ui/utils";
-//#region src/tooltip/tooltip-store.ts
+// src/tooltip/tooltip-store.ts
 /**
 * @internal
 */
 const TooltipStoreContext = createContext("TooltipStoreContext");
-//#endregion
-//#region src/tooltip/tooltip-popup.ts
+// src/tooltip/tooltip-popup.ts
 /**
 * @internal
 */
@@ -40,8 +39,7 @@ var TooltipPopupElement = class extends defineCustomElement(setupTooltipPopup, T
 function registerTooltipPopupElement() {
 	registerCustomElement("aria-ui-tooltip-popup", TooltipPopupElement);
 }
-//#endregion
-//#region src/tooltip/tooltip-positioner.ts
+// src/tooltip/tooltip-positioner.ts
 /**
 * @internal
 */
@@ -78,8 +76,7 @@ var TooltipPositionerElement = class extends defineCustomElement(setupTooltipPos
 function registerTooltipPositionerElement() {
 	registerCustomElement("aria-ui-tooltip-positioner", TooltipPositionerElement);
 }
-//#endregion
-//#region src/tooltip/tooltip-group.ts
+// src/tooltip/tooltip-group.ts
 const TOOLTIP_GROUP_TIMEOUT = 400;
 let lastCloseTimestamp = 0;
 function notifyTooltipClosed() {
@@ -88,8 +85,7 @@ function notifyTooltipClosed() {
 function shouldSkipOpenDelay() {
 	return Date.now() - lastCloseTimestamp < TOOLTIP_GROUP_TIMEOUT;
 }
-//#endregion
-//#region src/tooltip/tooltip-root.ts
+// src/tooltip/tooltip-root.ts
 /**
 * @internal
 */
@@ -118,8 +114,7 @@ var TooltipRootElement = class extends defineCustomElement(setupTooltipRoot, Too
 function registerTooltipRootElement() {
 	registerCustomElement("aria-ui-tooltip-root", TooltipRootElement);
 }
-//#endregion
-//#region src/tooltip/tooltip-trigger.ts
+// src/tooltip/tooltip-trigger.ts
 /**
 * @internal
 */
@@ -212,7 +207,6 @@ var TooltipTriggerElement = class extends defineCustomElement(setupTooltipTrigge
 function registerTooltipTriggerElement() {
 	registerCustomElement("aria-ui-tooltip-trigger", TooltipTriggerElement);
 }
-//#endregion
-export { TooltipRootElement as a, setupTooltipRoot as c, registerTooltipPositionerElement as d, setupTooltipPositioner as f, setupTooltipPopup as g, registerTooltipPopupElement as h, setupTooltipTrigger as i, TooltipPositionerElement as l, TooltipPopupPropsDeclaration as m, TooltipTriggerPropsDeclaration as n, TooltipRootPropsDeclaration as o, TooltipPopupElement as p, registerTooltipTriggerElement as r, registerTooltipRootElement as s, TooltipTriggerElement as t, TooltipPositionerPropsDeclaration as u };
+export { TooltipPopupElement, TooltipPopupPropsDeclaration, TooltipPositionerElement, TooltipPositionerPropsDeclaration, TooltipRootElement, TooltipRootPropsDeclaration, TooltipTriggerElement, TooltipTriggerPropsDeclaration, registerTooltipPopupElement, registerTooltipPositionerElement, registerTooltipRootElement, registerTooltipTriggerElement, setupTooltipPopup, setupTooltipPositioner, setupTooltipRoot, setupTooltipTrigger };
 
-//# sourceMappingURL=tooltip-trigger-Czjzkz0y.js.map
+//# sourceMappingURL=tooltip-trigger-5966f5c4.js.map

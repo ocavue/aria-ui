@@ -1,7 +1,7 @@
 import { computed, effect, signal } from "alien-signals";
 import { getDocumentElement, getEventTarget } from "@zag-js/dom-query";
 import { HTMLElement } from "server-dom-shim";
-//#region src/on-mount.ts
+// src/on-mount.ts
 function onMount(host, callback) {
 	let callbackDispose;
 	const hostConnected = () => {
@@ -23,15 +23,13 @@ function onMount(host, callback) {
 		hostDisconnected();
 	};
 }
-//#endregion
-//#region src/use-effect.ts
+// src/use-effect.ts
 function useEffect(host, callback) {
 	return onMount(host, () => {
 		return effect(callback);
 	});
 }
-//#endregion
-//#region src/attribute.ts
+// src/attribute.ts
 /**
 * @internal
 */
@@ -148,8 +146,7 @@ function jsonFromAttribute(value) {
 		return;
 	}
 }
-//#endregion
-//#region src/signal.ts
+// src/signal.ts
 /**
 * Create a reactive signal.
 *
@@ -162,8 +159,7 @@ function createSignal(initialValue) {
 		set: (value) => fn(value)
 	};
 }
-//#endregion
-//#region src/context.ts
+// src/context.ts
 var ContextRequestEvent = class extends Event {
 	constructor(key, callback) {
 		super("aria-ui:context-request", {
@@ -321,8 +317,7 @@ function attachRoot(element) {
 	element.addEventListener("aria-ui:context-request", onContextRequest);
 	element.addEventListener("aria-ui:context-provider", onContextProvider);
 }
-//#endregion
-//#region src/host-element.ts
+// src/host-element.ts
 var HostElement = class extends HTMLElement {
 	constructor(..._args) {
 		super(..._args);
@@ -348,8 +343,7 @@ var HostElement = class extends HTMLElement {
 		for (const c of controllers) c.hostDisconnected?.();
 	}
 };
-//#endregion
-//#region src/store.ts
+// src/store.ts
 /**
 * @internal
 */
@@ -358,8 +352,7 @@ function createState(propsDeclaration) {
 	for (const [key, declaration] of Object.entries(propsDeclaration)) store[key] = createSignal(declaration.default);
 	return store;
 }
-//#endregion
-//#region src/define-custom-element.ts
+// src/define-custom-element.ts
 function defineCustomElement(setup, props) {
 	const attributeNameToPropertyName = createAttributePropertyNameMap(props);
 	const observedAttributes = Array.from(attributeNameToPropertyName.keys());
@@ -400,16 +393,14 @@ function defineGetterSetter(ElementConstructor, props) {
 		}
 	});
 }
-//#endregion
-//#region src/define-props.ts
+// src/define-props.ts
 /**
 * Define a set of properties.
 */
 function defineProps(props) {
 	return Object.freeze(props);
 }
-//#endregion
-//#region src/register-custom-element.ts
+// src/register-custom-element.ts
 /**
 * Adds the given custom element to the custom element registry.
 */
@@ -422,7 +413,6 @@ function registerCustomElement(name, constructor) {
 	}
 }
 const seen = /* @__PURE__ */ new Set();
-//#endregion
 export { HostElement, computed, createAttributePropertyNameMap, createContext, createSignal, createState, defineCustomElement, defineProps, handleAttributeChanged, onMount, registerCustomElement, useEffect, usePropertiesToAttributes };
 
 //# sourceMappingURL=index.js.map

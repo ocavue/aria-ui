@@ -1,16 +1,15 @@
-import { i as OverlayPositionerProps, l as OpenChangeEvent, t as OverlayRootProps, u as OpenChangeCompleteEvent } from "./overlay-root-CuJoYUCf.js";
-import { t as OverlayPopupProps } from "./overlay-popup-DSld0qVR.js";
+import { OpenChangeCompleteEvent, OpenChangeEvent, OverlayPositionerProps, OverlayRootProps } from "./overlay-root-291ee294.js";
+import { OverlayPopupProps } from "./overlay-popup-97752fe9.js";
 import { HostElement, State } from "@aria-ui/core";
-//#region src/popover/popover-popup.d.ts
-interface PopoverPopupProps extends OverlayPopupProps {}
+export interface PopoverPopupProps extends OverlayPopupProps {}
 /**
  * @internal
  */
-declare const PopoverPopupPropsDeclaration: Readonly<{}>;
+export declare const PopoverPopupPropsDeclaration: Readonly<{}>;
 /**
  * @internal
  */
-declare function setupPopoverPopup(host: HostElement, _props: State<PopoverPopupProps>): void;
+export declare function setupPopoverPopup(host: HostElement, _props: State<PopoverPopupProps>): void;
 declare const PopoverPopupElement_base: import("@aria-ui/core").HostElementConstructor<PopoverPopupProps>;
 /**
  * `<aria-ui-popover-popup>` custom element.
@@ -23,18 +22,16 @@ declare const PopoverPopupElement_base: import("@aria-ui/core").HostElementConst
  * | --- | --- |
  * | `data-state` | `"open"` when the popover is visible, `"closed"` otherwise |
  */
-declare class PopoverPopupElement extends PopoverPopupElement_base {}
+export declare class PopoverPopupElement extends PopoverPopupElement_base {}
 /**
  * @internal
  */
-declare function registerPopoverPopupElement(): void;
-//#endregion
-//#region src/popover/popover-positioner.d.ts
-interface PopoverPositionerProps extends OverlayPositionerProps {}
+export declare function registerPopoverPopupElement(): void;
+export interface PopoverPositionerProps extends OverlayPositionerProps {}
 /**
  * @internal
  */
-declare const PopoverPositionerPropsDeclaration: Readonly<{
+export declare const PopoverPositionerPropsDeclaration: Readonly<{
   strategy: import("@aria-ui/core").PropDeclaration<"absolute" | "fixed">;
   placement: import("@aria-ui/core").PropDeclaration<import("@floating-ui/dom").Placement>;
   autoUpdate: import("@aria-ui/core").PropDeclaration<boolean | import("@floating-ui/dom").AutoUpdateOptions>;
@@ -57,7 +54,7 @@ declare const PopoverPositionerPropsDeclaration: Readonly<{
 /**
  * @internal
  */
-declare function setupPopoverPositioner(host: HostElement, props: State<PopoverPositionerProps>): void;
+export declare function setupPopoverPositioner(host: HostElement, props: State<PopoverPositionerProps>): void;
 declare const PopoverPositionerElement_base: import("@aria-ui/core").HostElementConstructor<PopoverPositionerProps>;
 /**
  * `<aria-ui-popover-positioner>` custom element.
@@ -78,14 +75,12 @@ declare const PopoverPositionerElement_base: import("@aria-ui/core").HostElement
  * | --- | --- |
  * | `--transform-origin` | The coordinates that this element is anchored to. Useful for scale animations. |
  */
-declare class PopoverPositionerElement extends PopoverPositionerElement_base {}
+export declare class PopoverPositionerElement extends PopoverPositionerElement_base {}
 /**
  * @internal
  */
-declare function registerPopoverPositionerElement(): void;
-//#endregion
-//#region src/popover/popover-root.d.ts
-interface PopoverRootProps extends OverlayRootProps {
+export declare function registerPopoverPositionerElement(): void;
+export interface PopoverRootProps extends OverlayRootProps {
   /**
    * Whether the popover should be modal.
    * When true, the popover will trap focus and prevent interaction with the rest of the page.
@@ -97,13 +92,13 @@ interface PopoverRootProps extends OverlayRootProps {
 /**
  * @internal
  */
-declare const PopoverRootPropsDeclaration: Readonly<{
+export declare const PopoverRootPropsDeclaration: Readonly<{
   modal: import("@aria-ui/core").PropDeclaration<boolean>;
   defaultOpen: import("@aria-ui/core").PropDeclaration<boolean>;
   open: import("@aria-ui/core").PropDeclaration<boolean | null>;
   disabled: import("@aria-ui/core").PropDeclaration<boolean>;
 }>;
-interface PopoverRootEvents {
+export interface PopoverRootEvents {
   /**
    * Emitted when the popover is opened or closed.
    */
@@ -116,7 +111,7 @@ interface PopoverRootEvents {
 /**
  * @internal
  */
-declare function setupPopoverRoot(host: HostElement, props: State<PopoverRootProps>): void;
+export declare function setupPopoverRoot(host: HostElement, props: State<PopoverRootProps>): void;
 declare const PopoverRootElement_base: import("@aria-ui/core").HostElementConstructor<PopoverRootProps>;
 /**
  * `<aria-ui-popover-root>` custom element.
@@ -125,14 +120,12 @@ declare const PopoverRootElement_base: import("@aria-ui/core").HostElementConstr
  *
  * Events: {@link PopoverRootEvents}
  */
-declare class PopoverRootElement extends PopoverRootElement_base {}
+export declare class PopoverRootElement extends PopoverRootElement_base {}
 /**
  * @internal
  */
-declare function registerPopoverRootElement(): void;
-//#endregion
-//#region src/popover/popover-trigger.d.ts
-interface PopoverTriggerProps {
+export declare function registerPopoverRootElement(): void;
+export interface PopoverTriggerProps {
   /**
    * Whether the component should ignore user interaction.
    * @default false
@@ -159,7 +152,7 @@ interface PopoverTriggerProps {
 /**
  * @internal
  */
-declare const PopoverTriggerPropsDeclaration: Readonly<{
+export declare const PopoverTriggerPropsDeclaration: Readonly<{
   disabled: import("@aria-ui/core").PropDeclaration<boolean>;
   openOnHover: import("@aria-ui/core").PropDeclaration<boolean>;
   delay: import("@aria-ui/core").PropDeclaration<number>;
@@ -168,18 +161,17 @@ declare const PopoverTriggerPropsDeclaration: Readonly<{
 /**
  * @internal
  */
-declare function setupPopoverTrigger(host: HostElement, props: State<PopoverTriggerProps>): void;
+export declare function setupPopoverTrigger(host: HostElement, props: State<PopoverTriggerProps>): void;
 declare const PopoverTriggerElement_base: import("@aria-ui/core").HostElementConstructor<PopoverTriggerProps>;
 /**
  * `<aria-ui-popover-trigger>` custom element.
  *
  * Properties: {@link PopoverTriggerProps}
  */
-declare class PopoverTriggerElement extends PopoverTriggerElement_base {}
+export declare class PopoverTriggerElement extends PopoverTriggerElement_base {}
 /**
  * @internal
  */
-declare function registerPopoverTriggerElement(): void;
-//#endregion
-export { PopoverPopupElement as _, setupPopoverTrigger as a, registerPopoverPopupElement as b, PopoverRootProps as c, setupPopoverRoot as d, PopoverPositionerElement as f, setupPopoverPositioner as g, registerPopoverPositionerElement as h, registerPopoverTriggerElement as i, PopoverRootPropsDeclaration as l, PopoverPositionerPropsDeclaration as m, PopoverTriggerProps as n, PopoverRootElement as o, PopoverPositionerProps as p, PopoverTriggerPropsDeclaration as r, PopoverRootEvents as s, PopoverTriggerElement as t, registerPopoverRootElement as u, PopoverPopupProps as v, setupPopoverPopup as x, PopoverPopupPropsDeclaration as y };
-//# sourceMappingURL=popover-trigger-CXcDJF7W.d.ts.map
+export declare function registerPopoverTriggerElement(): void;
+export {};
+//# sourceMappingURL=popover-trigger-92d94e9f.d.ts.map

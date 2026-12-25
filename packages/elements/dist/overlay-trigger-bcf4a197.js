@@ -1,7 +1,7 @@
 import { computed, createSignal, defineProps, onMount, useEffect } from "@aria-ui/core";
 import { FeatureDetection, applyStylesWithoutTransition, isElementHidden, useAriaDisabled, useDataState, useDisabledMountTransitionStyle, useElementId, usePresence, useTransitionStatus } from "@aria-ui/utils";
 import { autoUpdate, computePosition, flip, hide, inline, offset, shift, size } from "@floating-ui/dom";
-//#region ../../node_modules/.pnpm/@ocavue+utils@1.12.0/node_modules/@ocavue/utils/dist/index.js
+// ../../node_modules/.pnpm/@ocavue+utils@1.12.0/node_modules/@ocavue/utils/dist/index.js
 /**
 * Checks if the given value is an object.
 */
@@ -54,24 +54,21 @@ function getWindow(target) {
 * A function that does nothing and returns `undefined`.
 */
 function noop() {}
-//#endregion
-//#region src/overlay/open-change-complete-event.ts
+// src/overlay/open-change-complete-event.ts
 var OpenChangeCompleteEvent = class extends Event {
 	constructor(open) {
 		super("openChangeComplete");
 		this.detail = open;
 	}
 };
-//#endregion
-//#region src/overlay/open-change-event.ts
+// src/overlay/open-change-event.ts
 var OpenChangeEvent = class extends Event {
 	constructor(open) {
 		super("openChange", { cancelable: true });
 		this.detail = open;
 	}
 };
-//#endregion
-//#region src/overlay/overlay-popup.ts
+// src/overlay/overlay-popup.ts
 /**
 * @internal
 */
@@ -98,8 +95,7 @@ function setupOverlayPopup(host, getOverlayStore) {
 		store.dispatchOpenChangeComplete(visible);
 	} });
 }
-//#endregion
-//#region src/overlay/positioning.ts
+// src/overlay/positioning.ts
 /**
 * @internal
 */
@@ -343,8 +339,7 @@ function getSideAndAlignFromPlacement(placement) {
 function unwrapElement(element) {
 	return !isElementLike(element) ? element.contextElement : element;
 }
-//#endregion
-//#region src/overlay/overlay-positioner.ts
+// src/overlay/overlay-positioner.ts
 /**
 * @internal
 */
@@ -498,8 +493,7 @@ function setupOverlayPositioner(host, props, getStore) {
 		host.style.setProperty("background-color", "transparent");
 	});
 }
-//#endregion
-//#region src/overlay/overlay-store.ts
+// src/overlay/overlay-store.ts
 function createOverlayStore(getOpen, setOpen, getDefaultOpen, getDisabled, dispatchOpenChangeEvent, dispatchOpenChangeCompleteEvent) {
 	const anchorElement = createSignal(void 0);
 	const positionerId = createSignal("");
@@ -538,8 +532,7 @@ function createOverlayStore(getOpen, setOpen, getDefaultOpen, getDisabled, dispa
 		setAnchorElement: anchorElement.set
 	};
 }
-//#endregion
-//#region src/overlay/overlay-root.ts
+// src/overlay/overlay-root.ts
 /**
 * @internal
 */
@@ -572,8 +565,7 @@ function useOverlayStore(host, props) {
 	useAriaDisabled(host, getDisabled);
 	return store;
 }
-//#endregion
-//#region src/overlay/overlay-trigger.ts
+// src/overlay/overlay-trigger.ts
 /**
 * @internal
 */
@@ -582,7 +574,6 @@ function setupOverlayTrigger(host, getStore) {
 		getStore()?.setAnchorElement(host);
 	});
 }
-//#endregion
-export { OverlayPositionerPropsDeclaration as a, setupOverlayPopup as c, noop as d, createOverlayStore as i, OpenChangeEvent as l, OverlayRootPropsDeclaration as n, setupOverlayPositioner as o, useOverlayStore as r, OverlayPopupPropsDeclaration as s, setupOverlayTrigger as t, OpenChangeCompleteEvent as u };
+export { OpenChangeCompleteEvent, OpenChangeEvent, OverlayPopupPropsDeclaration, OverlayPositionerPropsDeclaration, OverlayRootPropsDeclaration, createOverlayStore, noop, setupOverlayPopup, setupOverlayPositioner, setupOverlayTrigger, useOverlayStore };
 
-//# sourceMappingURL=overlay-trigger-qdTRkLXk.js.map
+//# sourceMappingURL=overlay-trigger-bcf4a197.js.map

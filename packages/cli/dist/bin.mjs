@@ -1,9 +1,8 @@
-import { n as FRAMEWORKS, t as build } from "./build-D5l_DBB6.mjs";
 import { buildApplication, buildCommand, run } from "@stricli/core";
-//#region package.json
+import { FRAMEWORKS, build } from "./build-32593d93.mjs";
+// package.json
 var version = "0.2.0";
-//#endregion
-//#region src/bin.ts
+// src/bin.ts
 const command = buildCommand({
 	async func(flags) {
 		return await build(flags);
@@ -49,7 +48,6 @@ const app = buildApplication(command, {
 	scanner: { caseStyle: "allow-kebab-for-camel" }
 });
 run(app, process.argv.slice(2), { process });
-//#endregion
 export {};
 
 //# sourceMappingURL=bin.mjs.map

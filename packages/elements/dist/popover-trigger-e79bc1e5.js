@@ -1,13 +1,12 @@
-import { a as OverlayPositionerPropsDeclaration, c as setupOverlayPopup, n as OverlayRootPropsDeclaration, o as setupOverlayPositioner, r as useOverlayStore, s as OverlayPopupPropsDeclaration, t as setupOverlayTrigger } from "./overlay-trigger-qdTRkLXk.js";
+import { OverlayPopupPropsDeclaration, OverlayPositionerPropsDeclaration, OverlayRootPropsDeclaration, setupOverlayPopup, setupOverlayPositioner, setupOverlayTrigger, useOverlayStore } from "./overlay-trigger-bcf4a197.js";
 import { computed, createContext, defineCustomElement, defineProps, onMount, registerCustomElement, useEffect } from "@aria-ui/core";
 import { useAriaControls, useAriaDisabled, useAriaExpanded, useHover, usePress } from "@aria-ui/utils";
-//#region src/popover/popover-store.ts
+// src/popover/popover-store.ts
 /**
 * @internal
 */
 const PopoverStoreContext = createContext("PopoverStoreContext");
-//#endregion
-//#region src/popover/popover-popup.ts
+// src/popover/popover-popup.ts
 /**
 * @internal
 */
@@ -40,8 +39,7 @@ var PopoverPopupElement = class extends defineCustomElement(setupPopoverPopup, P
 function registerPopoverPopupElement() {
 	registerCustomElement("aria-ui-popover-popup", PopoverPopupElement);
 }
-//#endregion
-//#region src/popover/popover-positioner.ts
+// src/popover/popover-positioner.ts
 /**
 * @internal
 */
@@ -78,8 +76,7 @@ var PopoverPositionerElement = class extends defineCustomElement(setupPopoverPos
 function registerPopoverPositionerElement() {
 	registerCustomElement("aria-ui-popover-positioner", PopoverPositionerElement);
 }
-//#endregion
-//#region src/popover/popover-root.ts
+// src/popover/popover-root.ts
 /**
 * @internal
 */
@@ -112,8 +109,7 @@ var PopoverRootElement = class extends defineCustomElement(setupPopoverRoot, Pop
 function registerPopoverRootElement() {
 	registerCustomElement("aria-ui-popover-root", PopoverRootElement);
 }
-//#endregion
-//#region src/popover/popover-trigger.ts
+// src/popover/popover-trigger.ts
 /**
 * @internal
 */
@@ -183,7 +179,6 @@ var PopoverTriggerElement = class extends defineCustomElement(setupPopoverTrigge
 function registerPopoverTriggerElement() {
 	registerCustomElement("aria-ui-popover-trigger", PopoverTriggerElement);
 }
-//#endregion
-export { PopoverRootElement as a, setupPopoverRoot as c, registerPopoverPositionerElement as d, setupPopoverPositioner as f, setupPopoverPopup as g, registerPopoverPopupElement as h, setupPopoverTrigger as i, PopoverPositionerElement as l, PopoverPopupPropsDeclaration as m, PopoverTriggerPropsDeclaration as n, PopoverRootPropsDeclaration as o, PopoverPopupElement as p, registerPopoverTriggerElement as r, registerPopoverRootElement as s, PopoverTriggerElement as t, PopoverPositionerPropsDeclaration as u };
+export { PopoverPopupElement, PopoverPopupPropsDeclaration, PopoverPositionerElement, PopoverPositionerPropsDeclaration, PopoverRootElement, PopoverRootPropsDeclaration, PopoverTriggerElement, PopoverTriggerPropsDeclaration, registerPopoverPopupElement, registerPopoverPositionerElement, registerPopoverRootElement, registerPopoverTriggerElement, setupPopoverPopup, setupPopoverPositioner, setupPopoverRoot, setupPopoverTrigger };
 
-//# sourceMappingURL=popover-trigger-B-zbCUNS.js.map
+//# sourceMappingURL=popover-trigger-e79bc1e5.js.map

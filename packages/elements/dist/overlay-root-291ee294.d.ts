@@ -1,25 +1,20 @@
 import { HostElement, PropsDeclaration, State } from "@aria-ui/core";
 import { AutoUpdateOptions, Boundary, ElementContext, OffsetOptions, Placement, ReferenceElement, RootBoundary } from "@floating-ui/dom";
-//#region src/overlay/open-change-complete-event.d.ts
-declare class OpenChangeCompleteEvent extends Event {
+export declare class OpenChangeCompleteEvent extends Event {
   /**
    * Whether the overlay is open.
    */
   readonly detail: boolean;
   constructor(open: boolean);
 }
-//#endregion
-//#region src/overlay/open-change-event.d.ts
-declare class OpenChangeEvent extends Event {
+export declare class OpenChangeEvent extends Event {
   /**
    * Whether the overlay is open.
    */
   readonly detail: boolean;
   constructor(open: boolean);
 }
-//#endregion
-//#region src/overlay/overlay-store.d.ts
-interface OverlayStore {
+export interface OverlayStore {
   getIsOpen(): boolean;
   getIsHidden(): boolean;
   setIsHidden(hidden: boolean): void;
@@ -33,10 +28,8 @@ interface OverlayStore {
   getAnchorElement(): ReferenceElement | undefined;
   setAnchorElement(element: ReferenceElement | undefined): void;
 }
-declare function createOverlayStore(getOpen: () => boolean | null, setOpen: (open: boolean) => void, getDefaultOpen: () => boolean, getDisabled: () => boolean, dispatchOpenChangeEvent: (event: OpenChangeEvent) => void, dispatchOpenChangeCompleteEvent?: (event: OpenChangeCompleteEvent) => void): OverlayStore;
-//#endregion
-//#region src/overlay/overlay-positioner.d.ts
-interface OverlayPositionerProps {
+export declare function createOverlayStore(getOpen: () => boolean | null, setOpen: (open: boolean) => void, getDefaultOpen: () => boolean, getDisabled: () => boolean, dispatchOpenChangeEvent: (event: OpenChangeEvent) => void, dispatchOpenChangeCompleteEvent?: (event: OpenChangeCompleteEvent) => void): OverlayStore;
+export interface OverlayPositionerProps {
   /**
    * The strategy to use for positioning
    *
@@ -168,7 +161,7 @@ interface OverlayPositionerProps {
 /**
  * @internal
  */
-declare const OverlayPositionerPropsDeclaration: Readonly<{
+export declare const OverlayPositionerPropsDeclaration: Readonly<{
   strategy: import("@aria-ui/core").PropDeclaration<"absolute" | "fixed">;
   placement: import("@aria-ui/core").PropDeclaration<Placement>;
   autoUpdate: import("@aria-ui/core").PropDeclaration<boolean | AutoUpdateOptions>;
@@ -191,10 +184,8 @@ declare const OverlayPositionerPropsDeclaration: Readonly<{
 /**
  * @internal
  */
-declare function setupOverlayPositioner(host: HostElement, props: State<OverlayPositionerProps>, getStore: () => OverlayStore | undefined): void;
-//#endregion
-//#region src/overlay/overlay-root.d.ts
-interface OverlayRootProps {
+export declare function setupOverlayPositioner(host: HostElement, props: State<OverlayPositionerProps>, getStore: () => OverlayStore | undefined): void;
+export interface OverlayRootProps {
   /**
    * Whether the overlay is initially open.
    * @default false
@@ -214,11 +205,9 @@ interface OverlayRootProps {
 /**
  * @internal
  */
-declare const OverlayRootPropsDeclaration: PropsDeclaration<OverlayRootProps>;
+export declare const OverlayRootPropsDeclaration: PropsDeclaration<OverlayRootProps>;
 /**
  * @internal
  */
-declare function useOverlayStore(host: HostElement, props: State<OverlayRootProps>): OverlayStore;
-//#endregion
-export { OverlayPositionerPropsDeclaration as a, createOverlayStore as c, OverlayPositionerProps as i, OpenChangeEvent as l, OverlayRootPropsDeclaration as n, setupOverlayPositioner as o, useOverlayStore as r, OverlayStore as s, OverlayRootProps as t, OpenChangeCompleteEvent as u };
-//# sourceMappingURL=overlay-root-CuJoYUCf.d.ts.map
+export declare function useOverlayStore(host: HostElement, props: State<OverlayRootProps>): OverlayStore;
+//# sourceMappingURL=overlay-root-291ee294.d.ts.map

@@ -4,7 +4,7 @@ import { once } from "@ocavue/utils";
 import { createDebug } from "obug";
 import fs from "node:fs";
 import memoize from "just-memoize";
-//#region src/logger.ts
+// src/logger.ts
 const logger = {
 	debug: createDebug("aria-ui:debug"),
 	info: (message) => {
@@ -14,8 +14,7 @@ const logger = {
 		console.error(`[aria-ui] ${message}`);
 	}
 };
-//#endregion
-//#region src/format.ts
+// src/format.ts
 const importOxfmt = once(async () => {
 	try {
 		return await import("oxfmt");
@@ -39,8 +38,7 @@ async function formatFile(filePath, contents) {
 	}
 	return result.code;
 }
-//#endregion
-//#region src/vfs.ts
+// src/vfs.ts
 const pending = /* @__PURE__ */ new Map();
 function readdir(dirPath) {
 	try {
@@ -101,8 +99,7 @@ const vfs = {
 	rm,
 	commit
 };
-//#endregion
-//#region src/generate.ts
+// src/generate.ts
 const FRAMEWORKS = [
 	"react",
 	"preact",
@@ -1125,8 +1122,7 @@ function toEventHandlerName(eventName) {
 function toKebabCase(str) {
 	return str.replaceAll(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
 }
-//#endregion
-//#region src/parse.ts
+// src/parse.ts
 /**
 * Create a ts-morph Project instance for the given tsconfig file path
 */
@@ -1243,8 +1239,7 @@ function extractInterfaceProperties(interfaceDecl) {
 	}
 	return result;
 }
-//#endregion
-//#region src/build.ts
+// src/build.ts
 async function build(options) {
 	logger.debug(`Start building`);
 	const tsconfigFilePath = path.resolve(options.tsconfig);
@@ -1265,7 +1260,6 @@ async function build(options) {
 	logger.info(`Generated ${count} files to ${outputDir}`);
 	logger.debug(`Done building`);
 }
-//#endregion
-export { FRAMEWORKS as n, propFallback as r, build as t };
+export { FRAMEWORKS, build, propFallback };
 
-//# sourceMappingURL=build-D5l_DBB6.mjs.map
+//# sourceMappingURL=build-32593d93.mjs.map

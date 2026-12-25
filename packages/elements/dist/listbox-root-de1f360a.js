@@ -1,7 +1,7 @@
-import { t as SelectEvent } from "./events-HqWWLGoO.js";
+import { SelectEvent } from "./events-341c2849.js";
 import { computed, createContext, createSignal, defineCustomElement, defineProps, onMount, registerCustomElement, useEffect } from "@aria-ui/core";
 import { createCollectionStore, handleCollectionNavigation, setupCollectionItem, useAriaActivedescendant, useAriaDisabled, useAriaMultiselectable, useAriaOrientation, useAriaSelected, useEventListener } from "@aria-ui/utils";
-//#region src/listbox/listbox-store.ts
+// src/listbox/listbox-store.ts
 function createListboxStore(getQuery, getFilter, getMultiple, emitSelectionChange) {
 	const selectedValues = createSignal([]);
 	return {
@@ -14,8 +14,7 @@ function createListboxStore(getQuery, getFilter, getMultiple, emitSelectionChang
 	};
 }
 const ListboxStoreContext = createContext("ListboxStoreContext");
-//#endregion
-//#region src/listbox/listbox-empty.ts
+// src/listbox/listbox-empty.ts
 /**
 * @internal
 */
@@ -44,8 +43,7 @@ var ListboxEmptyElement = class extends defineCustomElement(setupListboxEmpty, L
 function registerListboxEmptyElement() {
 	registerCustomElement("aria-ui-listbox-empty", ListboxEmptyElement);
 }
-//#endregion
-//#region src/listbox/listbox-item.ts
+// src/listbox/listbox-item.ts
 /**
 * @internal
 */
@@ -121,8 +119,7 @@ var ListboxItemElement = class extends defineCustomElement(setupListboxItem, Lis
 function registerListboxItemElement() {
 	registerCustomElement("aria-ui-listbox-item", ListboxItemElement);
 }
-//#endregion
-//#region src/listbox/listbox-root.ts
+// src/listbox/listbox-root.ts
 /**
 * A case-insensitive substring filter that ignores whitespace and punctuation,
 * so a query like `#ban` still matches an item valued `banana`.
@@ -316,7 +313,6 @@ var ListboxRootElement = class extends defineCustomElement(setupListboxRoot, Lis
 function registerListboxRootElement() {
 	registerCustomElement("aria-ui-listbox-root", ListboxRootElement);
 }
-//#endregion
-export { defaultItemFilter as a, ListboxItemElement as c, setupListboxItem as d, ListboxEmptyElement as f, setupListboxEmpty as h, ValuesChangeEvent as i, ListboxItemPropsDeclaration as l, registerListboxEmptyElement as m, ListboxRootPropsDeclaration as n, registerListboxRootElement as o, ListboxEmptyPropsDeclaration as p, ValueChangeEvent as r, setupListboxRoot as s, ListboxRootElement as t, registerListboxItemElement as u };
+export { ListboxEmptyElement, ListboxEmptyPropsDeclaration, ListboxItemElement, ListboxItemPropsDeclaration, ListboxRootElement, ListboxRootPropsDeclaration, ValueChangeEvent, ValuesChangeEvent, defaultItemFilter, registerListboxEmptyElement, registerListboxItemElement, registerListboxRootElement, setupListboxEmpty, setupListboxItem, setupListboxRoot };
 
-//# sourceMappingURL=listbox-root-3irWWzRe.js.map
+//# sourceMappingURL=listbox-root-de1f360a.js.map

@@ -1,4 +1,3 @@
-//#region src/parse.d.ts
 /**
  * Information about a component prop
  */
@@ -50,8 +49,6 @@ interface ComponentInfo {
    */
   events: EventInfo[];
 }
-//#endregion
-//#region src/generate.d.ts
 type Framework = 'react' | 'preact' | 'solid' | 'vue' | 'svelte';
 export declare const FRAMEWORKS: Framework[];
 interface GenerateOptions {
@@ -89,8 +86,6 @@ interface PropFallbackExtensionOptions {
   frameworks: Partial<Record<Framework, FrameworkHookResolver>>;
 }
 export declare function propFallback(options: PropFallbackExtensionOptions): WrapperExtension;
-//#endregion
-//#region src/build.d.ts
 interface BuildOptions {
   tsconfig: string;
   entry: string;
@@ -101,6 +96,5 @@ interface BuildOptions {
   wrapperExtensions?: WrapperExtension[];
 }
 export declare function build(options: BuildOptions): Promise<void>;
-//#endregion
 export type { BuildOptions, Framework, FrameworkHookResolver, GenerateOptions, PropFallbackExtensionOptions, WrapperApplyContext, WrapperExtension, WrapperMatchContext };
 //# sourceMappingURL=index.d.mts.map
