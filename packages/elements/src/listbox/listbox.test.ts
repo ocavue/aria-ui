@@ -114,7 +114,7 @@ describe('Listbox', () => {
 
     test('clicking selected item deselects it in multi-select', async () => {
       renderListbox(html`
-        <aria-ui-listbox-root .multiple=${true} .values=${['apple']}>
+        <aria-ui-listbox-root .multiple=${true} .value=${['apple']}>
           <aria-ui-listbox-item value="apple" data-testid="apple">Apple</aria-ui-listbox-item>
         </aria-ui-listbox-root>
       `)
@@ -122,6 +122,40 @@ describe('Listbox', () => {
       await expect.element(page.getByTestId('apple')).toHaveAttribute('aria-selected', 'true')
       await page.getByTestId('apple').click()
       await expect.element(page.getByTestId('apple')).toHaveAttribute('aria-selected', 'false')
+    })
+
+    test('value is an array and valueChange reports an array', async () => {
+      const container = renderListbox(html`
+        <aria-ui-listbox-root .multiple=${true}>
+          <aria-ui-listbox-item value="apple" data-testid="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana" data-testid="banana">Banana</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+
+      const onValueChange = vi.fn()
+      const root = container.querySelector('aria-ui-listbox-root') as HTMLElement & {
+        value: string | string[]
+      }
+      root.addEventListener('valueChange', onValueChange)
+
+      await page.getByTestId('apple').click()
+      await page.getByTestId('banana').click()
+      expect(root.value).toEqual(['apple', 'banana'])
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        expect.objectContaining({ detail: ['apple', 'banana'] }),
+      )
+    })
+
+    test('value attribute selects one item in multi-select', async () => {
+      renderListbox(html`
+        <aria-ui-listbox-root multiple value="banana">
+          <aria-ui-listbox-item value="apple" data-testid="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana" data-testid="banana">Banana</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+
+      await expect.element(page.getByTestId('apple')).toHaveAttribute('aria-selected', 'false')
+      await expect.element(page.getByTestId('banana')).toHaveAttribute('aria-selected', 'true')
     })
 
     test('root has aria-multiselectable', async () => {

@@ -5,7 +5,6 @@ export {
   registerListboxRootElement,
   setupListboxRoot,
   ValueChangeEvent,
-  ValuesChangeEvent,
   type ItemFilter,
   type ListboxRootEvents,
   type ListboxRootProps,

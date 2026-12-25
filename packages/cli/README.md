@@ -93,7 +93,7 @@ The `WrapperApplyContext` exposes helpers such as `addImport`, `addSetupStatemen
 
 ## What it generates
 
-Given a component like `ListboxRoot` with the props `value`, `multiple`, etc. and the events `valueChange` and `valuesChange`, the React generator emits a wrapper that:
+Given a component like `ListboxRoot` with the props `value`, `multiple`, etc. and the event `valueChange`, the React generator emits a wrapper that:
 
 - Maps each prop to the right HTML attribute or JS property based on its declared type.
 - Converts each DOM event into a React-style `onValueChange` callback whose argument is the original event (so `event.detail` is preserved).

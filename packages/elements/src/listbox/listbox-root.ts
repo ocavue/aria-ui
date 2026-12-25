@@ -41,20 +41,13 @@ function normalizeFilterText(text: string): string {
 
 export interface ListboxRootProps {
   /**
-   * The currently selected value. Only available when {@link multiple} is
-   * false, or the empty string if no options are selected.
+   * The selected value. When {@link multiple} is false, it is a string, or the
+   * empty string if no option is selected. When {@link multiple} is true, it
+   * is an array of strings.
    *
    * @default ''
    */
-  value: string
-
-  /**
-   * The currently selected values. Only available when {@link multiple} is
-   * true.
-   *
-   * @default []
-   */
-  values: string[]
+  value: string | string[]
 
   /**
    * Whether multiple selection is enabled.
@@ -125,7 +118,6 @@ export interface ListboxRootProps {
  */
 export const ListboxRootPropsDeclaration = defineProps<ListboxRootProps>({
   value: { default: '', attribute: 'value', type: 'string' },
-  values: { default: [], attribute: 'values', type: 'json' },
   multiple: { default: false, attribute: 'multiple', type: 'boolean' },
   disabled: { default: false, attribute: 'disabled', type: 'boolean', reflect: true },
   orientation: {
@@ -140,56 +132,37 @@ export const ListboxRootPropsDeclaration = defineProps<ListboxRootProps>({
   eventTarget: { default: null, attribute: false },
 })
 
-export class ValueChangeEvent extends Event {
+export class ValueChangeEvent<Value extends string | string[] = string | string[]> extends Event {
   /**
-   * The newly selected value.
+   * The newly selected value. It is an array of strings when multiple
+   * selection is enabled, and a string otherwise.
    */
-  readonly detail: string
+  readonly detail: Value
 
-  constructor(value: string) {
+  constructor(value: Value) {
     super('valueChange', { bubbles: true, cancelable: true })
     this.detail = value
   }
 }
 
-export class ValuesChangeEvent extends Event {
-  /**
-   * The newly selected values.
-   */
-  readonly detail: string[]
-
-  constructor(values: string[]) {
-    super('valuesChange', { bubbles: true, cancelable: true })
-    this.detail = values
-  }
-}
-
 declare global {
   interface HTMLElementEventMap {
-    valuesChange: ValuesChangeEvent
     valueChange: ValueChangeEvent
   }
 }
 
 export interface ListboxRootEvents {
   /**
-   * Emitted when the selected value changes. Only available when multiple is
-   * false.
+   * Emitted when the selected value changes.
    */
   valueChange: ValueChangeEvent
-
-  /**
-   * Emitted when the selected values change. Only available when multiple is
-   * true.
-   */
-  valuesChange: ValuesChangeEvent
 }
 
 /**
  * @internal
  */
 export function setupListboxRoot(host: HostElement, props: State<ListboxRootProps>) {
-  const { disabled, multiple, query, filter, orientation, autoHighlight, values, value } = props
+  const { disabled, multiple, query, filter, orientation, autoHighlight, value } = props
 
   onMount(host, () => {
     host.role = 'listbox'
@@ -207,30 +180,20 @@ export function setupListboxRoot(host: HostElement, props: State<ListboxRootProp
   const emitSelectionChange = (selectionValues: string[]) => {
     if (disabled.get()) return
 
-    if (multiple.get()) {
-      const event = new ValuesChangeEvent(selectionValues)
-      host.dispatchEvent(event)
-      if (event.defaultPrevented) return
-      values.set(selectionValues)
-    } else {
-      const singleValue = selectionValues[0] ?? ''
-      const event = new ValueChangeEvent(singleValue)
-      host.dispatchEvent(event)
-      if (event.defaultPrevented) return
-      value.set(singleValue)
-    }
+    const nextValue = multiple.get() ? selectionValues : (selectionValues[0] ?? '')
+    const event = new ValueChangeEvent(nextValue)
+    host.dispatchEvent(event)
+    if (event.defaultPrevented) return
+    value.set(nextValue)
   }
 
   const store = createListboxStore(query.get, filter.get, multiple.get, emitSelectionChange)
   ListboxStoreContext.provide(host, store)
 
   useEffect(host, () => {
-    if (multiple.get()) {
-      store.selectedValues.set(values.get())
-    } else {
-      const v = value.get()
-      store.selectedValues.set(v ? [v] : [])
-    }
+    const v = value.get()
+    const selectedValues = Array.isArray(v) ? v : v ? [v] : []
+    store.selectedValues.set(multiple.get() ? selectedValues : selectedValues.slice(0, 1))
   })
 
   useAriaMultiselectable(host, multiple.get)
