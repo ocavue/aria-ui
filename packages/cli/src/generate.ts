@@ -2,34 +2,17 @@ import path from 'node:path'
 
 import { IndentationText, Project, VariableDeclarationKind, type SourceFile } from 'ts-morph'
 
-import { getWrapperExtensionSlots, type WrapperImport } from './extension'
+import type { WrapperImport } from './extension'
 import { formatFile } from './format'
+import { createWrapperIR, type WrapperIR } from './ir'
 import type { GenerateOptions } from './options'
 import type { ComponentInfo } from './parse'
 import { vfs } from './vfs'
 
-type ComponentMeta = {
-  componentName: string
-  kebabName: string
-  tagName: string
-  props: ComponentInfo['props']
-  events: ComponentInfo['events']
-  hasProps: boolean
-  hasEvents: boolean
-  eventHandlers: Array<{
-    eventName: string
-    handlerName: string
-  }>
-}
-
 type PropsInterfaceOptions = {
   sourceFile: SourceFile
-  component: ComponentInfo
-  name: string
+  wrapper: WrapperIR
   docs: string[]
-  extendsTypes?: string[]
-  propsTypeName?: string
-  eventsTypeName?: string
   includeChildren?: boolean
 }
 
@@ -37,12 +20,10 @@ type ElementTypeImportOrder = 'props-first' | 'events-first'
 
 type SourceImportOptions = {
   sourceFile: SourceFile
-  component: ComponentInfo
-  importSource: string
+  wrapper: WrapperIR
   order: ElementTypeImportOrder
   includeRegister: boolean
   includeElementType: boolean
-  includePropsDeclaration?: boolean
 }
 
 const GENERATED_COMMENT =
@@ -91,44 +72,47 @@ export async function generateFiles(
   })
 
   let counter = 0
+  const wrappers: WrapperIR[] = []
 
   for (const component of components) {
-    const fileName = getComponentFileName(component)
+    const wrapper = createWrapperIR(component, options)
+    wrappers.push(wrapper)
+    const fileName = getComponentFileName(wrapper)
     const filePath = path.join(outputDir, fileName)
 
     switch (options.framework) {
       case 'react':
         await writeSourceFile(project, filePath, (sourceFile) => {
-          return generateReactComponentFile(sourceFile, component, options)
+          return generateReactComponentFile(sourceFile, wrapper)
         })
         counter++
         break
       case 'preact':
         await writeSourceFile(project, filePath, (sourceFile) => {
-          return generatePreactComponentFile(sourceFile, component, options)
+          return generatePreactComponentFile(sourceFile, wrapper)
         })
         counter++
         break
       case 'solid':
         await writeSourceFile(project, filePath, (sourceFile) => {
-          return generateSolidComponentFile(sourceFile, component, options)
+          return generateSolidComponentFile(sourceFile, wrapper)
         })
         counter++
         break
       case 'vue':
         await writeSourceFile(project, filePath, (sourceFile) => {
-          return generateVueComponentFile(sourceFile, component, options)
+          return generateVueComponentFile(sourceFile, wrapper)
         })
         counter++
         break
       case 'svelte': {
         await writeSourceFile(project, filePath, (sourceFile) => {
-          return generateSvelteComponentFile(sourceFile, component, options)
+          return generateSvelteComponentFile(sourceFile, wrapper)
         })
         counter++
-        const svelteFileName = getSvelteComponentFileName(component)
+        const svelteFileName = getSvelteComponentFileName(wrapper)
         const svelteComponentPath = path.join(outputDir, svelteFileName)
-        const svelteContents = generateSvelteComponentSvelteFile(component, options)
+        const svelteContents = generateSvelteComponentSvelteFile(wrapper)
         await writeFormattedFile(svelteComponentPath, svelteContents)
         counter++
         break
@@ -138,7 +122,7 @@ export async function generateFiles(
 
   // Generate index.gen.ts barrel file
   const indexPath = path.join(outputDir, 'index.gen.ts')
-  const indexContents = generateIndexFile(components)
+  const indexContents = generateIndexFile(wrappers)
   await writeFormattedFile(indexPath, indexContents)
   counter++
 
@@ -206,12 +190,8 @@ const HTML_ATTRIBUTES_KEYS: ReadonlySet<string> = new Set([
   'onVolumeChange', 'onWaiting', 'onWheel',
 ])
 
-function buildHtmlAttributesType(
-  baseType: string,
-  props: ComponentMeta['props'],
-  eventHandlers: ComponentMeta['eventHandlers'],
-): string {
-  const keys = [...props.map((p) => p.name), ...eventHandlers.map((h) => h.handlerName)]
+function buildHtmlAttributesType(baseType: string, wrapper: WrapperIR): string {
+  const keys = [...wrapper.props.map((p) => p.name), ...wrapper.events.map((e) => e.handlerName)]
   const filteredKeys = keys.filter((key) => HTML_ATTRIBUTES_KEYS.has(key))
   if (filteredKeys.length === 0) {
     return baseType
@@ -231,16 +211,10 @@ function joinStatements(statements: string[], separator = '\n\n'): string {
   return statements.join(separator)
 }
 
-function generateReactComponentFile(
-  sourceFile: SourceFile,
-  component: ComponentInfo,
-  options: GenerateOptions,
-): void {
-  const slots = getWrapperExtensionSlots(component, options)
-  const { componentName, tagName, hasEvents, hasProps, props, eventHandlers } = getComponentMeta(
-    component,
-    options.prefix,
-  )
+function generateReactComponentFile(sourceFile: SourceFile, wrapper: WrapperIR): void {
+  const { componentName, tagName, props, events } = wrapper
+  const hasProps = props.length > 0
+  const hasEvents = events.length > 0
 
   const reactImports: (string | { name: string; isTypeOnly: true })[] = [
     'createElement',
@@ -261,48 +235,43 @@ function generateReactComponentFile(
     namedImports: reactImports,
   })
 
-  const { propsTypeName, eventsTypeName } = addSourceFileImports({
+  addSourceFileImports({
     sourceFile,
-    component,
-    importSource: options.importSource,
+    wrapper,
     order: 'props-first',
     includeRegister: true,
     includeElementType: true,
   })
-  addWrapperImports(sourceFile, slots.imports)
+  addWrapperImports(sourceFile, wrapper.imports)
 
   const htmlAttributesType = buildHtmlAttributesType(
     `HTMLAttributes<${componentName}Element>`,
-    props,
-    eventHandlers,
+    wrapper,
   )
 
   addPropsInterface({
     sourceFile,
-    component,
-    name: `${componentName}Props`,
+    wrapper,
     docs: [`Props for the {@link ${componentName}} React component.`],
-    propsTypeName: hasProps ? propsTypeName : undefined,
-    eventsTypeName: hasEvents ? eventsTypeName : undefined,
   })
 
   // Build destructure entries
   const destructureEntries = [
-    ...props.map((p, i) => `${p.name}: p${i}`),
-    ...eventHandlers.map((h, i) => `${h.handlerName}: e${i}`),
+    ...props.map((p) => `${p.name}: ${p.variableName}`),
+    ...events.map((e) => `${e.handlerName}: ${e.variableName}`),
   ]
 
   // Build Object.assign entries with possible overrides from extensions
-  const propAssignEntries = props.map((p, i) => {
-    const override = slots.reactPropOverrides[p.name]
-    return override ? `${p.name}: p${i} ${override}` : `${p.name}: p${i}`
+  const propAssignEntries = props.map((p) => {
+    const override = p.valueSuffix
+    return override ? `${p.name}: ${p.variableName} ${override}` : `${p.name}: ${p.variableName}`
   })
 
-  const handlersList = eventHandlers.map((_, i) => `e${i}`)
-  const eventNamesList = eventHandlers.map((h) => JSON.stringify(h.eventName))
+  const handlersList = events.map((e) => e.variableName)
+  const eventNamesList = events.map((e) => JSON.stringify(e.name))
 
   const setupStatements =
-    slots.setupStatements.length > 0 ? `\n  ${slots.setupStatements.join('\n  ')}\n` : ''
+    wrapper.setupStatements.length > 0 ? `\n  ${wrapper.setupStatements.join('\n  ')}\n` : ''
 
   const handlersRefDecl = hasEvents
     ? `\n  const handlersRef = useRef<Array<((event: Event) => void) | undefined>>([])`
@@ -380,16 +349,10 @@ ${propsEffect}${mountEffect}
   })
 }
 
-function generatePreactComponentFile(
-  sourceFile: SourceFile,
-  component: ComponentInfo,
-  options: GenerateOptions,
-): void {
-  const slots = getWrapperExtensionSlots(component, options)
-  const { componentName, tagName, hasEvents, hasProps, props, eventHandlers } = getComponentMeta(
-    component,
-    options.prefix,
-  )
+function generatePreactComponentFile(sourceFile: SourceFile, wrapper: WrapperIR): void {
+  const { componentName, tagName, props, events } = wrapper
+  const hasProps = props.length > 0
+  const hasEvents = events.length > 0
 
   const preactImports: (string | { name: string; isTypeOnly: true })[] = [
     'createElement',
@@ -423,47 +386,42 @@ function generatePreactComponentFile(
     namedImports: preactHooksImports,
   })
 
-  const { propsTypeName, eventsTypeName } = addSourceFileImports({
+  addSourceFileImports({
     sourceFile,
-    component,
-    importSource: options.importSource,
+    wrapper,
     order: 'props-first',
     includeRegister: true,
     includeElementType: true,
   })
-  addWrapperImports(sourceFile, slots.imports)
+  addWrapperImports(sourceFile, wrapper.imports)
 
   const htmlAttributesType = buildHtmlAttributesType(
     `HTMLAttributes<${componentName}Element>`,
-    props,
-    eventHandlers,
+    wrapper,
   )
 
   addPropsInterface({
     sourceFile,
-    component,
-    name: `${componentName}Props`,
+    wrapper,
     docs: [`Props for the {@link ${componentName}} Preact component.`],
-    propsTypeName: hasProps ? propsTypeName : undefined,
-    eventsTypeName: hasEvents ? eventsTypeName : undefined,
   })
 
   // Same inline pattern as React
   const destructureEntries = [
-    ...props.map((p, i) => `${p.name}: p${i}`),
-    ...eventHandlers.map((h, i) => `${h.handlerName}: e${i}`),
+    ...props.map((p) => `${p.name}: ${p.variableName}`),
+    ...events.map((e) => `${e.handlerName}: ${e.variableName}`),
   ]
 
-  const propAssignEntries = props.map((p, i) => {
-    const override = slots.reactPropOverrides[p.name]
-    return override ? `${p.name}: p${i} ${override}` : `${p.name}: p${i}`
+  const propAssignEntries = props.map((p) => {
+    const override = p.valueSuffix
+    return override ? `${p.name}: ${p.variableName} ${override}` : `${p.name}: ${p.variableName}`
   })
 
-  const handlersList = eventHandlers.map((_, i) => `e${i}`)
-  const eventNamesList = eventHandlers.map((h) => JSON.stringify(h.eventName))
+  const handlersList = events.map((e) => e.variableName)
+  const eventNamesList = events.map((e) => JSON.stringify(e.name))
 
   const setupStatements =
-    slots.setupStatements.length > 0 ? `\n  ${slots.setupStatements.join('\n  ')}\n` : ''
+    wrapper.setupStatements.length > 0 ? `\n  ${wrapper.setupStatements.join('\n  ')}\n` : ''
 
   const handlersRefDecl = hasEvents
     ? `\n  const handlersRef = useRef<Array<((event: Event) => void) | undefined>>([])`
@@ -541,21 +499,14 @@ ${propsEffect}${mountEffect}
   })
 }
 
-function generateSolidComponentFile(
-  sourceFile: SourceFile,
-  component: ComponentInfo,
-  options: GenerateOptions,
-): void {
-  const slots = getWrapperExtensionSlots(component, options)
-  const { componentName, tagName, hasEvents, hasProps, props, eventHandlers } = getComponentMeta(
-    component,
-    options.prefix,
-  )
+function generateSolidComponentFile(sourceFile: SourceFile, wrapper: WrapperIR): void {
+  const { componentName, tagName, props, events, eventsTypeName } = wrapper
+  const hasProps = props.length > 0
+  const hasEvents = events.length > 0
 
-  const { propsTypeName, eventsTypeName } = addSourceFileImports({
+  addSourceFileImports({
     sourceFile,
-    component,
-    importSource: options.importSource,
+    wrapper,
     order: 'events-first',
     includeRegister: true,
     includeElementType: true,
@@ -576,15 +527,12 @@ function generateSolidComponentFile(
       { name: 'Component', isTypeOnly: true },
     ],
   })
-  addWrapperImports(sourceFile, slots.imports)
+  addWrapperImports(sourceFile, wrapper.imports)
 
   addPropsInterface({
     sourceFile,
-    component,
-    name: `${componentName}Props`,
+    wrapper,
     docs: [`Props for the {@link ${componentName}} Solid component.`],
-    propsTypeName: hasProps ? propsTypeName : undefined,
-    eventsTypeName: hasEvents ? eventsTypeName : undefined,
   })
 
   const bodyLines: string[] = []
@@ -593,7 +541,7 @@ function generateSolidComponentFile(
   if (needsElement) {
     const omittedKeys = [
       ...props.map((prop) => prop.name),
-      ...eventHandlers.map((handler) => handler.handlerName),
+      ...events.map((event) => event.handlerName),
     ].map((key) => JSON.stringify(key))
 
     bodyLines.push('')
@@ -601,7 +549,7 @@ function generateSolidComponentFile(
       `const [getElement, setElement] = createSignal<${componentName}Element | null>(null)`,
     )
 
-    const setupStatements = joinStatements(slots.setupStatements)
+    const setupStatements = joinStatements(wrapper.setupStatements)
     if (setupStatements.length > 0) {
       bodyLines.push('')
       bodyLines.push(setupStatements)
@@ -609,7 +557,7 @@ function generateSolidComponentFile(
 
     if (hasProps) {
       const propAssignEntries = props.map((prop) => {
-        const override = slots.reactPropOverrides[prop.name]
+        const override = prop.valueSuffix
         return override
           ? `${prop.name}: props.${prop.name} ${override}`
           : `${prop.name}: props.${prop.name}`
@@ -629,9 +577,9 @@ function generateSolidComponentFile(
       bodyLines.push('  if (!element) return')
       bodyLines.push('')
       bodyLines.push('  const ac = new AbortController()')
-      for (const handler of eventHandlers) {
+      for (const event of events) {
         bodyLines.push(
-          `  element.addEventListener('${handler.eventName}', (event: Event) => { props.${handler.handlerName}?.(event as ${eventsTypeName}['${handler.eventName}']) }, { signal: ac.signal })`,
+          `  element.addEventListener('${event.name}', (event: Event) => { props.${event.handlerName}?.(event as ${eventsTypeName}['${event.name}']) }, { signal: ac.signal })`,
         )
       }
       bodyLines.push('  return () => ac.abort()')
@@ -678,16 +626,10 @@ ${bodyLines.join('\n')}
   })
 }
 
-function generateVueComponentFile(
-  sourceFile: SourceFile,
-  component: ComponentInfo,
-  options: GenerateOptions,
-): void {
-  const slots = getWrapperExtensionSlots(component, options)
-  const { componentName, tagName, hasEvents, hasProps, props, eventHandlers } = getComponentMeta(
-    component,
-    options.prefix,
-  )
+function generateVueComponentFile(sourceFile: SourceFile, wrapper: WrapperIR): void {
+  const { componentName, tagName, props, events } = wrapper
+  const hasProps = props.length > 0
+  const hasEvents = events.length > 0
 
   const needsReactiveSetup = hasProps || hasEvents
 
@@ -706,34 +648,23 @@ function generateVueComponentFile(
     namedImports: vueImports,
   })
 
-  const { propsTypeName, eventsTypeName } = addSourceFileImports({
+  addSourceFileImports({
     sourceFile,
-    component,
-    importSource: options.importSource,
+    wrapper,
     order: 'events-first',
     includeRegister: true,
     includeElementType: false,
   })
-  addWrapperImports(sourceFile, slots.imports)
+  addWrapperImports(sourceFile, wrapper.imports)
 
   addPropsInterface({
     sourceFile,
-    component,
-    name: `${componentName}Props`,
+    wrapper,
     docs: [`Props for the {@link ${componentName}} Vue component.`],
-    propsTypeName: hasProps ? propsTypeName : undefined,
-    eventsTypeName: hasEvents ? eventsTypeName : undefined,
   })
 
-  const propBindings = props.map((prop, index) => ({
-    name: prop.name,
-    variableName: `p${index}`,
-  }))
-  const eventBindings = eventHandlers.map((handler, index) => ({
-    eventName: handler.eventName,
-    handlerName: handler.handlerName,
-    variableName: `e${index}`,
-  }))
+  const propBindings = props
+  const eventBindings = events
 
   // Props option: simple array of prop/event handler names
   const allDeclaredNames = [
@@ -751,7 +682,7 @@ function generateVueComponentFile(
     bodyLines.push('  const elementRef = shallowRef<HTMLElement | null>(null)')
 
     // Extension setup statements
-    const setupStatements = joinStatements(slots.setupStatements)
+    const setupStatements = joinStatements(wrapper.setupStatements)
     if (setupStatements.length > 0) {
       bodyLines.push('')
       bodyLines.push(indentBlock(setupStatements, 2))
@@ -791,7 +722,7 @@ function generateVueComponentFile(
 
     if (hasProps) {
       const propAssignEntries = propBindings.map((b) => {
-        const override = slots.reactPropOverrides[b.name]
+        const override = b.valueSuffix
         return override
           ? `${b.name}: ${b.variableName} ${override}`
           : `${b.name}: ${b.variableName}`
@@ -812,7 +743,7 @@ function generateVueComponentFile(
 
     // Second watchEffect: event listeners
     if (hasEvents) {
-      const eventNames = eventBindings.map((b) => JSON.stringify(b.eventName))
+      const eventNames = eventBindings.map((b) => JSON.stringify(b.name))
 
       bodyLines.push('')
       bodyLines.push('  watchEffect(() => {')
@@ -868,25 +799,17 @@ ${bodyLines.join('\n')}
   })
 }
 
-function generateSvelteComponentFile(
-  sourceFile: SourceFile,
-  component: ComponentInfo,
-  options: GenerateOptions,
-): void {
-  const { componentName, kebabName, tagName, hasEvents, hasProps } = getComponentMeta(
-    component,
-    options.prefix,
-  )
+function generateSvelteComponentFile(sourceFile: SourceFile, wrapper: WrapperIR): void {
+  const { componentName, kebabName, tagName } = wrapper
 
   sourceFile.addImportDeclaration({
     moduleSpecifier: `./${kebabName}.gen.svelte`,
     defaultImport: `${componentName}Component`,
   })
 
-  const { propsTypeName, eventsTypeName } = addSourceFileImports({
+  addSourceFileImports({
     sourceFile,
-    component,
-    importSource: options.importSource,
+    wrapper,
     order: 'events-first',
     includeRegister: false,
     includeElementType: true,
@@ -906,11 +829,8 @@ function generateSvelteComponentFile(
 
   addPropsInterface({
     sourceFile,
-    component,
-    name: `${componentName}Props`,
+    wrapper,
     docs: [`Props for the {@link ${componentName}} Svelte component.`],
-    propsTypeName: hasProps ? propsTypeName : undefined,
-    eventsTypeName: hasEvents ? eventsTypeName : undefined,
     includeChildren: true,
   })
 
@@ -930,24 +850,10 @@ function generateSvelteComponentFile(
   })
 }
 
-function generateSvelteComponentSvelteFile(
-  component: ComponentInfo,
-  options: GenerateOptions,
-): string {
-  const slots = getWrapperExtensionSlots(component, options)
-  const { componentName, tagName, props, eventHandlers } = getComponentMeta(
-    component,
-    options.prefix,
-  )
-  const propBindings = props.map((prop, index) => ({
-    name: prop.name,
-    variableName: `p${index}`,
-  }))
-  const eventBindings = eventHandlers.map((handler, index) => ({
-    eventName: handler.eventName,
-    handlerName: handler.handlerName,
-    variableName: `e${index}`,
-  }))
+function generateSvelteComponentSvelteFile(wrapper: WrapperIR): string {
+  const { componentName, tagName, importSource } = wrapper
+  const propBindings = wrapper.props
+  const eventBindings = wrapper.events
   const destructureEntries = [
     ...propBindings.map((binding) => `${binding.name}: ${binding.variableName}`),
     ...eventBindings.map((binding) => `${binding.handlerName}: ${binding.variableName}`),
@@ -955,10 +861,10 @@ function generateSvelteComponentSvelteFile(
     '...restProps',
   ]
   const destructureProps = `  let { ${destructureEntries.join(', ')} } = $props()`
-  const extensionImports = slots.imports.map(
+  const extensionImports = wrapper.imports.map(
     (item) => `  import { ${item.namedImports.join(', ')} } from '${item.moduleSpecifier}'`,
   )
-  const scriptStatements = slots.svelteScriptStatements.map((statement) => {
+  const scriptStatements = wrapper.setupStatements.map((statement) => {
     return indentBlock(statement, 2)
   })
 
@@ -973,7 +879,7 @@ function generateSvelteComponentSvelteFile(
 
     if (hasProps) {
       const entries = propBindings.map((b) => {
-        const override = slots.reactPropOverrides[b.name]
+        const override = b.valueSuffix
         return override
           ? `${b.name}: ${b.variableName} ${override}`
           : `${b.name}: ${b.variableName}`
@@ -995,7 +901,7 @@ function generateSvelteComponentSvelteFile(
 
   const eventEffectLines: string[] = []
   if (hasEvents) {
-    const eventNames = eventBindings.map((b) => JSON.stringify(b.eventName))
+    const eventNames = eventBindings.map((b) => JSON.stringify(b.name))
     eventEffectLines.push('  $effect(() => {')
     eventEffectLines.push('    if (!element) return')
     eventEffectLines.push('')
@@ -1015,11 +921,11 @@ function generateSvelteComponentSvelteFile(
   const scriptLines: string[] = [
     `<script lang="ts">`,
     `  ${GENERATED_COMMENT}`,
-    `  import { register${componentName}Element } from '${options.importSource}'`,
+    `  import { register${componentName}Element } from '${importSource}'`,
   ]
 
   if (needsElement) {
-    scriptLines.push(`  import type { ${componentName}Element } from '${options.importSource}'`)
+    scriptLines.push(`  import type { ${componentName}Element } from '${importSource}'`)
   }
 
   scriptLines.push(...extensionImports, `  register${componentName}Element()`, '', destructureProps)
@@ -1054,45 +960,8 @@ ${openingTag}>{@render children?.()}</${tagName}>
 `
 }
 
-function getComponentMeta(component: ComponentInfo, prefix: string): ComponentMeta {
-  const componentName = component.name
-  const kebabName = toKebabCase(componentName)
-  const props = [...component.props].sort((a, b) => a.name.localeCompare(b.name))
-  const events = [...component.events].sort((a, b) => a.name.localeCompare(b.name))
-  return {
-    componentName,
-    kebabName,
-    tagName: `${prefix}-${kebabName}`,
-    props,
-    events,
-    hasProps: props.length > 0,
-    hasEvents: events.length > 0,
-    eventHandlers: events.map((event) => {
-      const handlerName = toEventHandlerName(event.name)
-      return {
-        eventName: event.name,
-        handlerName,
-      }
-    }),
-  }
-}
-
-function addSourceFileImports(options: SourceImportOptions): {
-  propsTypeName: string
-  eventsTypeName: string
-} {
-  const {
-    sourceFile,
-    component,
-    importSource,
-    order,
-    includeRegister,
-    includeElementType,
-    includePropsDeclaration,
-  } = options
-  const componentName = component.name
-  const propsTypeName = `${componentName}ElementProps`
-  const eventsTypeName = `${componentName}Events`
+function addSourceFileImports(options: SourceImportOptions): void {
+  const { sourceFile, wrapper, order, includeRegister, includeElementType } = options
 
   const namedImports: Array<{
     name: string
@@ -1101,23 +970,23 @@ function addSourceFileImports(options: SourceImportOptions): {
   }> = []
 
   if (includeRegister) {
-    namedImports.push({ name: `register${componentName}Element` })
+    namedImports.push({ name: wrapper.registerFunctionName })
   }
 
   if (includeElementType) {
-    namedImports.push({ name: `${componentName}Element`, isTypeOnly: true })
+    namedImports.push({ name: wrapper.elementTypeName, isTypeOnly: true })
   }
 
   const propsImport =
-    component.props.length > 0
+    wrapper.props.length > 0
       ? {
-          name: `${componentName}Props`,
-          alias: propsTypeName,
+          name: wrapper.propsTypeName,
+          alias: wrapper.elementPropsTypeName,
           isTypeOnly: true,
         }
       : null
   const eventsImport =
-    component.events.length > 0 ? { name: `${componentName}Events`, isTypeOnly: true } : null
+    wrapper.events.length > 0 ? { name: wrapper.eventsTypeName, isTypeOnly: true } : null
 
   if (order === 'props-first') {
     if (propsImport) namedImports.push(propsImport)
@@ -1127,63 +996,42 @@ function addSourceFileImports(options: SourceImportOptions): {
     if (propsImport) namedImports.push(propsImport)
   }
 
-  if (includePropsDeclaration && component.props.length > 0) {
-    namedImports.push({ name: `${componentName}PropsDeclaration` })
-  }
-
   if (namedImports.length > 0) {
     const allTypeOnly = namedImports.every((i) => i.isTypeOnly)
     sourceFile.addImportDeclaration({
-      moduleSpecifier: importSource,
+      moduleSpecifier: wrapper.importSource,
       isTypeOnly: allTypeOnly,
       namedImports: allTypeOnly
         ? namedImports.map(({ isTypeOnly, ...rest }) => rest)
         : namedImports,
     })
   }
-
-  return { propsTypeName, eventsTypeName }
 }
 
 function addPropsInterface(options: PropsInterfaceOptions): void {
-  const {
-    sourceFile,
-    component,
-    name,
-    docs,
-    extendsTypes,
-    propsTypeName,
-    eventsTypeName,
-    includeChildren,
-  } = options
+  const { sourceFile, wrapper, docs, includeChildren } = options
   const propsInterface = sourceFile.addInterface({
-    name,
+    name: wrapper.propsTypeName,
     isExported: true,
-    extends: extendsTypes,
     docs,
   })
 
-  if (propsTypeName) {
-    for (const prop of component.props) {
-      propsInterface.addProperty({
-        name: prop.name,
-        type: `${propsTypeName}['${prop.name}']`,
-        hasQuestionToken: true,
-        docs: [prop.comment],
-      })
-    }
+  for (const prop of sortByDeclarationIndex(wrapper.props)) {
+    propsInterface.addProperty({
+      name: prop.name,
+      type: `${wrapper.elementPropsTypeName}['${prop.name}']`,
+      hasQuestionToken: true,
+      docs: [prop.comment],
+    })
   }
 
-  if (eventsTypeName) {
-    for (const event of component.events) {
-      const eventHandlerName = toEventHandlerName(event.name)
-      propsInterface.addProperty({
-        name: eventHandlerName,
-        type: `(event: ${eventsTypeName}['${event.name}']) => void`,
-        hasQuestionToken: true,
-        docs: [event.comment],
-      })
-    }
+  for (const event of sortByDeclarationIndex(wrapper.events)) {
+    propsInterface.addProperty({
+      name: event.handlerName,
+      type: `(event: ${wrapper.eventsTypeName}['${event.name}']) => void`,
+      hasQuestionToken: true,
+      docs: [event.comment],
+    })
   }
 
   if (includeChildren) {
@@ -1195,11 +1043,15 @@ function addPropsInterface(options: PropsInterfaceOptions): void {
   }
 }
 
-function generateIndexFile(components: ComponentInfo[]): string {
+function sortByDeclarationIndex<T extends { declarationIndex: number }>(items: T[]): T[] {
+  return [...items].sort((a, b) => a.declarationIndex - b.declarationIndex)
+}
+
+function generateIndexFile(wrappers: WrapperIR[]): string {
   const lines: string[] = []
-  for (const component of components) {
-    const fileName = getComponentFileName(component)
-    const componentName = component.name
+  for (const wrapper of wrappers) {
+    const fileName = getComponentFileName(wrapper)
+    const componentName = wrapper.componentName
     const exports = [componentName, `type ${componentName}Props`]
 
     lines.push(`export { ${exports.join(', ')} } from './${fileName}'`)
@@ -1208,18 +1060,10 @@ function generateIndexFile(components: ComponentInfo[]): string {
   return lines.join('\n\n') + '\n'
 }
 
-function getComponentFileName(component: ComponentInfo): string {
-  return `${toKebabCase(component.name)}.gen.ts`
+function getComponentFileName(wrapper: WrapperIR): string {
+  return `${wrapper.kebabName}.gen.ts`
 }
 
-function getSvelteComponentFileName(component: ComponentInfo): string {
-  return `${toKebabCase(component.name)}.gen.svelte`
-}
-
-function toEventHandlerName(eventName: string): string {
-  return `on${eventName.charAt(0).toUpperCase()}${eventName.slice(1)}`
-}
-
-function toKebabCase(str: string): string {
-  return str.replaceAll(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()
+function getSvelteComponentFileName(wrapper: WrapperIR): string {
+  return `${wrapper.kebabName}.gen.svelte`
 }
