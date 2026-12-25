@@ -77,13 +77,13 @@ console.log(el.count) // 10
 
 ### Defining custom elements
 
-| Export                                                 | Description                                                                                                                                                     |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `defineProps<Props>(declaration)`                      | Declare a typed set of props. Each entry specifies `default`, `attribute` (string name or `false`), and `type` (`'boolean' \| 'string' \| 'number' \| 'json'`). |
-| `extendProps<ParentProps, Props>(parent, declaration)` | Declare a set of props based on another set. An entry for a prop of the parent set only needs the fields that are different.                                    |
-| `defineCustomElement(setup, props)`                    | Create a custom element class. Returns a constructor that extends `HostElement` and exposes each prop as a getter/setter.                                       |
-| `registerCustomElement(name, ctor)`                    | Idempotent wrapper around `customElements.define`. Safe to call multiple times and on the server.                                                               |
-| `HostElement`                                          | Base class for custom elements. Implements the `ReactiveControllerHost` protocol.                                                                               |
+| Export                                                 | Description                                                                                                                                                                                                                                    |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `defineProps<Props>(declaration)`                      | Declare a typed set of props. Each entry specifies `default`, `attribute` (string name or `false`), `type` (`'boolean' \| 'string' \| 'number' \| 'json'`), and optionally `reflect` (`true` to write property changes back to the attribute). |
+| `extendProps<ParentProps, Props>(parent, declaration)` | Declare a set of props based on another set. An entry for a prop of the parent set only needs the fields that are different.                                                                                                                   |
+| `defineCustomElement(setup, props)`                    | Create a custom element class. Returns a constructor that extends `HostElement` and exposes each prop as a getter/setter.                                                                                                                      |
+| `registerCustomElement(name, ctor)`                    | Idempotent wrapper around `customElements.define`. Safe to call multiple times and on the server.                                                                                                                                              |
+| `HostElement`                                          | Base class for custom elements. Implements the `ReactiveControllerHost` protocol.                                                                                                                                                              |
 
 ### Reactivity
 
