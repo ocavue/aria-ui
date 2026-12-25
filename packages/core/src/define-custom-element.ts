@@ -73,7 +73,8 @@ function defineGetterSetter(
       set(this: { _store: State<any>; _assigned?: Set<string> }, v: unknown) {
         const signal = this._store[prop] as Signal<unknown>
         if (v !== undefined) {
-          ;(this._assigned ??= new Set()).add(prop)
+          const assigned = (this._assigned ??= new Set())
+          assigned.add(prop)
           signal.set(v)
         } else if (this._assigned?.delete(prop)) {
           signal.set(props[prop].default)
