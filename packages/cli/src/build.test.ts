@@ -4,8 +4,7 @@ import path from 'node:path'
 
 import { describe, expect, test } from 'vitest'
 
-import { build } from './build'
-import { FRAMEWORKS, propFallback, type Framework, type WrapperExtension } from './generate'
+import { build, FRAMEWORKS, propFallback, type Framework, type WrapperExtension } from './index'
 
 const fixtureDir = path.join(import.meta.dirname, '..', 'test', 'fixture')
 
