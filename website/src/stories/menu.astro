@@ -1,18 +1,18 @@
 ---
-import Basic from "./menu/basic.html"
-import DisabledItems from "./menu/disabled-items.html"
-import Submenu from "./menu/submenu.html"
-import NestedSubmenu from "./menu/nested-submenu.html"
+import Basic from './menu/basic.html'
+import DisabledItems from './menu/disabled-items.html'
+import Submenu from './menu/submenu.html'
+import NestedSubmenu from './menu/nested-submenu.html'
 
 interface Props {
-  story: "basic" | "disabled-items" | "submenu" | "nested-submenu"
+  story: 'basic' | 'disabled-items' | 'submenu' | 'nested-submenu'
 }
 
 const { story } = Astro.props
 ---
 
 <script>
-  import { registerElements } from "@aria-ui/elements"
+  import { registerElements } from '@aria-ui/elements'
 
   registerElements()
 </script>
@@ -24,25 +24,27 @@ const { story } = Astro.props
 
   aria-ui-menu-popup {
     transform-origin: var(--transform-origin);
-    transition: transform 200ms ease, opacity 200ms ease;
+    transition:
+      transform 200ms ease,
+      opacity 200ms ease;
   }
 
-  aria-ui-menu-popup[data-state="open"] {
+  aria-ui-menu-popup[data-state='open'] {
     @starting-style {
       transform: scale(0.9);
       opacity: 0;
     }
   }
 
-  aria-ui-menu-popup[data-state="closed"] {
+  aria-ui-menu-popup[data-state='closed'] {
     transform: scale(0.9);
     opacity: 0;
   }
 </style>
 
 <div class="p-4">
-  {story === "basic" && <Basic />}
-  {story === "disabled-items" && <DisabledItems />}
-  {story === "submenu" && <Submenu />}
-  {story === "nested-submenu" && <NestedSubmenu />}
+  {story === 'basic' && <Basic />}
+  {story === 'disabled-items' && <DisabledItems />}
+  {story === 'submenu' && <Submenu />}
+  {story === 'nested-submenu' && <NestedSubmenu />}
 </div>
