@@ -822,7 +822,7 @@ function generateSolidComponentFile(
       bodyLines.push('  const ac = new AbortController()')
       for (const handler of eventHandlers) {
         bodyLines.push(
-          `  element.addEventListener('${handler.eventName}', (event) => { props.${handler.handlerName}?.(event as ${eventsTypeName}['${handler.eventName}']) }, { signal: ac.signal })`,
+          `  element.addEventListener('${handler.eventName}', (event) => { props.${handler.handlerName}?.(event) }, { signal: ac.signal })`,
         )
       }
       bodyLines.push('  return () => ac.abort()')
