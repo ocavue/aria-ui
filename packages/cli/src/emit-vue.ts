@@ -1,16 +1,19 @@
-import { VariableDeclarationKind, type SourceFile } from 'ts-morph'
+import type { SourceFile } from 'ts-morph'
 
 import {
+  addComponentExport,
   addPropsInterface,
   addSourceFileImports,
   addWrapperImports,
+  getDestructureEntries,
+  getEventNames,
+  getPropAssignments,
   indentBlock,
-  joinStatements,
 } from './emit-shared'
 import type { WrapperIR } from './ir'
 
 export function emitVue(sourceFile: SourceFile, wrapper: WrapperIR): void {
-  const { componentName, tagName, props, events } = wrapper
+  const { propsTypeName, tagName, props, events } = wrapper
   const hasProps = props.length > 0
   const hasEvents = events.length > 0
 
@@ -38,47 +41,37 @@ export function emitVue(sourceFile: SourceFile, wrapper: WrapperIR): void {
     includeRegister: true,
     includeElementType: false,
   })
-  addWrapperImports(sourceFile, wrapper.imports)
+  addWrapperImports(sourceFile, wrapper)
 
-  addPropsInterface({
-    sourceFile,
-    wrapper,
-    docs: [`Props for the {@link ${componentName}} Vue component.`],
-  })
-
-  const propBindings = props
-  const eventBindings = events
+  addPropsInterface(sourceFile, wrapper, 'Vue', false)
 
   // Props option: simple array of prop/event handler names
   const allDeclaredNames = [
-    ...propBindings.map((b) => JSON.stringify(b.name)),
-    ...eventBindings.map((b) => JSON.stringify(b.handlerName)),
+    ...props.map((prop) => JSON.stringify(prop.name)),
+    ...events.map((event) => JSON.stringify(event.handlerName)),
   ]
-  const propsOption = allDeclaredNames.length > 0 ? `[${allDeclaredNames.join(', ')}]` : '[]'
+  const propsOption = `[${allDeclaredNames.join(', ')}]`
 
   // Build component body
   const bodyLines: string[] = []
-  bodyLines.push(`  register${componentName}Element()`)
+  bodyLines.push(`  ${wrapper.registerFunctionName}()`)
 
   if (needsReactiveSetup) {
     bodyLines.push('')
     bodyLines.push('  const elementRef = shallowRef<HTMLElement | null>(null)')
 
     // Extension setup statements
-    const setupStatements = joinStatements(wrapper.setupStatements)
+    const setupStatements = wrapper.setupStatements.join('\n\n')
     if (setupStatements.length > 0) {
       bodyLines.push('')
       bodyLines.push(indentBlock(setupStatements, 2))
     }
 
     // Computed splittedProps
-    const destructureEntries = [
-      ...propBindings.map((b) => `${b.name}: ${b.variableName}`),
-      ...eventBindings.map((b) => `${b.handlerName}: ${b.variableName}`),
-    ]
+    const destructureEntries = getDestructureEntries(wrapper)
     const allVariables = [
-      ...propBindings.map((b) => b.variableName),
-      ...eventBindings.map((b) => b.variableName),
+      ...props.map((prop) => prop.variableName),
+      ...events.map((event) => event.variableName),
     ]
 
     bodyLines.push('')
@@ -104,12 +97,7 @@ export function emitVue(sourceFile: SourceFile, wrapper: WrapperIR): void {
     bodyLines.push(`    const [${allVariables.join(', ')}] = splittedProps.value[0]`)
 
     if (hasProps) {
-      const propAssignEntries = propBindings.map((b) => {
-        const override = b.valueSuffix
-        return override
-          ? `${b.name}: ${b.variableName} ${override}`
-          : `${b.name}: ${b.variableName}`
-      })
+      const propAssignEntries = getPropAssignments(wrapper, (prop) => prop.variableName)
       bodyLines.push('')
       bodyLines.push(`    Object.assign(element, { ${propAssignEntries.join(', ')} })`)
     }
@@ -117,8 +105,8 @@ export function emitVue(sourceFile: SourceFile, wrapper: WrapperIR): void {
     if (hasEvents) {
       bodyLines.push('')
       bodyLines.push('    handlers.length = 0')
-      for (const binding of eventBindings) {
-        bodyLines.push(`    handlers.push(${binding.variableName})`)
+      for (const event of events) {
+        bodyLines.push(`    handlers.push(${event.variableName})`)
       }
     }
 
@@ -126,7 +114,7 @@ export function emitVue(sourceFile: SourceFile, wrapper: WrapperIR): void {
 
     // Second watchEffect: event listeners
     if (hasEvents) {
-      const eventNames = eventBindings.map((b) => JSON.stringify(b.name))
+      const eventNames = getEventNames(wrapper)
 
       bodyLines.push('')
       bodyLines.push('  watchEffect(() => {')
@@ -161,23 +149,18 @@ export function emitVue(sourceFile: SourceFile, wrapper: WrapperIR): void {
     bodyLines.push('  }')
   }
 
-  const componentInitializer = `/* @__PURE__ */ defineComponent<${componentName}Props & HTMLAttributes>(
+  const componentInitializer = `/* @__PURE__ */ defineComponent<${propsTypeName} & HTMLAttributes>(
 (props, { slots }) => {
 ${bodyLines.join('\n')}
 },
 { props: ${propsOption} },
 )`
 
-  sourceFile.addVariableStatement({
-    isExported: true,
-    declarationKind: VariableDeclarationKind.Const,
-    docs: [`A Vue component that renders an \`${tagName}\` custom element.`],
-    declarations: [
-      {
-        name: componentName,
-        type: `DefineSetupFnComponent<${componentName}Props & HTMLAttributes>`,
-        initializer: componentInitializer,
-      },
-    ],
-  })
+  addComponentExport(
+    sourceFile,
+    wrapper,
+    'Vue',
+    `DefineSetupFnComponent<${propsTypeName} & HTMLAttributes>`,
+    componentInitializer,
+  )
 }

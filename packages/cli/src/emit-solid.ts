@@ -1,15 +1,17 @@
 import { VariableDeclarationKind, type SourceFile } from 'ts-morph'
 
 import {
+  addComponentExport,
   addPropsInterface,
   addSourceFileImports,
   addWrapperImports,
-  joinStatements,
+  getPropAssignments,
 } from './emit-shared'
 import type { WrapperIR } from './ir'
 
 export function emitSolid(sourceFile: SourceFile, wrapper: WrapperIR): void {
-  const { componentName, tagName, props, events, eventsTypeName } = wrapper
+  const { componentName, elementTypeName, propsTypeName, eventsTypeName, tagName } = wrapper
+  const { props, events } = wrapper
   const hasProps = props.length > 0
   const hasEvents = events.length > 0
 
@@ -36,16 +38,12 @@ export function emitSolid(sourceFile: SourceFile, wrapper: WrapperIR): void {
       { name: 'Component', isTypeOnly: true },
     ],
   })
-  addWrapperImports(sourceFile, wrapper.imports)
+  addWrapperImports(sourceFile, wrapper)
 
-  addPropsInterface({
-    sourceFile,
-    wrapper,
-    docs: [`Props for the {@link ${componentName}} Solid component.`],
-  })
+  addPropsInterface(sourceFile, wrapper, 'Solid', false)
 
   const bodyLines: string[] = []
-  bodyLines.push(`register${componentName}Element()`)
+  bodyLines.push(`${wrapper.registerFunctionName}()`)
 
   if (needsElement) {
     const omittedKeys = [
@@ -54,23 +52,16 @@ export function emitSolid(sourceFile: SourceFile, wrapper: WrapperIR): void {
     ].map((key) => JSON.stringify(key))
 
     bodyLines.push('')
-    bodyLines.push(
-      `const [getElement, setElement] = createSignal<${componentName}Element | null>(null)`,
-    )
+    bodyLines.push(`const [getElement, setElement] = createSignal<${elementTypeName} | null>(null)`)
 
-    const setupStatements = joinStatements(wrapper.setupStatements)
+    const setupStatements = wrapper.setupStatements.join('\n\n')
     if (setupStatements.length > 0) {
       bodyLines.push('')
       bodyLines.push(setupStatements)
     }
 
     if (hasProps) {
-      const propAssignEntries = props.map((prop) => {
-        const override = prop.valueSuffix
-        return override
-          ? `${prop.name}: props.${prop.name} ${override}`
-          : `${prop.name}: props.${prop.name}`
-      })
+      const propAssignEntries = getPropAssignments(wrapper, (prop) => `props.${prop.name}`)
       bodyLines.push('')
       bodyLines.push('createEffect(')
       bodyLines.push(`  () => [getElement(), { ${propAssignEntries.join(', ')} }] as const,`)
@@ -116,21 +107,16 @@ ${bodyLines.join('\n')}
     declarations: [
       {
         name: `${componentName}Tag`,
-        initializer: `dynamic(() => '${tagName}', { static: true }) as Component<JSX.HTMLAttributes<${componentName}Element>>`,
+        initializer: `dynamic(() => '${tagName}', { static: true }) as Component<JSX.HTMLAttributes<${elementTypeName}>>`,
       },
     ],
   })
 
-  sourceFile.addVariableStatement({
-    isExported: true,
-    declarationKind: VariableDeclarationKind.Const,
-    docs: [`A Solid component that renders an \`${tagName}\` custom element.`],
-    declarations: [
-      {
-        name: componentName,
-        type: `Component<${componentName}Props & JSX.HTMLAttributes<${componentName}Element>>`,
-        initializer: componentInitializer,
-      },
-    ],
-  })
+  addComponentExport(
+    sourceFile,
+    wrapper,
+    'Solid',
+    `Component<${propsTypeName} & JSX.HTMLAttributes<${elementTypeName}>>`,
+    componentInitializer,
+  )
 }

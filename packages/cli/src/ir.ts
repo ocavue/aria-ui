@@ -10,7 +10,7 @@ export interface WrapperProp {
   valueSuffix: string | undefined
 }
 
-export interface WrapperEvent {
+interface WrapperEvent {
   name: string
   comment: string
   declarationIndex: number

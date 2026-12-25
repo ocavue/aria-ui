@@ -1,15 +1,19 @@
-import { VariableDeclarationKind, type SourceFile } from 'ts-morph'
+import type { SourceFile } from 'ts-morph'
 
 import {
+  addComponentExport,
   addPropsInterface,
   addSourceFileImports,
   GENERATED_COMMENT,
+  getDestructureEntries,
+  getEventNames,
+  getPropAssignments,
   indentBlock,
 } from './emit-shared'
 import type { WrapperIR } from './ir'
 
 export function emitSvelte(sourceFile: SourceFile, wrapper: WrapperIR): void {
-  const { componentName, kebabName, tagName } = wrapper
+  const { componentName, kebabName, elementTypeName, propsTypeName } = wrapper
 
   sourceFile.addImportDeclaration({
     moduleSpecifier: `./${kebabName}.gen.svelte`,
@@ -36,36 +40,23 @@ export function emitSvelte(sourceFile: SourceFile, wrapper: WrapperIR): void {
     namedImports: ['HTMLAttributes'],
   })
 
-  addPropsInterface({
+  addPropsInterface(sourceFile, wrapper, 'Svelte', true)
+
+  const svelteComponentType = `Component<${propsTypeName} & HTMLAttributes<${elementTypeName}>>`
+
+  addComponentExport(
     sourceFile,
     wrapper,
-    docs: [`Props for the {@link ${componentName}} Svelte component.`],
-    includeChildren: true,
-  })
-
-  const svelteComponentType = `Component<${componentName}Props & HTMLAttributes<${componentName}Element>>`
-
-  sourceFile.addVariableStatement({
-    isExported: true,
-    declarationKind: VariableDeclarationKind.Const,
-    docs: [`A Svelte component that renders an \`${tagName}\` custom element.`],
-    declarations: [
-      {
-        name: componentName,
-        type: svelteComponentType,
-        initializer: `${componentName}Component as ${svelteComponentType}`,
-      },
-    ],
-  })
+    'Svelte',
+    svelteComponentType,
+    `${componentName}Component as ${svelteComponentType}`,
+  )
 }
 
 export function emitSvelteComponent(wrapper: WrapperIR): string {
-  const { componentName, tagName, importSource } = wrapper
-  const propBindings = wrapper.props
-  const eventBindings = wrapper.events
+  const { elementTypeName, registerFunctionName, tagName, importSource, events } = wrapper
   const destructureEntries = [
-    ...propBindings.map((binding) => `${binding.name}: ${binding.variableName}`),
-    ...eventBindings.map((binding) => `${binding.handlerName}: ${binding.variableName}`),
+    ...getDestructureEntries(wrapper),
     'children = undefined',
     '...restProps',
   ]
@@ -77,8 +68,8 @@ export function emitSvelteComponent(wrapper: WrapperIR): string {
     return indentBlock(statement, 2)
   })
 
-  const hasProps = propBindings.length > 0
-  const hasEvents = eventBindings.length > 0
+  const hasProps = wrapper.props.length > 0
+  const hasEvents = events.length > 0
   const needsElement = hasProps || hasEvents
 
   const propsEffectLines: string[] = []
@@ -87,12 +78,7 @@ export function emitSvelteComponent(wrapper: WrapperIR): string {
     propsEffectLines.push('    if (!element) return')
 
     if (hasProps) {
-      const entries = propBindings.map((b) => {
-        const override = b.valueSuffix
-        return override
-          ? `${b.name}: ${b.variableName} ${override}`
-          : `${b.name}: ${b.variableName}`
-      })
+      const entries = getPropAssignments(wrapper, (prop) => prop.variableName)
       propsEffectLines.push('')
       propsEffectLines.push(`    Object.assign(element, { ${entries.join(', ')} })`)
     }
@@ -100,8 +86,8 @@ export function emitSvelteComponent(wrapper: WrapperIR): string {
     if (hasEvents) {
       propsEffectLines.push('')
       propsEffectLines.push('    handlers.length = 0')
-      for (const binding of eventBindings) {
-        propsEffectLines.push(`    handlers.push(${binding.variableName})`)
+      for (const event of events) {
+        propsEffectLines.push(`    handlers.push(${event.variableName})`)
       }
     }
 
@@ -110,7 +96,7 @@ export function emitSvelteComponent(wrapper: WrapperIR): string {
 
   const eventEffectLines: string[] = []
   if (hasEvents) {
-    const eventNames = eventBindings.map((b) => JSON.stringify(b.name))
+    const eventNames = getEventNames(wrapper)
     eventEffectLines.push('  $effect(() => {')
     eventEffectLines.push('    if (!element) return')
     eventEffectLines.push('')
@@ -130,17 +116,17 @@ export function emitSvelteComponent(wrapper: WrapperIR): string {
   const scriptLines: string[] = [
     `<script lang="ts">`,
     `  ${GENERATED_COMMENT}`,
-    `  import { register${componentName}Element } from '${importSource}'`,
+    `  import { ${registerFunctionName} } from '${importSource}'`,
   ]
 
   if (needsElement) {
-    scriptLines.push(`  import type { ${componentName}Element } from '${importSource}'`)
+    scriptLines.push(`  import type { ${elementTypeName} } from '${importSource}'`)
   }
 
-  scriptLines.push(...extensionImports, `  register${componentName}Element()`, '', destructureProps)
+  scriptLines.push(...extensionImports, `  ${registerFunctionName}()`, '', destructureProps)
 
   if (needsElement) {
-    scriptLines.push(`  let element: ${componentName}Element | undefined`)
+    scriptLines.push(`  let element: ${elementTypeName} | undefined`)
   }
   if (hasEvents) {
     scriptLines.push('  const handlers: EventListener[] = []')

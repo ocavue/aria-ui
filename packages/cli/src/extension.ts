@@ -12,7 +12,7 @@ export type WrapperImport = {
   namedImports: string[]
 }
 
-export type WrapperExtensionSlots = {
+type WrapperExtensionSlots = {
   imports: WrapperImport[]
   setupStatements: string[]
   renderPropsExpression?: string
