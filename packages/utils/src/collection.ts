@@ -12,13 +12,9 @@ export function getCollectionItemValue(element: HTMLElement): string {
   )
 }
 
-/**
- * Get the text that represents an HTMLElement for filtering and typeahead.
- *
- * @internal
- */
-export function getCollectionItemText(element: HTMLElement): string {
-  return (element as { textValue?: string }).textValue || element.textContent?.trim() || ''
+function getItemText(element: HTMLElement): string {
+  const text = (element as { textValue?: string }).textValue || element.textContent || ''
+  return text.trim().toLowerCase()
 }
 
 function isDisabled(element: HTMLElement): boolean {
@@ -120,11 +116,7 @@ export class Collection {
 
     for (let i = 0; i < n; i++) {
       const item = this._items[(start + i) % n]
-      if (
-        item &&
-        !isDisabled(item) &&
-        getCollectionItemText(item).toLowerCase().startsWith(prefix)
-      ) {
+      if (item && !isDisabled(item) && getItemText(item).startsWith(prefix)) {
         return getCollectionItemValue(item)
       }
     }
