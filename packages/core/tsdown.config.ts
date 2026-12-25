@@ -3,5 +3,6 @@ import { defineConfig } from 'tsdown'
 export default defineConfig({
   entry: 'src/index.ts',
   platform: 'browser',
-  dts: { build: true, incremental: true },
+  target: 'es2021',
+  dts: { tsc: { build: true, incremental: true } },
 })
