@@ -5,10 +5,6 @@ import { findTabbables } from './overlay-focus.ts'
 import type { OverlayStore } from './overlay-store.ts'
 
 /**
- * Makes the popup modal while the overlay is open: keeps Tab focus inside the
- * popup, sets `inert` on the elements outside the popup, and sets `aria-modal`
- * on the popup.
- *
  * @internal
  */
 export function useOverlayModal(
