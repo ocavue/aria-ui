@@ -1,5 +1,5 @@
 import type { HostElement } from '@aria-ui/core'
-import { defineCustomElement, defineProps, registerCustomElement, type State } from '@aria-ui/core'
+import { defineCustomElement, extendProps, registerCustomElement, type State } from '@aria-ui/core'
 import type { Placement } from '@floating-ui/dom'
 
 import {
@@ -22,13 +22,11 @@ export interface MenuPositionerProps extends Omit<OverlayPositionerProps, 'place
 /**
  * @internal
  */
-export const MenuPositionerPropsDeclaration = defineProps<MenuPositionerProps>({
-  ...OverlayPositionerPropsDeclaration,
-  placement: {
-    default: 'bottom-start',
-    attribute: 'placement',
-    type: 'string',
-  },
+export const MenuPositionerPropsDeclaration = extendProps<
+  OverlayPositionerProps,
+  MenuPositionerProps
+>(OverlayPositionerPropsDeclaration, {
+  placement: { default: 'bottom-start' },
 })
 
 /**
