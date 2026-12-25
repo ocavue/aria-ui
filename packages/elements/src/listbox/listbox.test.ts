@@ -20,6 +20,10 @@ function pressKey(root: Locator, key: string) {
     .dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
 }
 
+function focus(root: Locator) {
+  root.element().dispatchEvent(new FocusEvent('focus'))
+}
+
 describe('Listbox', () => {
   beforeEach(() => {
     document.body.innerHTML = ''
@@ -139,7 +143,7 @@ describe('Listbox', () => {
       `)
 
       const root = page.getByTestId('root')
-      await root.click()
+      focus(root)
       await expect.element(page.getByTestId('apple')).toHaveAttribute('data-highlighted', '')
 
       pressKey(root, 'ArrowDown')
@@ -156,7 +160,7 @@ describe('Listbox', () => {
       `)
 
       const root = page.getByTestId('root')
-      await root.click()
+      focus(root)
       pressKey(root, 'ArrowDown')
       pressKey(root, 'ArrowDown')
 
@@ -173,7 +177,7 @@ describe('Listbox', () => {
       `)
 
       const root = page.getByTestId('root')
-      await root.click()
+      focus(root)
       pressKey(root, 'End')
       pressKey(root, 'Home')
 
@@ -189,11 +193,11 @@ describe('Listbox', () => {
       `)
 
       const root = page.getByTestId('root')
-      await root.click()
+      focus(root)
       pressKey(root, 'ArrowDown')
       pressKey(root, 'Enter')
 
-      await expect.element(page.getByTestId('apple')).toHaveAttribute('aria-selected', 'true')
+      await expect.element(page.getByTestId('banana')).toHaveAttribute('aria-selected', 'true')
     })
 
     test('skips disabled items', async () => {
@@ -209,7 +213,7 @@ describe('Listbox', () => {
 
       // Focus sets active to apple, then ArrowDown skips banana (disabled) → cherry
       const root = page.getByTestId('root')
-      await root.click()
+      focus(root)
       pressKey(root, 'ArrowDown')
 
       await expect.element(page.getByTestId('cherry')).toHaveAttribute('data-highlighted', '')

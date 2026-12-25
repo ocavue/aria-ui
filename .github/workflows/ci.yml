@@ -6,15 +6,13 @@ on:
       - master
 
   pull_request:
-    branches:
-      - master
 
 env:
   FORCE_COLOR: 1
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -25,7 +23,7 @@ jobs:
         run: pnpm run lint
 
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,18 +38,32 @@ jobs:
         run: pnpm run ci:publish:pr
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
+    name: test-${{ matrix.browser }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chromium
+            runner: ubuntu-26.04
+          - browser: firefox
+            runner: ubuntu-26.04
+          - browser: webkit
+            runner: macos-26
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/setup
 
-      - name: Install Playwright
-        run: node_modules/.bin/playwright install
+      - name: Install
+        run: pnpm run test:install:${{ matrix.browser }}
 
       - name: Test
         run: pnpm run test
+        env:
+          ARIA_UI_TEST_BROWSER: ${{ matrix.browser }}
 
   all-green:
     runs-on: ubuntu-slim
