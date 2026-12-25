@@ -8,8 +8,9 @@ export function handleCollectionNavigation(
   collection: Collection,
   getHighlightedValue: () => string | undefined,
   setHighlightedValue: (value: string | undefined) => void,
-  orientation: 'vertical' | 'horizontal' = 'vertical',
-  stopPropagation = false,
+  orientation: 'vertical' | 'horizontal',
+  loop: boolean,
+  stopPropagation: boolean,
 ): boolean {
   if (collection.size() === 0) return false
 
@@ -20,10 +21,10 @@ export function handleCollectionNavigation(
 
   switch (event.key) {
     case nextKey:
-      nextValue = collection.next(getHighlightedValue())
+      nextValue = collection.next(getHighlightedValue(), loop)
       break
     case prevKey:
-      nextValue = collection.prev(getHighlightedValue())
+      nextValue = collection.prev(getHighlightedValue(), loop)
       break
     case 'Home':
       nextValue = collection.first()

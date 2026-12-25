@@ -189,7 +189,8 @@ export interface ListboxRootEvents {
  * @internal
  */
 export function setupListboxRoot(host: HostElement, props: State<ListboxRootProps>) {
-  const { disabled, multiple, query, filter, orientation, autoHighlight, values, value } = props
+  const { disabled, multiple, query, filter, orientation, loop, autoHighlight, values, value } =
+    props
 
   onMount(host, () => {
     host.role = 'listbox'
@@ -254,6 +255,8 @@ export function setupListboxRoot(host: HostElement, props: State<ListboxRootProp
         store.getHighlightedValue,
         store.setHighlightedValue,
         orientation.get(),
+        loop.get(),
+        false,
       )
     ) {
       updateScroll()

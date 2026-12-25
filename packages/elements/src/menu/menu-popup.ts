@@ -111,6 +111,7 @@ export function setupMenuPopup(host: HostElement, props: State<MenuPopupProps>) 
         (v) => menuStore.setHighlightedValue(v),
         'vertical',
         true,
+        true,
       )
     )
       return
