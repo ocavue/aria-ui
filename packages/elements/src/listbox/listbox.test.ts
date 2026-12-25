@@ -226,6 +226,22 @@ describe('Listbox', () => {
       await expect.element(page.getByTestId('blueberry')).toHaveAttribute('data-highlighted', '')
     })
 
+    test('typing matches textValue instead of the text content', async () => {
+      renderListbox(html`
+        <aria-ui-listbox-root data-testid="root">
+          <aria-ui-listbox-item value="1" data-testid="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="2" text-value="Zucchini" data-testid="courgette"
+            >Courgette</aria-ui-listbox-item
+          >
+        </aria-ui-listbox-root>
+      `)
+
+      const root = page.getByTestId('root')
+      focus(root)
+      pressKey(root, 'z')
+      await expect.element(page.getByTestId('courgette')).toHaveAttribute('data-highlighted', '')
+    })
+
     test('typing does not move the highlight when eventTarget is set', async () => {
       const eventTarget = new EventTarget()
       renderListbox(html`
@@ -301,6 +317,34 @@ describe('Listbox', () => {
 
       await expect.element(page.getByTestId('apple')).not.toBeVisible()
       await expect.element(page.getByTestId('banana')).toBeVisible()
+    })
+
+    test('query matches the text of an item, not its value', async () => {
+      renderListbox(html`
+        <aria-ui-listbox-root .query=${'ban'}>
+          <aria-ui-listbox-item value="1" data-testid="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="2" data-testid="banana">Banana</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banner" data-testid="cherry">Cherry</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+
+      await expect.element(page.getByTestId('apple')).not.toBeVisible()
+      await expect.element(page.getByTestId('banana')).toBeVisible()
+      await expect.element(page.getByTestId('cherry')).not.toBeVisible()
+    })
+
+    test('query matches textValue instead of the text content', async () => {
+      renderListbox(html`
+        <aria-ui-listbox-root .query=${'fruit'}>
+          <aria-ui-listbox-item value="apple" text-value="fruit apple" data-testid="apple"
+            >Apple</aria-ui-listbox-item
+          >
+          <aria-ui-listbox-item value="carrot" data-testid="carrot">Carrot</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+
+      await expect.element(page.getByTestId('apple')).toBeVisible()
+      await expect.element(page.getByTestId('carrot')).not.toBeVisible()
     })
 
     test('empty component shows when all items are filtered out', async () => {

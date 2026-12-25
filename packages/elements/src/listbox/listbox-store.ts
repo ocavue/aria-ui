@@ -1,7 +1,22 @@
 import { createContext, createSignal, type Context, type Signal } from '@aria-ui/core'
 import { createCollectionStore, type CollectionStore } from '@aria-ui/utils'
 
-export type ItemFilter = (options: { value: string; query: string }) => boolean
+export type ItemFilter = (options: {
+  /**
+   * The value of the item.
+   */
+  value: string
+
+  /**
+   * The text of the item: its `textValue` prop, or else its text content.
+   */
+  text: string
+
+  /**
+   * The query of the listbox.
+   */
+  query: string
+}) => boolean
 
 interface ListboxStore extends CollectionStore {
   selectedValues: Signal<string[]>

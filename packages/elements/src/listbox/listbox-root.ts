@@ -23,15 +23,15 @@ export type { ItemFilter }
 
 /**
  * A case-insensitive substring filter that ignores whitespace and punctuation,
- * so a query like `#ban` still matches an item valued `banana`.
+ * so a query like `#ban` still matches an item with the text `banana`.
  */
-export const defaultItemFilter: ItemFilter = ({ value, query }) => {
+export const defaultItemFilter: ItemFilter = ({ text, query }) => {
   const normalizedQuery = normalizeFilterText(query)
   if (!normalizedQuery) {
     return true
   }
 
-  return normalizeFilterText(value).includes(normalizedQuery)
+  return normalizeFilterText(text).includes(normalizedQuery)
 }
 
 // Lowercase and drop everything that is not a letter or number, keeping letters
