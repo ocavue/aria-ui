@@ -17,13 +17,7 @@ import {
   type Side,
   type VirtualElement,
 } from '@floating-ui/dom'
-import type {
-  AutoUpdateOptions,
-  Boundary,
-  ElementContext,
-  OffsetOptions,
-  RootBoundary,
-} from '@floating-ui/dom'
+import type { AutoUpdateOptions, Boundary, OffsetOptions } from '@floating-ui/dom'
 import { getWindow, isElementLike } from '@ocavue/utils'
 
 /**
@@ -40,14 +34,10 @@ interface UpdatePlacementOpinions {
   overlap: boolean
   fitViewport: boolean
   sameWidth: boolean
-  sameHeight: boolean
   inline: boolean
   hide: boolean
   boundary: Boundary
-  rootBoundary: RootBoundary
   overflowPadding: number
-  elementContext: ElementContext
-  altBoundary: boolean
 
   /**
    * Whether to apply the first computed position without CSS transitions. Used
@@ -234,9 +224,6 @@ export function updatePlacement(
 function getOverflowOptions(props: UpdatePlacementOpinions): DetectOverflowOptions {
   return {
     boundary: props.boundary,
-    rootBoundary: props.rootBoundary,
-    elementContext: props.elementContext,
-    altBoundary: props.altBoundary,
     padding: props.overflowPadding,
   }
 }
@@ -270,10 +257,9 @@ function setupShift(props: UpdatePlacementOpinions) {
 }
 
 function setupSize(props: UpdatePlacementOpinions) {
-  if (!props.fitViewport && !props.sameWidth && !props.sameHeight) return
+  if (!props.fitViewport && !props.sameWidth) return
 
   let lastWidth: string | undefined
-  let lastHeight: string | undefined
   let lastMaxWidth: string | undefined
   let lastMaxHeight: string | undefined
 
@@ -288,13 +274,6 @@ function setupSize(props: UpdatePlacementOpinions) {
         if (lastWidth !== width) {
           floating.style.width = width
           lastWidth = width
-        }
-      }
-      if (props.sameHeight) {
-        const height = `${Math.round(rects.reference.height)}px`
-        if (lastHeight !== height) {
-          floating.style.height = height
-          lastHeight = height
         }
       }
       if (props.fitViewport) {

@@ -7,14 +7,7 @@ import {
   useElementId,
   useTransitionStatus,
 } from '@aria-ui/utils'
-import type {
-  AutoUpdateOptions,
-  Boundary,
-  ElementContext,
-  OffsetOptions,
-  Placement,
-  RootBoundary,
-} from '@floating-ui/dom'
+import type { AutoUpdateOptions, Boundary, OffsetOptions, Placement } from '@floating-ui/dom'
 
 import type { OverlayStore } from './overlay-store.ts'
 import { updatePlacement } from './positioning.ts'
@@ -100,14 +93,6 @@ export interface OverlayPositionerProps {
   sameWidth: boolean
 
   /**
-   * Whether to constrain the floating element's height so that it matches the
-   * reference element.
-   *
-   * @default false
-   */
-  sameHeight: boolean
-
-  /**
    * Whether to improve positioning for inline reference elements that span over
    * multiple lines.
    *
@@ -132,38 +117,12 @@ export interface OverlayPositionerProps {
   boundary: Boundary
 
   /**
-   * Describes the root boundary that the element will be checked for overflow relative to.
-   * Please see https://floating-ui.com/docs/detectoverflow#rootboundary for more information.
-   *
-   * @default 'viewport'
-   */
-  rootBoundary: RootBoundary
-
-  /**
    * Describes the virtual padding around the boundary to check for overflow.
    * Please see https://floating-ui.com/docs/detectoverflow#padding for more information.
    *
    * @default 4
    */
   overflowPadding: number
-
-  /**
-   * The element that will be used to check for overflow. Please see
-   * https://floating-ui.com/docs/detectoverflow#elementcontext for more
-   * information.
-   *
-   * @default 'floating'
-   */
-  elementContext: ElementContext
-
-  /**
-   * Whether to check the alternate elementContext's boundary. Please see
-   * https://floating-ui.com/docs/detectoverflow#altboundary for more
-   * information.
-   *
-   * @default false
-   */
-  altBoundary: boolean
 }
 
 /**
@@ -181,26 +140,14 @@ export const OverlayPositionerPropsDeclaration =
     overlap: { default: false, attribute: 'overlap', type: 'boolean' },
     fitViewport: { default: false, attribute: 'fit-viewport', type: 'boolean' },
     sameWidth: { default: false, attribute: 'same-width', type: 'boolean' },
-    sameHeight: { default: false, attribute: 'same-height', type: 'boolean' },
     inline: { default: false, attribute: 'inline', type: 'boolean' },
     hide: { default: false, attribute: 'hide', type: 'boolean' },
     boundary: { default: 'clippingAncestors', attribute: false },
-    rootBoundary: {
-      default: 'viewport',
-      attribute: 'root-boundary',
-      type: 'string',
-    },
     overflowPadding: {
       default: 4,
       attribute: 'overflow-padding',
       type: 'number',
     },
-    elementContext: {
-      default: 'floating',
-      attribute: 'element-context',
-      type: 'string',
-    },
-    altBoundary: { default: false, attribute: 'alt-boundary', type: 'boolean' },
   })
 
 /**
@@ -272,14 +219,10 @@ export function setupOverlayPositioner(
       overlap: props.overlap.get(),
       fitViewport: props.fitViewport.get(),
       sameWidth: props.sameWidth.get(),
-      sameHeight: props.sameHeight.get(),
       inline: props.inline.get(),
       hide: props.hide.get(),
       boundary: props.boundary.get(),
-      rootBoundary: props.rootBoundary.get(),
       overflowPadding: props.overflowPadding.get(),
-      elementContext: props.elementContext.get(),
-      altBoundary: props.altBoundary.get(),
 
       setIsHidden,
     })
