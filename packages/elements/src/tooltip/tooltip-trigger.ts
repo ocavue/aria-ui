@@ -118,6 +118,15 @@ export function setupTooltipTrigger(host: HostElement, props: State<TooltipTrigg
     host.addEventListener('mouseleave', onMouseLeave, { signal })
     host.addEventListener('focusin', onFocusIn, { signal })
     host.addEventListener('focusout', onFocusOut, { signal })
+    host.ownerDocument.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key !== 'Escape' || event.isComposing) return
+        toggle.dispose()
+        if (store.getIsOpen()) store.requestOpenChange(false)
+      },
+      { capture: true, signal },
+    )
 
     return () => {
       controller.abort()
