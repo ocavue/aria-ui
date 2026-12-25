@@ -25,7 +25,7 @@ export function setupPopoverPopup(host: HostElement, _props: State<PopoverPopupP
   const getStore: () => PopoverStore | undefined = PopoverStoreContext.consume(host)
   setupOverlayPopup(host, getStore)
 
-  useOverlayDismiss(host, getStore, { escape: true, outsidePress: true, focusOut: true })
+  useOverlayDismiss(host, getStore)
 
   useOverlayFocus(
     host,

@@ -177,7 +177,7 @@ export function setupMenuPopup(host: HostElement, props: State<MenuPopupProps>) 
     }
   })
 
-  useOverlayDismiss(host, getOverlayStore, { escape: true, outsidePress: true, focusOut: true })
+  useOverlayDismiss(host, getOverlayStore)
 
   useOverlayFocus(
     host,
