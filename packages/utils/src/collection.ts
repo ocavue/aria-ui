@@ -12,6 +12,10 @@ export function getCollectionItemValue(element: HTMLElement): string {
   )
 }
 
+function getItemText(element: HTMLElement): string {
+  return (element.textContent || '').trim().toLowerCase()
+}
+
 function isDisabled(element: HTMLElement): boolean {
   return (
     (element as HTMLOptionElement).disabled ||
@@ -102,6 +106,20 @@ export class Collection {
     }
 
     return this._find(index - 1, -1)
+  }
+
+  findByText(prefix: string, value: string | undefined, skipCurrent: boolean): string | undefined {
+    const n = this._items.length
+    const current = value === undefined ? undefined : this._indexes.get(value)
+    const start = current === undefined ? 0 : current + (skipCurrent ? 1 : 0)
+
+    for (let i = 0; i < n; i++) {
+      const item = this._items[(start + i) % n]
+      if (item && !isDisabled(item) && getItemText(item).startsWith(prefix)) {
+        return getCollectionItemValue(item)
+      }
+    }
+    return undefined
   }
 
   getElement(value: string): HTMLElement | undefined {
