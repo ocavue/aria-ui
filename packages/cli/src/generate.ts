@@ -1,6 +1,5 @@
 import path from 'node:path'
 
-import { uneval } from 'devalue'
 import { IndentationText, Project, VariableDeclarationKind, type SourceFile } from 'ts-morph'
 
 import { formatFile } from './format'
@@ -743,29 +742,20 @@ function generateSolidComponentFile(
     includeElementType: true,
   })
 
-  const needsSplitProps = hasProps || hasEvents
-
-  const solidImports: string[] = []
-  if (needsSplitProps) {
-    solidImports.push('createEffect', 'createSignal', 'mergeProps', 'splitProps')
-  }
-
-  if (solidImports.length > 0) {
-    sourceFile.addImportDeclaration({
-      moduleSpecifier: 'solid-js',
-      namedImports: solidImports,
-    })
-  }
+  const needsElement = hasProps || hasEvents
 
   sourceFile.addImportDeclaration({
-    moduleSpecifier: 'solid-js',
-    namedImports: ['Component', 'JSX'],
-    isTypeOnly: true,
+    moduleSpecifier: '@solidjs/web',
+    namedImports: ['dynamic', { name: 'JSX', isTypeOnly: true }],
   })
 
   sourceFile.addImportDeclaration({
-    moduleSpecifier: 'solid-js/h',
-    defaultImport: 'h',
+    moduleSpecifier: 'solid-js',
+    namedImports: [
+      'createComponent',
+      ...(needsElement ? ['createEffect', 'createSignal', 'merge', 'omit'] : []),
+      { name: 'Component', isTypeOnly: true },
+    ],
   })
   addWrapperImports(sourceFile, slots.imports)
 
@@ -778,116 +768,82 @@ function generateSolidComponentFile(
     eventsTypeName: hasEvents ? eventsTypeName : undefined,
   })
 
-  const propNames = props.map((prop) => prop.name)
-  const eventHandlerNames = eventHandlers.map((handler) => handler.handlerName)
-  const splitPropsArgs = [
-    ...(propNames.length > 0 ? [uneval(propNames)] : []),
-    ...(eventHandlerNames.length > 0 ? [uneval(eventHandlerNames)] : []),
-  ]
-  const splitPropsTargets = [
-    ...(propNames.length > 0 ? ['elementProps'] : []),
-    ...(eventHandlerNames.length > 0 ? ['eventHandlers'] : []),
-    'restProps',
-  ]
-  const splitPropsStatement =
-    splitPropsArgs.length > 0
-      ? `const [ ${splitPropsTargets.join(', ')} ] = splitProps(props, ${splitPropsArgs.join(', ')})`
-      : 'const restProps = props'
-
-  // Build component body
   const bodyLines: string[] = []
   bodyLines.push(`register${componentName}Element()`)
 
-  if (needsSplitProps) {
+  if (needsElement) {
+    const omittedKeys = [
+      ...props.map((prop) => prop.name),
+      ...eventHandlers.map((handler) => handler.handlerName),
+    ].map((key) => JSON.stringify(key))
+
     bodyLines.push('')
     bodyLines.push(
       `const [getElement, setElement] = createSignal<${componentName}Element | null>(null)`,
     )
 
-    if (hasEvents) {
-      bodyLines.push('const handlers: Array<((event: any) => void) | undefined> = []')
-    }
-
-    bodyLines.push('')
-    bodyLines.push(splitPropsStatement)
-
-    // Extension setup statements
     const setupStatements = joinStatements(slots.setupStatements)
     if (setupStatements.length > 0) {
       bodyLines.push('')
       bodyLines.push(setupStatements)
     }
 
-    // First createEffect: props + handlers
-    bodyLines.push('')
-    bodyLines.push('createEffect(() => {')
-    bodyLines.push('  const element = getElement()')
-    bodyLines.push('  if (!element) return')
-
     if (hasProps) {
       const propAssignEntries = props.map((prop) => {
         const override = slots.reactPropOverrides[prop.name]
         return override
-          ? `  ${prop.name}: elementProps.${prop.name} ${override}`
-          : `  ${prop.name}: elementProps.${prop.name}`
+          ? `${prop.name}: props.${prop.name} ${override}`
+          : `${prop.name}: props.${prop.name}`
       })
       bodyLines.push('')
-      bodyLines.push(`  Object.assign(element, {`)
-      bodyLines.push(propAssignEntries.join(',\n'))
-      bodyLines.push(`  })`)
+      bodyLines.push('createEffect(')
+      bodyLines.push(`  () => [getElement(), { ${propAssignEntries.join(', ')} }] as const,`)
+      bodyLines.push('  ([element, elementProps]) => {')
+      bodyLines.push('    if (element) Object.assign(element, elementProps)')
+      bodyLines.push('  },')
+      bodyLines.push(')')
     }
 
     if (hasEvents) {
       bodyLines.push('')
-      bodyLines.push('  handlers.length = 0')
-      for (const handler of eventHandlers) {
-        bodyLines.push(`  handlers.push(eventHandlers.${handler.handlerName})`)
-      }
-    }
-
-    bodyLines.push('})')
-
-    // Second createEffect: event listeners
-    if (hasEvents) {
-      const eventNames = eventHandlers.map((h) => `'${h.eventName}'`)
-
-      bodyLines.push('')
-      bodyLines.push('createEffect(() => {')
-      bodyLines.push('  const element = getElement()')
+      bodyLines.push('createEffect(getElement, (element) => {')
       bodyLines.push('  if (!element) return')
       bodyLines.push('')
       bodyLines.push('  const ac = new AbortController()')
-      bodyLines.push(`  for (const [index, eventName] of [${eventNames.join(', ')}].entries()) {`)
-      bodyLines.push('    element.addEventListener(eventName, (event) => {')
-      bodyLines.push('      handlers[index]?.(event)')
-      bodyLines.push('    }, { signal: ac.signal })')
-      bodyLines.push('  }')
+      for (const handler of eventHandlers) {
+        bodyLines.push(
+          `  element.addEventListener('${handler.eventName}', (event: Event) => { props.${handler.handlerName}?.(event as ${eventsTypeName}['${handler.eventName}']) }, { signal: ac.signal })`,
+        )
+      }
       bodyLines.push('  return () => ac.abort()')
       bodyLines.push('})')
     }
 
-    // Return h() with ref
     bodyLines.push('')
-    bodyLines.push('')
-    bodyLines.push(`return () => h(`)
-    bodyLines.push(`  '${tagName}',`)
-    bodyLines.push(`  mergeProps(restProps, {`)
-    bodyLines.push(`    ref: (el: ${componentName}Element | null  ) => {`)
-    bodyLines.push(`      setElement(el)`)
-    bodyLines.push(`    },`)
-    bodyLines.push(`  }),`)
+    bodyLines.push(`return createComponent(`)
+    bodyLines.push(`  ${componentName}Tag,`)
+    bodyLines.push(
+      `  merge(omit(props, ${omittedKeys.join(', ')}), { ref: [props.ref, setElement] }),`,
+    )
     bodyLines.push(`)`)
   } else {
-    // No props or events: simple passthrough
     bodyLines.push('')
-    bodyLines.push('const restProps = props')
-    bodyLines.push('')
-    bodyLines.push(`return () => h('${tagName}', restProps)`)
+    bodyLines.push(`return createComponent(${componentName}Tag, props)`)
   }
 
-  const componentInitializer = `(props): any => {
+  const componentInitializer = `(props) => {
 ${bodyLines.join('\n')}
 }`
+
+  sourceFile.addVariableStatement({
+    declarationKind: VariableDeclarationKind.Const,
+    declarations: [
+      {
+        name: `${componentName}Tag`,
+        initializer: `dynamic(() => '${tagName}', { static: true }) as Component<JSX.HTMLAttributes<${componentName}Element>>`,
+      },
+    ],
+  })
 
   sourceFile.addVariableStatement({
     isExported: true,

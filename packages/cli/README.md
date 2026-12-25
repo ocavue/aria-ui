@@ -8,7 +8,7 @@ A CLI and programmatic API that generates **typed framework wrappers** for [`@ar
 
 - React
 - Preact
-- Solid
+- Solid 2
 - Vue
 - Svelte
 
