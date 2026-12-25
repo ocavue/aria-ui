@@ -14,6 +14,7 @@ import {
   useAriaActivedescendant,
   useElementId,
 } from '@aria-ui/utils'
+import { isElementLike, isHTMLElement } from '@ocavue/utils'
 import { trackDismissableElement } from '@zag-js/dismissable'
 
 import { setupOverlayPopup } from '../overlay/index.ts'
@@ -188,7 +189,7 @@ export function setupMenuPopup(host: HostElement, props: State<MenuPopupProps>) 
 
     const exclude = () => {
       const anchorElement = getOverlayStore()?.getAnchorElement()
-      return anchorElement instanceof HTMLElement ? [anchorElement] : []
+      return isElementLike(anchorElement) && isHTMLElement(anchorElement) ? [anchorElement] : []
     }
 
     let shouldCloseMenuTree = false

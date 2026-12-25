@@ -1,3 +1,5 @@
+import { getDocument, isElement, isHTMLElement, isShadowRoot, isTextNode } from '@ocavue/utils'
+
 const OVERFLOW_RE = /auto|scroll|overlay|hidden|clip/
 
 function isOverflowElement(element: HTMLElement): boolean {
@@ -10,21 +12,21 @@ function isOverflowElement(element: HTMLElement): boolean {
 }
 
 function getParentNode(node: Node): Node | null {
-  if ((node instanceof Element || node instanceof Text) && node.assignedSlot) {
+  if ((isElement(node) || isTextNode(node)) && node.assignedSlot) {
     return node.assignedSlot
   }
   const parent = node.parentNode
-  return parent instanceof ShadowRoot ? parent.host : parent
+  return parent && isShadowRoot(parent) ? parent.host : parent
 }
 
 /**
  * Returns the nearest ancestor that clips the node, or `<body>` if there is none.
  */
 export function getNearestOverflowAncestor(node: Node): HTMLElement {
-  const doc = node.ownerDocument ?? document
+  const doc = getDocument(node)
   for (let parent = getParentNode(node); parent; parent = getParentNode(parent)) {
     if (parent === doc.body || parent === doc.documentElement) break
-    if (parent instanceof HTMLElement && isOverflowElement(parent)) return parent
+    if (isHTMLElement(parent) && isOverflowElement(parent)) return parent
   }
   return doc.body
 }

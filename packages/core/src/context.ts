@@ -1,3 +1,5 @@
+import { getDocumentElement } from '@ocavue/utils'
+
 import type { HostElement } from './host-element.ts'
 import type { ReactiveController } from './reactive-controller.ts'
 import { createSignal } from './signal.ts'
@@ -111,7 +113,7 @@ class ContextImpl<T> implements Context<T> {
 
     const controller: ReactiveController = {
       hostConnected: () => {
-        ensureAttachRoot(element.ownerDocument.documentElement)
+        ensureAttachRoot(getDocumentElement(element))
         element.addEventListener('aria-ui:context-request', handleRequest)
         element.addEventListener('aria-ui:context-provider', handleProvider)
         element.dispatchEvent(new ContextProviderEvent(this.key))
@@ -146,7 +148,7 @@ class ConsumerController<T> implements ReactiveController {
   }
 
   hostConnected() {
-    ensureAttachRoot(this.host.ownerDocument.documentElement)
+    ensureAttachRoot(getDocumentElement(this.host))
 
     this.host.dispatchEvent(new ContextRequestEvent(this.key, this.set))
   }
