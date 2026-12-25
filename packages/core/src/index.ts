@@ -8,9 +8,11 @@ export { createContext, type Context } from './context.ts'
 export { defineCustomElement, type HostElementConstructor } from './define-custom-element.ts'
 export {
   defineProps,
+  extendProps,
   type AnyProps,
   type PropDeclaration,
   type PropsDeclaration,
+  type PropsExtension,
 } from './define-props.ts'
 export { HostElement } from './host-element.ts'
 export { onMount } from './on-mount.ts'

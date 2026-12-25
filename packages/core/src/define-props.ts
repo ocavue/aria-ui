@@ -38,3 +38,28 @@ export function defineProps<Props extends AnyProps>(
 ): PropsDeclaration<Props> {
   return Object.freeze(props)
 }
+
+/**
+ * Declare the properties that an element adds to, or changes from, another set of properties.
+ */
+export type PropsExtension<ParentProps extends AnyProps, Props extends ParentProps> = Readonly<
+  {
+    [K in Exclude<keyof Props, keyof ParentProps>]: PropDeclaration<Props[K]>
+  } & {
+    [K in keyof ParentProps]?: Partial<PropDeclaration<Props[K]>>
+  }
+>
+
+/**
+ * Define a set of properties based on another set of properties. A property that exists in the parent set only needs the fields that are different.
+ */
+export function extendProps<ParentProps extends AnyProps, Props extends ParentProps>(
+  parent: PropsDeclaration<ParentProps>,
+  props: PropsExtension<ParentProps, Props>,
+): PropsDeclaration<Props> {
+  const result: Record<string, PropDeclaration<unknown>> = { ...parent }
+  for (const [name, declaration] of Object.entries<Partial<PropDeclaration<unknown>>>(props)) {
+    result[name] = { ...result[name], ...declaration }
+  }
+  return Object.freeze(result) as PropsDeclaration<AnyProps> as PropsDeclaration<Props>
+}
