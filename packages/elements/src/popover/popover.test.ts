@@ -1,4 +1,4 @@
-import { FeatureDetectionInternals } from '@aria-ui/utils'
+import { FeatureDetection, FeatureDetectionInternals } from '@aria-ui/utils'
 import { checkPattern } from '@ui-sdk/core/testing'
 import { html, render, type TemplateResult } from 'lit-html'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
@@ -279,18 +279,23 @@ function runTests() {
       await expect.element(page.getByTestId('positioner')).toHaveStyle({ position: 'absolute' })
     })
 
-    test('closed positioner is not in the top layer', async () => {
+    test('positioner enters the top layer on first open', async () => {
       renderPopover(html`
         <aria-ui-popover-root>
-          <aria-ui-popover-trigger>Trigger</aria-ui-popover-trigger>
+          <aria-ui-popover-trigger data-testid="trigger">Trigger</aria-ui-popover-trigger>
           <aria-ui-popover-positioner data-testid="positioner">
             <aria-ui-popover-popup data-testid="popup">Content</aria-ui-popover-popup>
           </aria-ui-popover-positioner>
         </aria-ui-popover-root>
       `)
+      const positioner = page.getByTestId('positioner').element()
 
       await expect.element(page.getByTestId('popup')).not.toBeVisible()
-      expect(page.getByTestId('positioner').element().matches(':popover-open')).toBe(false)
+      expect(positioner.matches(':popover-open')).toBe(false)
+
+      await page.getByTestId('trigger').click()
+      await expect.element(page.getByTestId('popup')).toBeVisible()
+      expect(positioner.matches(':popover-open')).toBe(FeatureDetection.supportsPopover())
     })
 
     test('positioner respects strategy prop', async () => {
