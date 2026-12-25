@@ -15,7 +15,9 @@ import {
   useElementId,
 } from '@aria-ui/utils'
 
-import { setupOverlayPopup, useOverlayDismiss, useOverlayFocus } from '../overlay/index.ts'
+import { setupOverlayPopup } from '../overlay/index.ts'
+import { useOverlayDismiss } from '../overlay/overlay-dismiss.ts'
+import { useOverlayFocus } from '../overlay/overlay-focus.ts'
 
 import { MenuStoreContext, type MenuStore } from './menu-store.ts'
 
@@ -175,7 +177,7 @@ export function setupMenuPopup(host: HostElement, props: State<MenuPopupProps>) 
     }
   })
 
-  useOverlayDismiss(host, getOverlayStore, { escape: true, outsidePress: true, focusOut: true })
+  useOverlayDismiss(host, getOverlayStore)
 
   useOverlayFocus(
     host,

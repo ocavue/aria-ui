@@ -279,6 +279,28 @@ function runTests() {
       await expect.element(popup).not.toBeVisible()
       await expect.element(outside).toHaveFocus()
     })
+
+    test('Escape in a modal dialog closes popover and keeps the dialog open', async () => {
+      renderPopover(html`
+        <dialog data-testid="dialog" aria-label="Settings">
+          <aria-ui-popover-root>
+            <aria-ui-popover-trigger data-testid="trigger">Trigger</aria-ui-popover-trigger>
+            <aria-ui-popover-positioner>
+              <aria-ui-popover-popup data-testid="popup">Content</aria-ui-popover-popup>
+            </aria-ui-popover-positioner>
+          </aria-ui-popover-root>
+        </dialog>
+      `)
+
+      const dialog = page.getByTestId('dialog').element() as HTMLDialogElement
+      dialog.showModal()
+      const { trigger, popup } = getPopover()
+      await trigger.click()
+      await expect.element(popup).toHaveFocus()
+      await userEvent.keyboard('{Escape}')
+      await expect.element(popup).not.toBeVisible()
+      expect(dialog.open).toBe(true)
+    })
   })
 
   describe('Hover Interactions', () => {
@@ -353,6 +375,33 @@ function runTests() {
       rootElement.open = false
       await expect.element(popup).not.toBeVisible()
       await expect.element(trigger).toHaveFocus()
+    })
+
+    test('closing keeps focus on an element outside the popup', async () => {
+      const container = renderPopover(html`
+        <input data-testid="outside" aria-label="Outside" />
+        <aria-ui-popover-root>
+          <aria-ui-popover-trigger>
+            <button data-testid="trigger">Trigger</button>
+          </aria-ui-popover-trigger>
+          <aria-ui-popover-positioner>
+            <aria-ui-popover-popup data-testid="popup">
+              <button data-testid="copy">Copy link</button>
+            </aria-ui-popover-popup>
+          </aria-ui-popover-positioner>
+        </aria-ui-popover-root>
+      `)
+
+      const { trigger, popup } = getPopover()
+      await trigger.click()
+      await expect.element(page.getByTestId('copy')).toHaveFocus()
+
+      const outside = page.getByTestId('outside')
+      outside.element().focus()
+      const rootElement = container.querySelector('aria-ui-popover-root')!
+      rootElement.open = false
+      await expect.element(popup).not.toBeVisible()
+      await expect.element(outside).toHaveFocus()
     })
 
     test('opening on hover keeps focus where it is', async () => {

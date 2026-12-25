@@ -3,28 +3,6 @@ import { useEffect } from '@aria-ui/core'
 
 import type { OverlayStore } from './overlay-store.ts'
 
-/**
- * @internal
- */
-export interface OverlayDismissOptions {
-  /**
-   * Whether the Escape key closes the overlay. Only the overlay that opened
-   * last handles the key.
-   */
-  escape: boolean
-
-  /**
-   * Whether a press outside the popup and its anchor closes the overlay.
-   */
-  outsidePress: boolean
-
-  /**
-   * Whether the overlay closes when focus moves outside the popup and its
-   * anchor.
-   */
-  focusOut: boolean
-}
-
 const escapeLayers: HTMLElement[] = []
 
 /**
@@ -35,7 +13,6 @@ const escapeLayers: HTMLElement[] = []
 export function useOverlayDismiss(
   host: HostElement,
   getOverlayStore: () => OverlayStore | undefined,
-  options: OverlayDismissOptions,
 ): void {
   useEffect(host, () => {
     const store = getOverlayStore()
@@ -44,40 +21,55 @@ export function useOverlayDismiss(
     const controller = new AbortController()
     const listenerOptions = { capture: true, signal: controller.signal }
     const doc = host.ownerDocument
+    let hasOutsideTouch = false
 
     const dismiss = () => {
       if (store.getIsOpen()) store.requestOpenChange(false)
     }
 
-    const dismissOutside = (event: Event) => {
+    const isInside = (event: Event) => {
       const path = event.composedPath()
-      if (path.includes(host)) return
       const anchor = store.getAnchorElement()
-      if (anchor instanceof Element && path.includes(anchor)) return
-      dismiss()
+      return path.includes(host) || (anchor instanceof Element && path.includes(anchor))
     }
 
-    if (options.escape) {
-      escapeLayers.push(host)
-      controller.signal.addEventListener('abort', () => {
-        escapeLayers.splice(escapeLayers.indexOf(host), 1)
-      })
-      doc.addEventListener(
-        'keydown',
-        (event) => {
-          if (event.key !== 'Escape' || event.isComposing) return
-          if (escapeLayers[escapeLayers.length - 1] !== host) return
-          dismiss()
-        },
-        listenerOptions,
-      )
+    const dismissOutside = (event: Event) => {
+      if (!isInside(event)) dismiss()
     }
-    if (options.outsidePress) {
-      doc.addEventListener('pointerdown', dismissOutside, listenerOptions)
-    }
-    if (options.focusOut) {
-      doc.addEventListener('focusin', dismissOutside, listenerOptions)
-    }
+
+    escapeLayers.push(host)
+    controller.signal.addEventListener('abort', () => {
+      escapeLayers.splice(escapeLayers.indexOf(host), 1)
+    })
+
+    doc.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key !== 'Escape' || event.isComposing) return
+        if (escapeLayers[escapeLayers.length - 1] !== host) return
+        if (isInside(event)) event.preventDefault()
+        dismiss()
+      },
+      listenerOptions,
+    )
+    doc.addEventListener(
+      'pointerdown',
+      (event) => {
+        hasOutsideTouch = event.pointerType === 'touch' && !isInside(event)
+        if (!hasOutsideTouch) dismissOutside(event)
+      },
+      listenerOptions,
+    )
+    doc.addEventListener(
+      'click',
+      () => {
+        if (!hasOutsideTouch) return
+        hasOutsideTouch = false
+        dismiss()
+      },
+      listenerOptions,
+    )
+    doc.addEventListener('focusin', dismissOutside, listenerOptions)
 
     return () => controller.abort()
   })
