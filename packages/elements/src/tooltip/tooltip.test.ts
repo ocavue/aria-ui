@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
 import { registerElements } from '../index.ts'
+import { checkAxe } from '../testing/check-axe.ts'
 
 function renderTooltip(template: TemplateResult) {
   const container = document.createElement('div')
@@ -502,6 +503,27 @@ describe('Tooltip', () => {
       `)
 
       await expect.element(page.getByTestId('positioner')).toHaveStyle({ position: 'fixed' })
+    })
+  })
+
+  describe('axe', () => {
+    test('closed tooltip has no violations', async () => {
+      const container = renderTooltip(TOOLTIP_TEMPLATE)
+      await expect.element(getTooltip().popup).not.toBeVisible()
+      await checkAxe(container)
+    })
+
+    test('open tooltip has no violations', async () => {
+      const container = renderTooltip(html`
+        <aria-ui-tooltip-root .open=${true}>
+          <aria-ui-tooltip-trigger data-testid="trigger">Trigger</aria-ui-tooltip-trigger>
+          <aria-ui-tooltip-positioner>
+            <aria-ui-tooltip-popup data-testid="popup">Tooltip content</aria-ui-tooltip-popup>
+          </aria-ui-tooltip-positioner>
+        </aria-ui-tooltip-root>
+      `)
+      await expect.element(getTooltip().popup).toBeVisible()
+      await checkAxe(container)
     })
   })
 })

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
 import { registerElements } from '../index.ts'
+import { checkAxe } from '../testing/check-axe.ts'
 
 interface Environment {
   popover: boolean
@@ -310,6 +311,31 @@ function runTests() {
       await trigger.click()
       await expect.element(popup).toBeVisible()
       await checkPattern(container, 'dialog')
+    })
+  })
+
+  describe('axe', () => {
+    test('closed popover has no violations', async () => {
+      const container = renderPopover(POPOVER_TEMPLATE)
+      await expect.element(getPopover().popup).not.toBeVisible()
+      await checkAxe(container)
+    })
+
+    test('open popover has no violations', async () => {
+      const container = renderPopover(html`
+        <aria-ui-popover-root>
+          <aria-ui-popover-trigger data-testid="trigger">Trigger</aria-ui-popover-trigger>
+          <aria-ui-popover-positioner>
+            <aria-ui-popover-popup data-testid="popup" aria-label="Share"
+              >Content</aria-ui-popover-popup
+            >
+          </aria-ui-popover-positioner>
+        </aria-ui-popover-root>
+      `)
+      const { trigger, popup } = getPopover()
+      await trigger.click()
+      await expect.element(popup).toBeVisible()
+      await checkAxe(container)
     })
   })
 }

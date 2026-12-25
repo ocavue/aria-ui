@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { page, type Locator } from 'vitest/browser'
 
 import { registerElements } from '../index.ts'
+import { checkAxe } from '../testing/check-axe.ts'
 
 const MENU_TEMPLATE = html`
   <aria-ui-menu-root>
@@ -635,6 +636,28 @@ describe('Menu', () => {
       const container = renderMenu(SUBMENU_TEMPLATE)
       await openMenu()
       await checkPattern(container, 'menu')
+    })
+  })
+
+  describe('axe', () => {
+    test.fails('closed menu has no violations', async () => {
+      const container = renderMenu()
+      await expect.element(getMenu().popup).not.toBeVisible()
+      await checkAxe(container)
+    })
+
+    test.fails('open menu has no violations', async () => {
+      const container = renderMenu()
+      await openMenu()
+      await checkAxe(container)
+    })
+
+    test.fails('open submenu has no violations', async () => {
+      const container = renderMenu(SUBMENU_TEMPLATE)
+      await openMenu()
+      await page.getByTestId('share-trigger').hover()
+      await expect.element(getSubmenu().popup).toHaveAttribute('data-state', 'open')
+      await checkAxe(container)
     })
   })
 })

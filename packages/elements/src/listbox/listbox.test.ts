@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { page, type Locator } from 'vitest/browser'
 
 import { registerElements } from '../index.ts'
+import { checkAxe } from '../testing/check-axe.ts'
 
 function renderListbox(template: TemplateResult) {
   const container = document.createElement('div')
@@ -404,6 +405,30 @@ describe('Listbox', () => {
         </aria-ui-listbox-root>
       `)
       await checkPattern(container, 'listbox')
+    })
+  })
+
+  describe('axe', () => {
+    test('listbox has no violations', async () => {
+      const container = renderListbox(html`
+        <aria-ui-listbox-root aria-label="Fruits">
+          <aria-ui-listbox-item value="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana">Banana</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+      await checkAxe(container)
+    })
+
+    test('listbox with a selected and a disabled item has no violations', async () => {
+      const container = renderListbox(html`
+        <aria-ui-listbox-root aria-label="Fruits" .value=${'apple'} data-testid="root">
+          <aria-ui-listbox-item value="apple" data-testid="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana" .disabled=${true}>Banana</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+      focus(page.getByTestId('root'))
+      await expect.element(page.getByTestId('apple')).toHaveAttribute('data-highlighted', '')
+      await checkAxe(container)
     })
   })
 })
