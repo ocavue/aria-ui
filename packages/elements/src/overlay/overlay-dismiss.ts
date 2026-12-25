@@ -21,6 +21,7 @@ export function useOverlayDismiss(
     const controller = new AbortController()
     const listenerOptions = { capture: true, signal: controller.signal }
     const doc = host.ownerDocument
+    let hasOutsideTouch = false
 
     const dismiss = () => {
       if (store.getIsOpen()) store.requestOpenChange(false)
@@ -51,7 +52,23 @@ export function useOverlayDismiss(
       },
       listenerOptions,
     )
-    doc.addEventListener('pointerdown', dismissOutside, listenerOptions)
+    doc.addEventListener(
+      'pointerdown',
+      (event) => {
+        hasOutsideTouch = event.pointerType === 'touch' && !isInside(event)
+        if (!hasOutsideTouch) dismissOutside(event)
+      },
+      listenerOptions,
+    )
+    doc.addEventListener(
+      'click',
+      () => {
+        if (!hasOutsideTouch) return
+        hasOutsideTouch = false
+        dismiss()
+      },
+      listenerOptions,
+    )
     doc.addEventListener('focusin', dismissOutside, listenerOptions)
 
     return () => controller.abort()
