@@ -64,7 +64,7 @@ function defineGetterSetter(
         return (this._store[prop] as Signal<unknown>).get()
       },
       set(this: { _store: State<any> }, v: unknown) {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+         
         const signal = this._store[prop] as Signal<unknown>
         let assigned = assignedProps.get(this)
         if (v !== undefined) {
