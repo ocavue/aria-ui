@@ -4,5 +4,5 @@ export default defineConfig({
   entry: 'src/index.ts',
   platform: 'browser',
   target: 'es2021',
-  dts: { build: true, incremental: true },
+  dts: { tsc: { build: true, incremental: true } },
 })

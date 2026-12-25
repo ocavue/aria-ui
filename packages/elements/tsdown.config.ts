@@ -11,6 +11,6 @@ export default defineConfig({
   ],
   platform: 'browser',
   target: 'es2021',
-  // TODO: resolver should work without explicitly setting to "tsc"
-  dts: { build: true, incremental: true, resolver: 'tsc' },
+  deps: { onlyBundle: ['@ocavue/utils'] },
+  dts: { tsc: { build: true, incremental: true } },
 })
