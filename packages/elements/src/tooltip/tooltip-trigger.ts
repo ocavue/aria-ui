@@ -111,13 +111,6 @@ export function setupTooltipTrigger(host: HostElement, props: State<TooltipTrigg
       if (!isHovered) toggle.close(closeDelay)
     }
 
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && store.getIsOpen()) {
-        toggle.dispose()
-        store.requestOpenChange(false)
-      }
-    }
-
     const controller = new AbortController()
     const { signal } = controller
 
@@ -125,7 +118,6 @@ export function setupTooltipTrigger(host: HostElement, props: State<TooltipTrigg
     host.addEventListener('mouseleave', onMouseLeave, { signal })
     host.addEventListener('focusin', onFocusIn, { signal })
     host.addEventListener('focusout', onFocusOut, { signal })
-    host.addEventListener('keydown', onKeyDown, { signal })
 
     return () => {
       controller.abort()

@@ -148,6 +148,14 @@ describe('Tooltip', () => {
       trigger.element().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
       await expect.element(popup).not.toBeVisible()
     })
+
+    test('Escape key closes tooltip when the trigger has no focus', async () => {
+      renderTooltip(TOOLTIP_DEFAULT_OPEN)
+      const { popup } = getTooltip()
+      await expect.element(popup).toBeVisible()
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      await expect.element(popup).not.toBeVisible()
+    })
   })
 
   describe('Tooltip Group (Shared Delay)', () => {
