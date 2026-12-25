@@ -1,4 +1,4 @@
-import { createContext, type Context } from '@aria-ui/core'
+import { createContext, type Context, type HostElement } from '@aria-ui/core'
 import { createCollectionStore, type CollectionStore } from '@aria-ui/utils'
 import { noop } from '@ocavue/utils'
 
@@ -16,11 +16,12 @@ export interface MenuStore extends CollectionStore {
  * @internal
  */
 export function createMenuStore(
+  host: HostElement,
   overlayStore: OverlayStore,
   getParentStore?: () => MenuStore | undefined,
 ): MenuStore {
   return {
-    ...createCollectionStore(),
+    ...createCollectionStore(host),
     overlayStore,
     getParentStore: getParentStore || noop,
   }

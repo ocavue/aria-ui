@@ -1,4 +1,4 @@
-import { createSignal } from '@aria-ui/core'
+import { createSignal, useEffect, type HostElement } from '@aria-ui/core'
 import { getId } from '@ocavue/utils'
 
 import { Collection } from './collection.ts'
@@ -19,7 +19,7 @@ export interface CollectionStore {
 /**
  * @internal
  */
-export function createCollectionStore(): CollectionStore {
+export function createCollectionStore(host: HostElement): CollectionStore {
   const highlightedValue = createSignal<string | undefined>(undefined)
   const version = createSignal(getId())
   const items = new Set<HTMLElement>()
@@ -47,6 +47,17 @@ export function createCollectionStore(): CollectionStore {
     }
     return cached
   }
+
+  let highlightedElement: HTMLElement | undefined
+
+  useEffect(host, () => {
+    const value = highlightedValue.get()
+    const element = value == null ? undefined : getCollection().getElement(value)
+    if (element === highlightedElement) return
+    highlightedElement?.removeAttribute('data-highlighted')
+    element?.setAttribute('data-highlighted', '')
+    highlightedElement = element
+  })
 
   return {
     getHighlightedValue: highlightedValue.get,

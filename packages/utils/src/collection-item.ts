@@ -1,18 +1,17 @@
 import type { HostElement, State } from '@aria-ui/core'
-import { computed, useEffect } from '@aria-ui/core'
+import { useEffect } from '@aria-ui/core'
 
 import { useAriaDisabled } from './aria.ts'
 import type { CollectionStore } from './collection-store.ts'
 import { getCollectionItemValue } from './collection.ts'
-import { useAttribute } from './use-attribute.ts'
 import { useEventListener } from './use-event-listener.ts'
 import { useIsMouseActive } from './use-is-mouse-active.ts'
 
 /**
  * Shared setup logic for collection items (listbox options, menu items, etc.).
  *
- * Handles: value derivation, aria-disabled, data-highlighted,
- * item registration on mount/unmount, and mouseenter highlighting.
+ * Handles: value derivation, aria-disabled, item registration on
+ * mount/unmount, and mouseenter highlighting.
  *
  * @internal
  */
@@ -34,13 +33,6 @@ export function setupCollectionItem(
   })
 
   useAriaDisabled(host, getDisabled)
-
-  const getIsHighlighted = computed((): boolean => {
-    const store = getStore()
-    if (!store) return false
-    return store.getHighlightedValue() === getValue()
-  })
-  useAttribute(host, 'data-highlighted', () => (getIsHighlighted() ? '' : undefined))
 
   useEffect(host, () => {
     const store = getStore()

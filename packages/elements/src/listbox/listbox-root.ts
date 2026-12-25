@@ -221,7 +221,7 @@ export function setupListboxRoot(host: HostElement, props: State<ListboxRootProp
     }
   }
 
-  const store = createListboxStore(query.get, filter.get, multiple.get, emitSelectionChange)
+  const store = createListboxStore(host, query.get, filter.get, multiple.get, emitSelectionChange)
   ListboxStoreContext.provide(host, store)
 
   useEffect(host, () => {

@@ -186,6 +186,28 @@ describe('Listbox', () => {
       await expect.element(page.getByTestId('apple')).toHaveAttribute('data-highlighted', '')
     })
 
+    test('highlight moves to a new element that replaces the highlighted item', async () => {
+      const container = renderListbox(html`
+        <aria-ui-listbox-root data-testid="root">
+          <aria-ui-listbox-item value="apple" data-testid="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana" data-testid="banana">Banana</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+
+      const root = page.getByTestId('root')
+      focus(root)
+      pressKey(root, 'ArrowDown')
+      await expect.element(page.getByTestId('banana')).toHaveAttribute('data-highlighted', '')
+
+      const replacement = document.createElement('aria-ui-listbox-item')
+      replacement.setAttribute('value', 'banana')
+      replacement.textContent = 'Banana'
+      page.getByTestId('banana').element().replaceWith(replacement)
+
+      await expect.element(replacement).toHaveAttribute('data-highlighted', '')
+      expect(container.querySelectorAll('[data-highlighted]').length).toBe(1)
+    })
+
     test('Enter key selects active item in multi-select mode', async () => {
       renderListbox(html`
         <aria-ui-listbox-root .multiple=${true} data-testid="root">

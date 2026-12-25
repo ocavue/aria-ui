@@ -56,7 +56,7 @@ export function setupMenuSubmenuRoot(host: HostElement, props: State<MenuSubmenu
   onMount(host, () => {
     host.dataset.menuSubmenuRoot = ''
   })
-  const menuStore = createMenuStore(overlayStore, getParentStore)
+  const menuStore = createMenuStore(host, overlayStore, getParentStore)
   MenuStoreContext.provide(host, menuStore)
 
   useEffect(host, () => {
