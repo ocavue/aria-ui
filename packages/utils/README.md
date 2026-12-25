@@ -45,13 +45,13 @@ function setupTrigger(host, props) {
 
 Collection helpers let you build composite widgets — listboxes, menus, comboboxes — where a parent element coordinates a set of item elements.
 
-| Export                                                                                              | Description                                                                                                                                                         |
-| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Collection`                                                                                        | An ordered set of items keyed by `value`, sorted by DOM position.                                                                                                   |
-| `getCollectionItemValue(element)`                                                                   | Read the `value` of a collection item.                                                                                                                              |
-| `createCollectionStore()`                                                                           | Create a store with `getCollection()`, `getHighlightedValue()`, `setHighlightedValue()`, `first()`, etc. Designed to be embedded inside your component's own store. |
-| `setupCollectionItem(host, props, getStore, getVisible?)`                                           | Register an item element with its parent collection store. Handles registration, ID assignment, and the `data-active` attribute.                                    |
-| `handleCollectionNavigation(event, collection, getHighlighted, setHighlighted, orientation, loop?)` | Process a `keydown` event for ArrowUp/Down/Left/Right/Home/End and update the highlighted value. Returns `true` if the event was handled.                           |
+| Export                                                                                                              | Description                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Collection`                                                                                                        | An ordered set of items keyed by `value`, sorted by DOM position.                                                                                                   |
+| `getCollectionItemValue(element)`                                                                                   | Read the `value` of a collection item.                                                                                                                              |
+| `createCollectionStore()`                                                                                           | Create a store with `getCollection()`, `getHighlightedValue()`, `setHighlightedValue()`, `first()`, etc. Designed to be embedded inside your component's own store. |
+| `setupCollectionItem(host, props, getStore, getVisible?)`                                                           | Register an item element with its parent collection store. Handles registration, ID assignment, and the `data-active` attribute.                                    |
+| `handleCollectionNavigation(event, collection, getHighlighted, setHighlighted, orientation, loop, stopPropagation)` | Process a `keydown` event for ArrowUp/Down/Left/Right/Home/End and update the highlighted value. Returns `true` if the event was handled.                           |
 
 ### Pointer and keyboard interaction
 

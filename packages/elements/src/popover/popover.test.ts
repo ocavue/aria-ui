@@ -1,7 +1,7 @@
 import { FeatureDetectionInternals } from '@aria-ui/utils'
 import { checkPattern } from '@ui-sdk/core/testing'
 import { html, render, type TemplateResult } from 'lit-html'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
 import { registerElements } from '../index.ts'
@@ -447,6 +447,38 @@ function runTests() {
       rootElement.open = false
       await expect.element(popup).not.toBeVisible()
     })
+
+    test('removing the open prop restores the default', async () => {
+      const container = renderPopover(html`
+        <aria-ui-popover-root .open=${true}>
+          <aria-ui-popover-trigger>Trigger</aria-ui-popover-trigger>
+          <aria-ui-popover-positioner>
+            <aria-ui-popover-popup data-testid="popup">Content</aria-ui-popover-popup>
+          </aria-ui-popover-positioner>
+        </aria-ui-popover-root>
+      `)
+
+      const popup = page.getByTestId('popup')
+      await expect.element(popup).toBeVisible()
+
+      const rootElement = container.querySelector('aria-ui-popover-root')!
+      Object.assign(rootElement, { open: undefined })
+      expect(rootElement.open).toBe(null)
+      await expect.element(popup).not.toBeVisible()
+    })
+
+    test('assigning undefined to a prop that was never set keeps the internal state', async () => {
+      const container = renderPopover(POPOVER_TEMPLATE)
+      const { trigger, popup } = getPopover()
+
+      await trigger.click()
+      await expect.element(popup).toBeVisible()
+
+      const rootElement = container.querySelector('aria-ui-popover-root')!
+      Object.assign(rootElement, { open: undefined })
+      expect(rootElement.open).toBe(true)
+      await expect.element(popup).toBeVisible()
+    })
   })
 
   describe('Events', () => {
@@ -537,6 +569,41 @@ function runTests() {
 
       await expect.element(page.getByTestId('positioner')).toHaveStyle({ position: 'fixed' })
     })
+
+    test('positioner aligns with the trigger in a right-to-left page', async () => {
+      document.documentElement.dir = 'rtl'
+      onTestFinished(() => {
+        document.documentElement.dir = ''
+      })
+
+      renderPopover(html`
+        <div style="padding: 100px">
+          <aria-ui-popover-root .open=${true}>
+            <aria-ui-popover-trigger data-testid="trigger">Trigger</aria-ui-popover-trigger>
+            <aria-ui-popover-positioner .placement=${'bottom-start'} data-testid="positioner">
+              <aria-ui-popover-popup data-testid="popup">Content</aria-ui-popover-popup>
+            </aria-ui-popover-positioner>
+          </aria-ui-popover-root>
+        </div>
+      `)
+
+      const trigger = page.getByTestId('trigger').element()
+      const positioner = page.getByTestId('positioner').element()
+      await expect.element(page.getByTestId('popup')).toBeVisible()
+      await expect
+        .poll(
+          () => positioner.getBoundingClientRect().right - trigger.getBoundingClientRect().right,
+        )
+        .toBeCloseTo(0, 0)
+    })
+  })
+
+  test('popup keeps an id that is set before it connects', () => {
+    renderPopover(POPOVER_TEMPLATE)
+    const popup = document.createElement('aria-ui-popover-popup')
+    popup.id = 'my-popup'
+    document.querySelector('aria-ui-popover-positioner')?.replaceChildren(popup)
+    expect(popup.id).toBe('my-popup')
   })
 
   describe('APG pattern', () => {

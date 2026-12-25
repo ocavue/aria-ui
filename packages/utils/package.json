@@ -28,17 +28,17 @@
   },
   "dependencies": {
     "@aria-ui/core": "workspace:*",
-    "@zag-js/dom-query": "^1.46.0"
+    "@zag-js/dom-query": "^1.49.5"
   },
   "devDependencies": {
     "@aria-ui/config-vitest": "workspace:*",
     "@ocavue/tsconfig": "^0.7.1",
-    "@ocavue/utils": "^1.12.0",
+    "@ocavue/utils": "^1.14.0",
     "@types/node": "^24.0.0",
-    "@typescript/lib-dom": "npm:@types/web@^0.0.359",
-    "tsdown": "^0.23.1",
+    "@typescript/lib-dom": "npm:@types/web@^0.0.369",
+    "tsdown": "^0.23.12",
     "typescript": "^6.0.3",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   },
   "publishConfig": {
     "access": "public"

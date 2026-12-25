@@ -27,14 +27,23 @@ export function defineCustomElement<Props extends AnyProps = object>(
     static observedAttributes = observedAttributes
 
     readonly _store: State<Props>
+    _assigned?: Set<string>
+    private _isSetup = false
 
     constructor() {
       super()
       this._store = createState(props)
-      setup(this, this._store)
-      if (hasAttributes) {
-        usePropertiesToAttributes(this, this._store, props)
+    }
+
+    override connectedCallback(): void {
+      if (!this._isSetup) {
+        this._isSetup = true
+        setup(this, this._store)
+        if (hasAttributes) {
+          usePropertiesToAttributes(this, this._store, props)
+        }
       }
+      super.connectedCallback()
     }
 
     attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null): void {
@@ -61,15 +70,14 @@ function defineGetterSetter(
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
         return (this._store[prop] as Signal<unknown>).get()
       },
-      set(v: unknown) {
-        {
-          if (v === undefined) {
-            return
-          }
-        }
-        {
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-          ;(this._store[prop] as Signal<unknown>).set(v)
+      set(this: { _store: State<any>; _assigned?: Set<string> }, v: unknown) {
+        const signal = this._store[prop] as Signal<unknown>
+        if (v !== undefined) {
+          const assigned = (this._assigned ??= new Set())
+          assigned.add(prop)
+          signal.set(v)
+        } else if (this._assigned?.delete(prop)) {
+          signal.set(props[prop].default)
         }
       },
     })

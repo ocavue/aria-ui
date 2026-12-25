@@ -8,6 +8,7 @@ import {
   type State,
 } from '@aria-ui/core'
 import {
+  createTypeahead,
   handleCollectionNavigation,
   useAriaActivedescendant,
   useAriaDisabled,
@@ -189,7 +190,8 @@ export interface ListboxRootEvents {
  * @internal
  */
 export function setupListboxRoot(host: HostElement, props: State<ListboxRootProps>) {
-  const { disabled, multiple, query, filter, orientation, autoHighlight, values, value } = props
+  const { disabled, multiple, query, filter, orientation, loop, autoHighlight, values, value } =
+    props
 
   onMount(host, () => {
     host.role = 'listbox'
@@ -243,6 +245,8 @@ export function setupListboxRoot(host: HostElement, props: State<ListboxRootProp
     return element?.id
   })
 
+  const typeahead = createTypeahead()
+
   const handleKeydown = (event: KeyboardEvent) => {
     if (event.isComposing || event.defaultPrevented) return
     if (disabled.get()) return
@@ -254,6 +258,8 @@ export function setupListboxRoot(host: HostElement, props: State<ListboxRootProp
         store.getHighlightedValue,
         store.setHighlightedValue,
         orientation.get(),
+        loop.get(),
+        false,
       )
     ) {
       updateScroll()
@@ -269,6 +275,13 @@ export function setupListboxRoot(host: HostElement, props: State<ListboxRootProp
         if (currentItem == null) return
         event.preventDefault()
         currentItem.click()
+        return
+      }
+      default: {
+        if (props.eventTarget.get() || event.target !== host) return
+        if (typeahead.handleKeydown(event, store)) {
+          updateScroll()
+        }
       }
     }
   }

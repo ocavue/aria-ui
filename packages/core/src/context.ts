@@ -62,7 +62,6 @@ class ContextImpl<T> implements Context<T> {
       if (
         // Don't consume the event if it's dispatched from the same element.
         element === consumer ||
-        consumers.has(event.callback) ||
         !consumer
       ) {
         return
@@ -131,7 +130,8 @@ class ContextImpl<T> implements Context<T> {
 }
 
 class ConsumerController<T> implements ReactiveController {
-  private set: (value: T) => void
+  private set: (value: T | undefined) => void
+  private provided = false
   readonly get: () => T | undefined
 
   public constructor(
@@ -143,10 +143,19 @@ class ConsumerController<T> implements ReactiveController {
     this.set = set
   }
 
+  private readonly callback = (value: T): void => {
+    this.provided = true
+    this.set(value)
+  }
+
   hostConnected() {
     ensureAttachRoot(getDocumentElement(this.host))
 
-    this.host.dispatchEvent(new ContextRequestEvent(this.key, this.set))
+    this.provided = false
+    this.host.dispatchEvent(new ContextRequestEvent(this.key, this.callback))
+    if (!this.provided) {
+      this.set(undefined)
+    }
   }
 }
 

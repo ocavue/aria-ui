@@ -4,6 +4,7 @@
  * @type {import('knip').KnipConfig}
  */
 const config = {
+  ignore: ['packages/cli/test/fixture/**'],
   ignoreDependencies: ['@typescript/lib-dom', 'wrangler'],
   workspaces: {
     '.': {
