@@ -7,6 +7,10 @@ import type { OverlayStore } from './overlay-store.ts'
 const TABBABLE_SELECTOR =
   'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]'
 
+function isTabbable(element: HTMLElement): boolean {
+  return element.tabIndex >= 0 && !element.matches(':disabled') && !isElementHidden(element)
+}
+
 /**
  * Returns the first element in the container that the Tab key can reach.
  *
@@ -14,10 +18,18 @@ const TABBABLE_SELECTOR =
  */
 export function findFirstTabbable(container: HTMLElement): HTMLElement | undefined {
   for (const element of container.querySelectorAll<HTMLElement>(TABBABLE_SELECTOR)) {
-    if (element.tabIndex >= 0 && !element.matches(':disabled') && !isElementHidden(element)) {
-      return element
-    }
+    if (isTabbable(element)) return element
   }
+}
+
+/**
+ * Returns the elements in the container that the Tab key can reach, in
+ * document order.
+ *
+ * @internal
+ */
+export function findTabbables(container: HTMLElement): HTMLElement[] {
+  return Array.from(container.querySelectorAll<HTMLElement>(TABBABLE_SELECTOR)).filter(isTabbable)
 }
 
 /**
