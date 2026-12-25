@@ -14,12 +14,10 @@ import {
   useAriaActivedescendant,
   useElementId,
 } from '@aria-ui/utils'
-import { trackDismissableElement } from '@zag-js/dismissable'
-import { isHTMLElement } from '@zag-js/dom-query'
 
-import { setupOverlayPopup, useOverlayFocus } from '../overlay/index.ts'
+import { setupOverlayPopup, useOverlayDismiss, useOverlayFocus } from '../overlay/index.ts'
 
-import { closeMenuTree, MenuStoreContext, type MenuStore } from './menu-store.ts'
+import { MenuStoreContext, type MenuStore } from './menu-store.ts'
 
 export interface MenuPopupProps {
   /**
@@ -177,47 +175,7 @@ export function setupMenuPopup(host: HostElement, props: State<MenuPopupProps>) 
     }
   })
 
-  const getIsOpen = () => {
-    const store = getOverlayStore()
-    if (!store) return false
-    return store.getIsOpen()
-  }
-
-  // TODO: revisit this
-  useEffect(host, () => {
-    if (!getIsOpen()) return
-
-    const exclude = () => {
-      const anchorElement = getOverlayStore()?.getAnchorElement()
-      return anchorElement && isHTMLElement(anchorElement) ? [anchorElement] : []
-    }
-
-    let shouldCloseMenuTree = false
-
-    return trackDismissableElement(host, {
-      type: 'menu',
-      exclude,
-      onEscapeKeyDown() {
-        shouldCloseMenuTree = false
-      },
-      onPointerDownOutside() {
-        shouldCloseMenuTree = true
-      },
-      onFocusOutside() {
-        shouldCloseMenuTree = true
-      },
-      onDismiss() {
-        const menuStore = getMenuStore()
-        if (menuStore && shouldCloseMenuTree) {
-          closeMenuTree(menuStore)
-        }
-        const overlayStore = getOverlayStore()
-        if (overlayStore?.getIsOpen()) {
-          overlayStore.requestOpenChange(false)
-        }
-      },
-    })
-  })
+  useOverlayDismiss(host, getOverlayStore, { escape: true, outsidePress: true, focusOut: true })
 
   useOverlayFocus(
     host,
