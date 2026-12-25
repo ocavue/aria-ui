@@ -365,9 +365,6 @@ function defineCustomElement(setup, props) {
 	const observedAttributes = Array.from(attributeNameToPropertyName.keys());
 	const hasAttributes = observedAttributes.length > 0;
 	class CustomElement extends HostElement {
-		static {
-			this.observedAttributes = observedAttributes;
-		}
 		constructor() {
 			super();
 			this._isSetup = false;
@@ -386,6 +383,7 @@ function defineCustomElement(setup, props) {
 			handleAttributeChanged(this._store, props, attributeNameToPropertyName, name, newValue);
 		}
 	}
+	CustomElement.observedAttributes = observedAttributes;
 	defineGetterSetter(CustomElement, props);
 	return CustomElement;
 }
