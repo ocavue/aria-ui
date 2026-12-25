@@ -106,6 +106,21 @@ describe('Listbox', () => {
       expect(onValueChange).toHaveBeenLastCalledWith(expect.objectContaining({ detail: 'banana' }))
     })
 
+    test('clicking selected item deselects it', async () => {
+      renderListbox(html`
+        <aria-ui-listbox-root>
+          <aria-ui-listbox-item value="apple" data-testid="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana" data-testid="banana">Banana</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+
+      await page.getByTestId('apple').click()
+      await expect.element(page.getByTestId('apple')).toHaveAttribute('aria-selected', 'true')
+
+      await page.getByTestId('apple').click()
+      await expect.element(page.getByTestId('apple')).toHaveAttribute('aria-selected', 'false')
+    })
+
     test('value prop sets initial selection', async () => {
       renderListbox(html`
         <aria-ui-listbox-root .value=${'banana'}>
