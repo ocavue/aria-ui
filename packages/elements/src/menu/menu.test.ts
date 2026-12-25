@@ -3,7 +3,7 @@ import { html, render } from 'lit-html'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { page, type Locator } from 'vitest/browser'
 
-import { registerElements, type MenuRootElement } from '../index.ts'
+import { registerElements } from '../index.ts'
 import { checkAxe } from '../testing/check-axe.ts'
 
 const MENU_TEMPLATE = html`
@@ -424,33 +424,33 @@ describe('Menu', () => {
     })
 
     test('focus stays on the focused element when the menu opens and closes', async () => {
-      const input = document.createElement('input')
-      input.ariaLabel = 'Editor'
-      document.body.appendChild(input)
+      const customTarget = document.createElement('input')
+      customTarget.dataset.testid = 'input'
+      customTarget.ariaLabel = 'Editor'
+      document.body.appendChild(customTarget)
+      customTarget.focus()
 
       renderMenu(html`
-        <aria-ui-menu-root>
+        <aria-ui-menu-root .defaultOpen=${true}>
           <aria-ui-menu-trigger tabindex="0" data-testid="trigger">Open</aria-ui-menu-trigger>
           <aria-ui-menu-positioner>
-            <aria-ui-menu-popup data-testid="popup" .eventTarget=${input}>
+            <aria-ui-menu-popup data-testid="popup" .eventTarget=${customTarget}>
               <aria-ui-menu-item value="cut" data-testid="cut">Cut</aria-ui-menu-item>
               <aria-ui-menu-item value="copy" data-testid="copy">Copy</aria-ui-menu-item>
             </aria-ui-menu-popup>
           </aria-ui-menu-positioner>
         </aria-ui-menu-root>
       `)
-      const root = document.querySelector('aria-ui-menu-root') as MenuRootElement
-      const { popup } = getMenu()
-      input.focus()
 
-      root.open = true
+      const { popup } = getMenu()
+      const input = page.getByTestId('input')
       await expect.element(popup).toHaveAttribute('data-state', 'open')
       await expect.element(page.getByTestId('cut')).toHaveAttribute('data-highlighted', '')
-      expect(document.activeElement).toBe(input)
+      await expect.element(input).toHaveFocus()
 
-      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+      customTarget.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
       await expect.element(popup).toHaveAttribute('data-state', 'closed')
-      expect(document.activeElement).toBe(input)
+      await expect.element(input).toHaveFocus()
     })
   })
 
