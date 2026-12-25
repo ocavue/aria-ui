@@ -1,5 +1,6 @@
+import { sleep } from '@ocavue/utils'
 import { html, render, type TemplateResult } from 'lit-html'
-import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
 import { registerElements } from '../index.ts'
@@ -155,6 +156,37 @@ describe('Tooltip', () => {
       await expect.element(popup).toBeVisible()
       document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
       await expect.element(popup).not.toBeVisible()
+    })
+
+    test('Escape key cancels a pending open', async () => {
+      vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 60_000, shouldAdvanceTime: true })
+      onTestFinished(() => {
+        vi.useRealTimers()
+      })
+
+      const onOpenChange = vi.fn()
+      renderTooltip(html`
+        <aria-ui-tooltip-root .defaultOpen=${true} @openChange=${onOpenChange}>
+          <aria-ui-tooltip-trigger
+            .openDelay=${20}
+            style="position: fixed; right: 0; bottom: 0"
+            data-testid="trigger"
+            >Trigger</aria-ui-tooltip-trigger
+          >
+          <aria-ui-tooltip-positioner>
+            <aria-ui-tooltip-popup data-testid="popup">Tooltip content</aria-ui-tooltip-popup>
+          </aria-ui-tooltip-positioner>
+        </aria-ui-tooltip-root>
+      `)
+      const { trigger, popup } = getTooltip()
+      await expect.element(popup).toBeVisible()
+
+      trigger.element().dispatchEvent(new MouseEvent('mouseenter'))
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      await expect.element(popup).not.toBeVisible()
+
+      await sleep(40)
+      expect(onOpenChange).toHaveBeenCalledTimes(1)
     })
 
     test('Escape key closes tooltip and the popover around it', async () => {

@@ -1,5 +1,5 @@
 import type { HostElement, State } from '@aria-ui/core'
-import { defineCustomElement, onMount, registerCustomElement, useEffect } from '@aria-ui/core'
+import { defineCustomElement, onMount, registerCustomElement } from '@aria-ui/core'
 
 import {
   OverlayPopupPropsDeclaration,
@@ -22,22 +22,6 @@ export const TooltipPopupPropsDeclaration = OverlayPopupPropsDeclaration
 export function setupTooltipPopup(host: HostElement, _props: State<TooltipPopupProps>) {
   const getStore = TooltipStoreContext.consume(host)
   setupOverlayPopup(host, getStore)
-
-  useEffect(host, () => {
-    const store = getStore()
-    if (!store?.getIsOpen()) return
-
-    const controller = new AbortController()
-    host.ownerDocument.addEventListener(
-      'keydown',
-      (event) => {
-        if (event.key === 'Escape' && !event.isComposing) store.requestOpenChange(false)
-      },
-      { capture: true, signal: controller.signal },
-    )
-
-    return () => controller.abort()
-  })
 
   onMount(host, () => {
     host.role = 'tooltip'
