@@ -114,8 +114,10 @@ export function updatePlacement(
     }
 
     if (options.hoist && FeatureDetection.supportsPopover() && !hoistApplied) {
-      // Override the `margin: auto` style, which breaks the positioning.
+      // Override the `margin: auto` and `inset: 0` styles, which break the
+      // positioning.
       floating.style.margin = 'unset'
+      floating.style.inset = '0 auto auto 0'
       floating.setAttribute('popover', 'manual')
       hoistApplied = true
       floating.showPopover?.()
