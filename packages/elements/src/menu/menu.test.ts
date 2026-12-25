@@ -1,3 +1,4 @@
+import { checkPattern } from '@ui-sdk/core/testing'
 import { html, render } from 'lit-html'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { page, type Locator } from 'vitest/browser'
@@ -42,6 +43,7 @@ async function openMenu() {
   const { trigger, popup } = getMenu()
   await trigger.click()
   await expect.element(popup).toHaveAttribute('data-state', 'open')
+  await expect.element(popup).toHaveFocus()
 }
 
 // The menu's keydown listener is attached to the popup host (see menu-popup.ts),
@@ -619,6 +621,20 @@ describe('Menu', () => {
       const { popup } = getMenu()
       pressKey(popup, 'ArrowLeft')
       await expect.element(popup).toHaveAttribute('data-state', 'open')
+    })
+  })
+
+  describe('APG pattern', () => {
+    test.fails('open menu matches the menu pattern', async () => {
+      const container = renderMenu()
+      await openMenu()
+      await checkPattern(container, 'menu')
+    })
+
+    test.fails('open menu with a submenu matches the menu pattern', async () => {
+      const container = renderMenu(SUBMENU_TEMPLATE)
+      await openMenu()
+      await checkPattern(container, 'menu')
     })
   })
 })

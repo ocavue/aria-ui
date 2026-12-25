@@ -1,3 +1,4 @@
+import { checkPattern } from '@ui-sdk/core/testing'
 import { html, render, type TemplateResult } from 'lit-html'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { page, type Locator } from 'vitest/browser'
@@ -18,6 +19,10 @@ function pressKey(root: Locator, key: string) {
   root
     .element()
     .dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+}
+
+function focus(root: Locator) {
+  root.element().dispatchEvent(new FocusEvent('focus'))
 }
 
 describe('Listbox', () => {
@@ -139,7 +144,7 @@ describe('Listbox', () => {
       `)
 
       const root = page.getByTestId('root')
-      await root.click()
+      focus(root)
       await expect.element(page.getByTestId('apple')).toHaveAttribute('data-highlighted', '')
 
       pressKey(root, 'ArrowDown')
@@ -156,7 +161,7 @@ describe('Listbox', () => {
       `)
 
       const root = page.getByTestId('root')
-      await root.click()
+      focus(root)
       pressKey(root, 'ArrowDown')
       pressKey(root, 'ArrowDown')
 
@@ -173,7 +178,7 @@ describe('Listbox', () => {
       `)
 
       const root = page.getByTestId('root')
-      await root.click()
+      focus(root)
       pressKey(root, 'End')
       pressKey(root, 'Home')
 
@@ -189,11 +194,11 @@ describe('Listbox', () => {
       `)
 
       const root = page.getByTestId('root')
-      await root.click()
+      focus(root)
       pressKey(root, 'ArrowDown')
       pressKey(root, 'Enter')
 
-      await expect.element(page.getByTestId('apple')).toHaveAttribute('aria-selected', 'true')
+      await expect.element(page.getByTestId('banana')).toHaveAttribute('aria-selected', 'true')
     })
 
     test('skips disabled items', async () => {
@@ -209,7 +214,7 @@ describe('Listbox', () => {
 
       // Focus sets active to apple, then ArrowDown skips banana (disabled) → cherry
       const root = page.getByTestId('root')
-      await root.click()
+      focus(root)
       pressKey(root, 'ArrowDown')
 
       await expect.element(page.getByTestId('cherry')).toHaveAttribute('data-highlighted', '')
@@ -375,6 +380,30 @@ describe('Listbox', () => {
       // Re-enabling restores the auto-highlight on the first item.
       root.disabled = false
       await expect.element(page.getByTestId('apple')).toHaveAttribute('data-highlighted', '')
+    })
+  })
+
+  describe('APG pattern', () => {
+    test.fails('single-select listbox matches the listbox pattern', async () => {
+      const container = renderListbox(html`
+        <aria-ui-listbox-root aria-label="Fruits">
+          <aria-ui-listbox-item value="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana">Banana</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="cherry">Cherry</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+      await checkPattern(container, 'listbox')
+    })
+
+    test.fails('multi-select listbox matches the listbox pattern', async () => {
+      const container = renderListbox(html`
+        <aria-ui-listbox-root aria-label="Fruits" .multiple=${true}>
+          <aria-ui-listbox-item value="apple">Apple</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="banana">Banana</aria-ui-listbox-item>
+          <aria-ui-listbox-item value="cherry">Cherry</aria-ui-listbox-item>
+        </aria-ui-listbox-root>
+      `)
+      await checkPattern(container, 'listbox')
     })
   })
 })

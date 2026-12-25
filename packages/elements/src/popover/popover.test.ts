@@ -1,4 +1,5 @@
 import { FeatureDetectionInternals } from '@aria-ui/utils'
+import { checkPattern } from '@ui-sdk/core/testing'
 import { html, render, type TemplateResult } from 'lit-html'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
@@ -288,6 +289,27 @@ function runTests() {
       `)
 
       await expect.element(page.getByTestId('positioner')).toHaveStyle({ position: 'fixed' })
+    })
+  })
+
+  describe('APG pattern', () => {
+    test.fails('open popover matches the dialog pattern', async () => {
+      const container = renderPopover(html`
+        <aria-ui-popover-root>
+          <aria-ui-popover-trigger data-testid="trigger">
+            <button>Trigger</button>
+          </aria-ui-popover-trigger>
+          <aria-ui-popover-positioner>
+            <aria-ui-popover-popup data-testid="popup" aria-label="Share">
+              <button>Copy link</button>
+            </aria-ui-popover-popup>
+          </aria-ui-popover-positioner>
+        </aria-ui-popover-root>
+      `)
+      const { trigger, popup } = getPopover()
+      await trigger.click()
+      await expect.element(popup).toBeVisible()
+      await checkPattern(container, 'dialog')
     })
   })
 }
