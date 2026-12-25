@@ -52,7 +52,7 @@ jobs:
       - uses: ./.github/actions/setup
 
       - name: Install
-        run: pnpm run test:install:${{ matrix.browser }} --with-deps
+        run: pnpm run test:install:${{ matrix.browser }}
 
       - name: Test
         run: pnpm run test
