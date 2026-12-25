@@ -26,6 +26,7 @@
     "lint:knip": "knip",
     "typecheck": "tsc -b",
     "test": "vitest",
+    "test:types": "pnpm --filter @aria-ui/type-test run test:types",
     "pretest": "playwright install chromium",
     "website": "pnpm run --filter aria-ui-website dev"
   },

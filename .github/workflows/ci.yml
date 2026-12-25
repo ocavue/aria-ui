@@ -35,6 +35,9 @@ jobs:
       - name: Build
         run: pnpm run build
 
+      - name: Check types
+        run: pnpm run test:types
+
       - name: Publish snapshot packages
         if: ${{ github.event_name == 'pull_request' }}
         run: pnpm run ci:publish:pr

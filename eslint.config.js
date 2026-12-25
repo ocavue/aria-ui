@@ -14,6 +14,6 @@ export default defineESLintConfig(
     ignores: ['**/*.md', '**/*.md/**/*'],
   },
   {
-    ignores: ['packages/cli/bin/aria-ui.mjs'],
+    ignores: ['packages/cli/bin/aria-ui.mjs', 'packages/type-test/index.ts'],
   },
 )
