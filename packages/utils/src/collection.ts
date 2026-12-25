@@ -28,10 +28,7 @@ export class Collection {
   private _items: HTMLElement[] = []
   private _indexes = new Map<string, number>()
 
-  constructor(
-    items: Iterable<HTMLElement>,
-    readonly loop = true,
-  ) {
+  constructor(items: Iterable<HTMLElement>) {
     for (const item of items) {
       const value = getCollectionItemValue(item)
       if (!value || this._indexes.has(value)) {
@@ -47,13 +44,13 @@ export class Collection {
     return this._items.length
   }
 
-  private _find(startIndex: number, dir: 1 | -1): string | undefined {
+  private _find(startIndex: number, dir: 1 | -1, loop: boolean): string | undefined {
     let index = startIndex
     const n = this._items.length
 
     for (let i = 0; i < n; i++) {
       if (index < 0 || index >= n) {
-        if (this.loop) {
+        if (loop) {
           index = (index + n) % n
         } else {
           break
@@ -71,14 +68,14 @@ export class Collection {
   }
 
   first(): string | undefined {
-    return this._find(0, 1)
+    return this._find(0, 1, false)
   }
 
   last(): string | undefined {
-    return this._find(this.size() - 1, -1)
+    return this._find(this.size() - 1, -1, false)
   }
 
-  next(value: string | undefined): string | undefined {
+  next(value: string | undefined, loop: boolean): string | undefined {
     if (value === undefined) {
       return this.first()
     }
@@ -88,10 +85,10 @@ export class Collection {
       return this.first()
     }
 
-    return this._find(index + 1, 1)
+    return this._find(index + 1, 1, loop)
   }
 
-  prev(value: string | undefined): string | undefined {
+  prev(value: string | undefined, loop: boolean): string | undefined {
     if (value === undefined) {
       return this.last()
     }
@@ -101,7 +98,7 @@ export class Collection {
       return this.last()
     }
 
-    return this._find(index - 1, -1)
+    return this._find(index - 1, -1, loop)
   }
 
   getElement(value: string): HTMLElement | undefined {
