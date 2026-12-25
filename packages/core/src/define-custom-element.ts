@@ -53,6 +53,8 @@ function defineGetterSetter(
   ElementConstructor: new () => { _store: State<any> },
   props: Record<string, PropDeclaration<unknown>>,
 ) {
+  const assignedProps = new WeakMap<object, Set<string>>()
+
   for (const prop of Object.keys(props)) {
     Object.defineProperty(ElementConstructor.prototype, prop, {
       enumerable: true,
@@ -61,15 +63,19 @@ function defineGetterSetter(
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
         return (this._store[prop] as Signal<unknown>).get()
       },
-      set(v: unknown) {
-        {
-          if (v === undefined) {
-            return
+      set(this: { _store: State<any> }, v: unknown) {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+        const signal = this._store[prop] as Signal<unknown>
+        let assigned = assignedProps.get(this)
+        if (v !== undefined) {
+          if (!assigned) {
+            assigned = new Set()
+            assignedProps.set(this, assigned)
           }
-        }
-        {
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-          ;(this._store[prop] as Signal<unknown>).set(v)
+          assigned.add(prop)
+          signal.set(v)
+        } else if (assigned?.delete(prop)) {
+          signal.set(props[prop].default)
         }
       },
     })
