@@ -117,3 +117,47 @@ describe('overlay positioning with a hidden anchor', () => {
       .toBe(true)
   })
 })
+
+describe('overlay positioning in a right-to-left page', () => {
+  beforeEach(() => {
+    document.body.innerHTML = ''
+    document.documentElement.dir = 'rtl'
+    registerElements()
+  })
+
+  afterEach(() => {
+    document.documentElement.dir = ''
+  })
+
+  for (const hoist of [true, false]) {
+    test(`places the positioner below the trigger when hoist is ${hoist}`, async () => {
+      renderTemplate(html`
+        <div style="padding: 100px">
+          <aria-ui-popover-root .open=${true}>
+            <aria-ui-popover-trigger data-testid="trigger">Trigger</aria-ui-popover-trigger>
+            <aria-ui-popover-positioner .placement=${'bottom'} .offset=${0} .hoist=${hoist}>
+              <aria-ui-popover-popup data-testid="popup">Content</aria-ui-popover-popup>
+            </aria-ui-popover-positioner>
+          </aria-ui-popover-root>
+        </div>
+      `)
+      await expect.element(page.getByTestId('popup')).toBeVisible()
+
+      const trigger = page.getByTestId('trigger').element()
+      const positioner = getPositioner()
+
+      await expect
+        .poll(() => {
+          const triggerRect = trigger.getBoundingClientRect()
+          const positionerRect = positioner.getBoundingClientRect()
+          const triggerCenterX = triggerRect.x + triggerRect.width / 2
+          const positionerCenterX = positionerRect.x + positionerRect.width / 2
+          return {
+            x: Math.round(positionerCenterX - triggerCenterX),
+            y: Math.round(positionerRect.y - triggerRect.bottom),
+          }
+        })
+        .toEqual({ x: 0, y: 0 })
+    })
+  }
+})
