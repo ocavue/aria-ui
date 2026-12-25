@@ -169,7 +169,7 @@ importers:
         specifier: npm:@types/web@^0.0.359
         version: '@types/web@0.0.359'
       '@ui-sdk/core':
-        specifier: 0.1.0-beta.26
+        specifier: ^0.1.0-beta.26
         version: 0.1.0-beta.26
       lit-html:
         specifier: ^3.3.3
