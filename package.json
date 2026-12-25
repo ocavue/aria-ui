@@ -26,7 +26,6 @@
     "lint:knip": "knip",
     "typecheck": "tsc -b",
     "test": "vitest",
-    "pretest": "pnpm run test:install:chromium",
     "test:install:chromium": "playwright install chromium",
     "test:install:firefox": "playwright install firefox",
     "test:install:webkit": "playwright install webkit",
