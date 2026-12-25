@@ -1,6 +1,7 @@
 import type { HostElement } from '@aria-ui/core'
 import { useEffect } from '@aria-ui/core'
 import { isElementHidden } from '@aria-ui/utils'
+import { isElementLike, isHTMLElement } from '@ocavue/utils'
 
 import type { OverlayStore } from './overlay-store.ts'
 
@@ -44,10 +45,10 @@ export function useOverlayFocus(
       if (active && active !== doc.body && !host.contains(active)) return
 
       const anchor = store.getAnchorElement()
-      const anchorElement = anchor instanceof HTMLElement ? anchor : undefined
+      const anchorElement = isElementLike(anchor) && isHTMLElement(anchor) ? anchor : undefined
       const targets = [previous, anchorElement, anchorElement && findFirstTabbable(anchorElement)]
       for (const target of targets) {
-        if (target instanceof HTMLElement && target !== doc.body && !host.contains(target)) {
+        if (target && isHTMLElement(target) && target !== doc.body && !host.contains(target)) {
           target.focus({ preventScroll: true })
           if (doc.activeElement === target) return
         }
