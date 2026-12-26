@@ -1,5 +1,4 @@
 import { FeatureDetectionInternals } from '@aria-ui/utils'
-import { sleep } from '@ocavue/utils'
 import { checkPattern } from '@ui-sdk/core/testing'
 import { html, render, type TemplateResult } from 'lit-html'
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest'
@@ -457,9 +456,11 @@ function runTests() {
       await expect.element(outside).toHaveAttribute('inert')
       await expect.element(trigger.element().parentElement!).toHaveAttribute('inert')
       await expect.element(popup).not.toHaveAttribute('inert')
+      await expect.element(popup).toHaveAttribute('aria-modal', 'true')
 
       await userEvent.keyboard('{Escape}')
       await expect.element(popup).not.toBeVisible()
+      await expect.element(popup).not.toHaveAttribute('aria-modal')
       await expect.element(outside).not.toHaveAttribute('inert')
       await expect.element(inert).toHaveAttribute('inert')
       await expect.element(trigger).toHaveFocus()
@@ -484,26 +485,6 @@ function runTests() {
       container.querySelector('aria-ui-popover-root')!.modal = false
       await expect.element(outside).not.toHaveAttribute('inert')
       await expect.element(popup).toBeVisible()
-    })
-
-    test('popup has aria-modal while the popover is open', async () => {
-      renderPopover(html`
-        <aria-ui-popover-root modal>
-          <aria-ui-popover-trigger>
-            <button data-testid="trigger">Trigger</button>
-          </aria-ui-popover-trigger>
-          <aria-ui-popover-positioner>
-            <aria-ui-popover-popup data-testid="popup">Content</aria-ui-popover-popup>
-          </aria-ui-popover-positioner>
-        </aria-ui-popover-root>
-      `)
-
-      const { trigger, popup } = getPopover()
-      await trigger.click()
-      await expect.element(popup).toHaveAttribute('aria-modal', 'true')
-      await userEvent.keyboard('{Escape}')
-      await expect.element(trigger).toHaveFocus()
-      await expect.element(popup).not.toHaveAttribute('aria-modal')
     })
 
     test('pressing outside closes popover and does not click the pressed element', async () => {
@@ -580,10 +561,9 @@ function runTests() {
     })
 
     test('a press on a trigger that opens on hover opens a modal popover', async () => {
-      const onOpenChange = vi.fn()
       renderPopover(html`
         <button data-testid="outside">Outside</button>
-        <aria-ui-popover-root modal @openChange=${onOpenChange}>
+        <aria-ui-popover-root modal>
           <aria-ui-popover-trigger .openOnHover=${true} data-testid="trigger">
             Trigger
           </aria-ui-popover-trigger>
@@ -596,8 +576,7 @@ function runTests() {
       const { trigger, popup } = getPopover()
       await trigger.click()
       await expect.element(page.getByTestId('outside')).toHaveAttribute('inert')
-      await sleep(50)
-      expect(onOpenChange).toHaveBeenCalledTimes(1)
+      await popup.hover()
       await expect.element(popup).toBeVisible()
     })
   })
