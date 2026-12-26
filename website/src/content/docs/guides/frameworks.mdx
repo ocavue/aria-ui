@@ -1,6 +1,6 @@
 ---
 title: Frameworks
-description: Use the elements in React, Preact, Vue, Svelte, and Solid.
+description: Use the elements in React, Preact, Vue, Svelte, and Solid 2.
 sidebar:
   order: 5
 ---
@@ -26,9 +26,17 @@ npx aria-ui \
   --import-source @aria-ui/elements/listbox
 ```
 
+The entry file must be in the file set of the `tsconfig.json`. Add the package source to `include`:
+
+```json
+{
+  "include": ["src", "node_modules/@aria-ui/elements/src"]
+}
+```
+
 | Flag              | Required | Description                                                   |
 | ----------------- | -------- | ------------------------------------------------------------- |
-| `--tsconfig`      | yes      | The `tsconfig.json` that can resolve the entry file.          |
+| `--tsconfig`      | yes      | The `tsconfig.json` whose `include` covers the entry file.    |
 | `--entry`         | yes      | The file that exports the elements to wrap.                   |
 | `--output`        | yes      | The directory for the generated files.                        |
 | `--framework`     | yes      | `react`, `preact`, `solid`, `vue`, or `svelte`.               |

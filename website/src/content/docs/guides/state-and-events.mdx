@@ -19,7 +19,7 @@ Most properties have an attribute. The attribute name is the property name in ke
 
 The **API** section of each component page shows the attribute of each property. A property with no attribute, such as a function, is set from JavaScript only.
 
-A boolean attribute is `true` when it is present. To set a property that is `true` by default to `false`, write the value:
+A boolean attribute is `true` when it is present with no value, or with the value `true`. To set a property that is `true` by default to `false`, write the value:
 
 ```html
 <aria-ui-popover-positioner hoist="false"></aria-ui-popover-positioner>
@@ -29,7 +29,7 @@ The `open` attribute is different, because its property can also be `null`. Writ
 
 ## Properties
 
-Read and write the property on the element.
+Read and write the property on the element. Set properties after `registerElements()` runs.
 
 ```ts
 const root = document.querySelector('aria-ui-listbox-root')
@@ -52,12 +52,12 @@ listbox?.addEventListener('valueChange', (event) => {
 })
 ```
 
-| Event                         | Dispatched by                         | Bubbles | Cancelable |
-| ----------------------------- | ------------------------------------- | ------- | ---------- |
-| `valueChange`, `valuesChange` | listbox root                          | yes     | yes        |
-| `select`                      | listbox item, menu item               | no      | no         |
-| `openChange`                  | menu root, popover root, tooltip root | no      | yes        |
-| `openChangeComplete`          | menu root, popover root, tooltip root | no      | no         |
+| Event                         | Dispatched by                                            | Bubbles | Cancelable |
+| ----------------------------- | -------------------------------------------------------- | ------- | ---------- |
+| `valueChange`, `valuesChange` | listbox root                                             | yes     | yes        |
+| `select`                      | listbox item, menu item                                  | no      | no         |
+| `openChange`                  | menu root, menu submenu root, popover root, tooltip root | no      | yes        |
+| `openChangeComplete`          | menu root, menu submenu root, popover root, tooltip root | no      | no         |
 
 Add the listener to the element that dispatches the event when the event does not bubble. A cancelable event is dispatched before the state changes. Call `preventDefault()` to stop the change.
 
@@ -65,10 +65,10 @@ Add the listener to the element that dispatches the event when the event does no
 
 A menu, a popover, and a tooltip have the same two properties on their root:
 
-- `defaultOpen` sets the first state. The element then changes the state itself.
-- `open` sets the state from your code. Its default is `null`, which means that `defaultOpen` applies.
+- `defaultOpen` sets the first state. When the user opens or closes the popup, the element writes the new state to `open`.
+- `open` sets the state from your code. Its default is `null`, which means that `defaultOpen` applies. The user can still change the state. Cancel `openChange` to stop that.
 
-The root dispatches `openChange` before the state changes.
+The root dispatches `openChange` before a user action changes the state. A change from your code dispatches only `openChangeComplete`.
 
 ```ts
 const popover = document.querySelector('aria-ui-popover-root')

@@ -24,14 +24,14 @@ aria-ui-listbox-item {
 
 The elements show their state in attributes. Use attribute selectors to style each state.
 
-| Attribute                 | Where               | Meaning                                                       |
-| ------------------------- | ------------------- | ------------------------------------------------------------- |
-| `data-state`              | positioner, popup   | `open` when the popup is visible, `closed` otherwise          |
-| `data-highlighted`        | item                | The item is the current target of the keyboard or the pointer |
-| `aria-selected`           | listbox item        | `true` when the item is selected                              |
-| `aria-disabled`           | root, trigger, item | `true` when the element is disabled                           |
-| `aria-expanded`           | trigger             | `true` while the popup is open                                |
-| `data-side`, `data-align` | positioner          | The side and the alignment that the positioner uses now       |
+| Attribute                 | Where                                          | Meaning                                                       |
+| ------------------------- | ---------------------------------------------- | ------------------------------------------------------------- |
+| `data-state`              | positioner, popup                              | `open` when the popup is visible, `closed` otherwise          |
+| `data-highlighted`        | item                                           | The item is the current target of the keyboard or the pointer |
+| `aria-selected`           | listbox item                                   | `true` when the item is selected                              |
+| `aria-disabled`           | root, trigger, item                            | `true` when the element is disabled                           |
+| `aria-expanded`           | menu trigger, popover trigger, submenu trigger | `true` while the popup is open                                |
+| `data-side`, `data-align` | positioner                                     | The side and the alignment that the positioner uses now       |
 
 The **API** section of each component page lists the data attributes of each element.
 
@@ -46,6 +46,14 @@ aria-ui-listbox-item[aria-selected='true'] {
 
 aria-ui-listbox-item[aria-disabled='true'] {
   color: gray;
+}
+```
+
+A listbox item that the filter does not match has the `hidden` attribute. A `display` value on the item overrides that attribute, so add this rule:
+
+```css
+aria-ui-listbox-item[hidden] {
+  display: none;
 }
 ```
 
@@ -66,12 +74,13 @@ The examples in this documentation use [Tailwind CSS](https://tailwindcss.com). 
 
 ## Reset the positioner
 
-A positioner is a browser popover element by default. The browser gives a popover element a border, a padding, and `overflow: auto`. Remove them, and put your styles on the popup:
+A positioner is a browser popover element by default. The browser gives a popover element a border, a padding, its own text color, and `overflow: auto`. Remove them, and put your styles on the popup:
 
 ```css
 aria-ui-popover-positioner {
   border: none;
   padding: 0;
+  color: inherit;
   overflow: visible;
 }
 ```

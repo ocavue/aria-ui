@@ -7,7 +7,7 @@ sidebar:
 
 import Example from '../../../components/Example.astro'
 
-A popup has `data-state="open"` when it is visible and `data-state="closed"` otherwise. When a popup closes, the element waits for the CSS transitions and animations of the popup to end. Then it hides the popup.
+The popup element has `data-state="open"` when it is visible and `data-state="closed"` otherwise. When a popup closes, the element waits for the CSS transitions and animations of the popup to end. Then it hides the popup.
 
 <Example name="popover/basic" />
 
@@ -43,7 +43,7 @@ aria-ui-popover-popup[data-state='closed'] {
 
 ## Transform origin
 
-The positioner sets the `--transform-origin` CSS variable. Its value is the point where the popup touches its anchor. Use it to make a scale animation start from the trigger.
+The positioner sets the `--transform-origin` CSS variable. Its value is the point on the anchor that the popup opens from. Use it to make a scale animation start from the trigger.
 
 ```css
 aria-ui-popover-popup {

@@ -37,6 +37,8 @@ Set `query` on the root to show only the items that match. The filter matches th
 type ItemFilter = (options: { value: string; query: string }) => boolean
 ```
 
+By default, the root listens for keyboard events on itself. Set `eventTarget` to a text input, and the arrow keys work while the focus is in the input. Set `auto-highlight` to highlight the first match.
+
 <Example name="listbox/filter" />
 
 ## Keyboard

@@ -52,6 +52,7 @@ aria-ui-popover-trigger {
 aria-ui-popover-positioner {
   border: none;
   padding: 0;
+  color: inherit;
   overflow: visible;
 }
 
@@ -72,7 +73,7 @@ Each rule has a reason:
 
 - **`tabindex="0"` on the trigger.** A custom element is not focusable by default.
 - **A `display` value.** A custom element is `display: inline` by default.
-- **The reset on the positioner.** The positioner is a browser popover element, and the browser gives it a border and a padding.
+- **The reset on the positioner.** The positioner is a browser popover element, and the browser gives it a border, a padding, and its own text color.
 - **`display: none` for a positioner that is not ready.** Before the script defines the elements, the browser shows the popup content as normal page content. The positioner gets the `data-state` attribute when it is ready.
 
 See [Styling](/guides/styling/) for more.
