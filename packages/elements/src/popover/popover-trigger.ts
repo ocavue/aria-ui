@@ -111,9 +111,7 @@ export function setupPopoverTrigger(host: HostElement, props: State<PopoverTrigg
         if (!store.getIsOpen()) store.setIsOpenedByHover(true)
         store.requestOpenChange(true)
       },
-      onClose: () => {
-        if (store.getIsOpenedByHover()) store.requestOpenChange(false)
-      },
+      onClose: () => store.requestOpenChange(false),
     })
   })
 
