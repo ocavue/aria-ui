@@ -11,7 +11,7 @@ const config = {
       entry: ['bundle-stats.config.ts'],
     },
     './website': {
-      entry: ['src/stories/*.stories.ts', 'src/styles/tailwind.css'],
+      entry: ['src/stories/*.stories.ts', 'src/styles/playground.css'],
     },
   },
 }

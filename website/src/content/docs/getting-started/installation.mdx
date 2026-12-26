@@ -1,0 +1,96 @@
+---
+title: Installation
+description: Install Aria UI and render your first component.
+sidebar:
+  order: 2
+---
+
+import Example from '../../../components/Example.astro'
+
+## Install
+
+```bash
+npm install @aria-ui/elements
+```
+
+The package is an ES module. Use it with a bundler such as [Vite](https://vite.dev).
+
+## Register the elements
+
+Call `registerElements()` one time in the browser. It defines every `aria-ui-*` custom element.
+
+```ts
+import { registerElements } from '@aria-ui/elements'
+
+registerElements()
+```
+
+On a server, `registerElements()` does nothing. You can call it from code that also runs during server-side rendering.
+
+## Write the markup and the styles
+
+The elements ship no CSS. This is a complete popover with plain CSS:
+
+```html
+<aria-ui-popover-root>
+  <aria-ui-popover-trigger tabindex="0">Open</aria-ui-popover-trigger>
+  <aria-ui-popover-positioner>
+    <aria-ui-popover-popup>Hello from a popover.</aria-ui-popover-popup>
+  </aria-ui-popover-positioner>
+</aria-ui-popover-root>
+```
+
+```css
+aria-ui-popover-trigger {
+  display: inline-block;
+  padding: 8px 16px;
+  border: 1px solid gray;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+aria-ui-popover-positioner {
+  border: none;
+  padding: 0;
+  color: inherit;
+  overflow: visible;
+}
+
+aria-ui-popover-positioner:not([data-state]) {
+  display: none;
+}
+
+aria-ui-popover-popup {
+  display: block;
+  padding: 16px;
+  border: 1px solid lightgray;
+  border-radius: 8px;
+  background: white;
+}
+```
+
+Each rule has a reason:
+
+- **`tabindex="0"` on the trigger.** A custom element is not focusable by default.
+- **A `display` value.** A custom element is `display: inline` by default.
+- **The reset on the positioner.** The positioner is a browser popover element, and the browser gives it a border, a padding, and its own text color.
+- **`display: none` for a positioner that is not ready.** Before the script defines the elements, the browser shows the popup content as normal page content. The positioner gets the `data-state` attribute when it is ready.
+
+See [Styling](/guides/styling/) for more.
+
+## With Tailwind CSS
+
+The examples in this documentation use [Tailwind CSS](https://tailwindcss.com) classes. The **CSS** tab shows the rules that the classes do not cover.
+
+<Example name="popover/basic" />
+
+## TypeScript
+
+The package adds its elements to `HTMLElementTagNameMap`. `document.querySelector` returns the correct type.
+
+```ts
+const root = document.querySelector('aria-ui-popover-root')
+if (root) {
+  root.open = true
+}
+```

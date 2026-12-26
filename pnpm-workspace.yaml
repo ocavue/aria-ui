@@ -10,6 +10,11 @@ allowBuilds:
 
 ignoreWorkspaceRootCheck: true
 
+# TODO: Remove this when `satteri-custom-header-id` accepts `satteri` 0.11.
+# `starlight-theme-nova` passes its plugin to the `satteri` 0.11 that Astro uses.
+overrides:
+  satteri: ^0.11.7
+
 minimumReleaseAgeExclude:
   - tsdown@0.22.5
   - server-dom-shim@1.1.1

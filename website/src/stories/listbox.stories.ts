@@ -1,17 +1,17 @@
-import ListboxStory from './listbox.astro'
+import Story from './story.astro'
 
 export default {
-  component: ListboxStory,
+  component: Story,
 }
 
 export const Basic = {
-  args: { story: 'basic' },
+  args: { name: 'listbox/basic' },
 }
 
 export const Multiple = {
-  args: { story: 'multiple' },
+  args: { name: 'listbox/multiple' },
 }
 
 export const Filter = {
-  args: { story: 'filter' },
+  args: { name: 'listbox/filter' },
 }

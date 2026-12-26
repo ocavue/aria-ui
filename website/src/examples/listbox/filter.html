@@ -12,19 +12,19 @@
   >
     <aria-ui-listbox-item
       value="apple"
-      class="block px-3 py-2 cursor-pointer hover:bg-blue-50 [&[aria-selected=true]]:bg-blue-100 [&[data-active]]:outline [&[data-active]]:outline-2 [&[data-active]]:outline-blue-500 [&[hidden]]:hidden"
+      class="block px-3 py-2 cursor-pointer hover:bg-blue-50 [&[aria-selected=true]]:bg-blue-100 [&[data-highlighted]]:outline [&[data-highlighted]]:outline-2 [&[data-highlighted]]:outline-blue-500 [&[hidden]]:hidden"
     >
       Apple
     </aria-ui-listbox-item>
     <aria-ui-listbox-item
       value="banana"
-      class="block px-3 py-2 cursor-pointer hover:bg-blue-50 [&[aria-selected=true]]:bg-blue-100 [&[data-active]]:outline [&[data-active]]:outline-2 [&[data-active]]:outline-blue-500 [&[hidden]]:hidden"
+      class="block px-3 py-2 cursor-pointer hover:bg-blue-50 [&[aria-selected=true]]:bg-blue-100 [&[data-highlighted]]:outline [&[data-highlighted]]:outline-2 [&[data-highlighted]]:outline-blue-500 [&[hidden]]:hidden"
     >
       Banana
     </aria-ui-listbox-item>
     <aria-ui-listbox-item
       value="cherry"
-      class="block px-3 py-2 cursor-pointer hover:bg-blue-50 [&[aria-selected=true]]:bg-blue-100 [&[data-active]]:outline [&[data-active]]:outline-2 [&[data-active]]:outline-blue-500 [&[hidden]]:hidden"
+      class="block px-3 py-2 cursor-pointer hover:bg-blue-50 [&[aria-selected=true]]:bg-blue-100 [&[data-highlighted]]:outline [&[data-highlighted]]:outline-2 [&[data-highlighted]]:outline-blue-500 [&[hidden]]:hidden"
     >
       Cherry
     </aria-ui-listbox-item>
@@ -37,6 +37,9 @@
 <script>
   const input = document.getElementById('listbox-filter-input')
   const root = document.getElementById('listbox-filter-root')
+  customElements.whenDefined('aria-ui-listbox-root').then(() => {
+    root.eventTarget = input
+  })
   input.addEventListener('input', (e) => {
     root.query = e.target.value
   })

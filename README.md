@@ -2,7 +2,7 @@
 
 **Unstyled Light-DOM-Only Web Components**
 
-**Playground:** [https://aria-ui.pages.dev/](https://aria-ui.pages.dev/)
+**Documentation:** [https://aria-ui.pages.dev/](https://aria-ui.pages.dev/)
 
 ## What's inside
 
@@ -46,7 +46,7 @@ registerElements()
 </aria-ui-popover-root>
 ```
 
-See each package's README for the full API, and try the components live in the [playground](https://aria-ui.pages.dev/).
+See the [documentation](https://aria-ui.pages.dev/) for the guides and the API of each component, and try the components live in the [playground](https://aria-ui.pages.dev/playground/).
 
 ## Contributing
 
@@ -56,7 +56,7 @@ This is a [pnpm](https://pnpm.io/) monorepo.
 pnpm install
 pnpm build       # build all packages
 pnpm test        # run vitest browser tests (Playwright + Chromium)
-pnpm dev         # start the playground (Astro)
+pnpm dev         # start the website (Astro)
 pnpm change      # create a changeset for your PR
 ```
 

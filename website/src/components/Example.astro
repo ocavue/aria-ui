@@ -1,0 +1,59 @@
+---
+import { CodeTabItem, CodeTabs } from 'starlight-theme-nova/components'
+
+import { getExample } from '../examples/index.ts'
+
+import ExamplePreview from './ExamplePreview.astro'
+
+interface Props {
+  name: string
+}
+
+const { name } = Astro.props
+const { html, css } = getExample(name)
+---
+
+<div class="not-content example">
+  <div class="example-preview">
+    <ExamplePreview name={name} />
+  </div>
+  <a
+    class="example-link"
+    href={`/playground/dashboard/${name}/`}
+    aria-label={`Open ${name} in playground`}
+  >
+    Open in playground
+  </a>
+</div>
+
+<CodeTabs>
+  <CodeTabItem label="HTML" code={html.trim()} lang="html" />
+  {css && <CodeTabItem label="CSS" code={css.trim()} lang="css" />}
+</CodeTabs>
+
+<style>
+  .example {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+  }
+
+  .example-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 12rem;
+    padding: 2rem;
+    border-radius: 0.5rem 0.5rem 0 0;
+    background: white;
+    color: black;
+    color-scheme: light;
+  }
+
+  .example-link {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border-top: 1px solid var(--sl-color-gray-5);
+    font-size: var(--sl-text-sm);
+    text-align: right;
+  }
+</style>

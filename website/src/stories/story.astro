@@ -1,0 +1,11 @@
+---
+import ExamplePreview from '../components/ExamplePreview.astro'
+
+interface Props {
+  name: string
+}
+---
+
+<div class="p-4">
+  <ExamplePreview name={Astro.props.name} />
+</div>

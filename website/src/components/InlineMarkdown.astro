@@ -1,0 +1,15 @@
+---
+interface Props {
+  text: string
+}
+
+const parts = Astro.props.text
+  .replaceAll(/\{@link ([^}]+)\}/g, '`$1`')
+  .split(/(`[^`]+`|https:\/\/[^\s]+[^\s.,])/)
+---
+
+{parts.map((part) => {
+  if (part.startsWith('`')) return <code>{part.slice(1, -1)}</code>
+  if (part.startsWith('https://')) return <a href={part}>{part}</a>
+  return part
+})}
