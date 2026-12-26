@@ -1,7 +1,7 @@
 import { checkPattern } from '@ui-sdk/core/testing'
 import { html, render } from 'lit-html'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
-import { page, type Locator } from 'vitest/browser'
+import { page, userEvent, type Locator } from 'vitest/browser'
 
 import { registerElements } from '../index.ts'
 import { checkAxe } from '../testing/check-axe.ts'
@@ -316,6 +316,102 @@ describe('Menu', () => {
       await expect.element(popup).toHaveAttribute('data-state', 'closed')
       await expect.element(trigger).toHaveFocus()
     })
+
+    test('moving focus outside closes menu and keeps the focus there', async () => {
+      renderMenu(html`
+        <button data-testid="outside">Outside</button>
+        <aria-ui-menu-root>
+          <aria-ui-menu-trigger tabindex="0" data-testid="trigger">Open Menu</aria-ui-menu-trigger>
+          <aria-ui-menu-positioner>
+            <aria-ui-menu-popup data-testid="popup">
+              <aria-ui-menu-item value="cut" data-testid="cut">Cut</aria-ui-menu-item>
+            </aria-ui-menu-popup>
+          </aria-ui-menu-positioner>
+        </aria-ui-menu-root>
+      `)
+      await openMenu()
+      const { popup } = getMenu()
+      const outside = page.getByTestId('outside')
+      ;(outside.element() as HTMLElement).focus()
+      await expect.element(popup).toHaveAttribute('data-state', 'closed')
+      await expect.element(outside).toHaveFocus()
+    })
+
+    test('Escape in a modal dialog closes menu and keeps the dialog open', async () => {
+      renderMenu(html`
+        <dialog data-testid="dialog" aria-label="Settings">
+          <aria-ui-menu-root>
+            <aria-ui-menu-trigger tabindex="0" data-testid="trigger"
+              >Open Menu</aria-ui-menu-trigger
+            >
+            <aria-ui-menu-positioner>
+              <aria-ui-menu-popup data-testid="popup">
+                <aria-ui-menu-item value="cut" data-testid="cut">Cut</aria-ui-menu-item>
+              </aria-ui-menu-popup>
+            </aria-ui-menu-positioner>
+          </aria-ui-menu-root>
+        </dialog>
+      `)
+      const dialog = page.getByTestId('dialog').element() as HTMLDialogElement
+      dialog.showModal()
+      await openMenu()
+      const { popup } = getMenu()
+      await userEvent.keyboard('{Escape}')
+      await expect.element(popup).toHaveAttribute('data-state', 'closed')
+      expect(dialog.open).toBe(true)
+    })
+
+    test('touch press outside closes menu on click', async () => {
+      const onOpenChange = vi.fn()
+      renderMenu(html`
+        <button data-testid="outside">Outside</button>
+        <aria-ui-menu-root @openChange=${onOpenChange}>
+          <aria-ui-menu-trigger tabindex="0" data-testid="trigger">Open Menu</aria-ui-menu-trigger>
+          <aria-ui-menu-positioner>
+            <aria-ui-menu-popup data-testid="popup">
+              <aria-ui-menu-item value="cut" data-testid="cut">Cut</aria-ui-menu-item>
+            </aria-ui-menu-popup>
+          </aria-ui-menu-positioner>
+        </aria-ui-menu-root>
+      `)
+      await openMenu()
+      const { popup } = getMenu()
+      const outside = page.getByTestId('outside').element() as HTMLElement
+      outside.dispatchEvent(
+        new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }),
+      )
+      expect(onOpenChange).toHaveBeenCalledTimes(1)
+      outside.click()
+      await expect.element(popup).toHaveAttribute('data-state', 'closed')
+    })
+
+    test('click inside after a touch scroll that starts outside keeps menu open', async () => {
+      const onOpenChange = vi.fn()
+      renderMenu(html`
+        <button data-testid="outside">Outside</button>
+        <aria-ui-menu-root @openChange=${onOpenChange}>
+          <aria-ui-menu-trigger tabindex="0" data-testid="trigger">Open Menu</aria-ui-menu-trigger>
+          <aria-ui-menu-positioner>
+            <aria-ui-menu-popup data-testid="popup">
+              <aria-ui-menu-item value="cut" data-testid="cut">Cut</aria-ui-menu-item>
+            </aria-ui-menu-popup>
+          </aria-ui-menu-positioner>
+        </aria-ui-menu-root>
+      `)
+      await openMenu()
+      const outside = page.getByTestId('outside').element()
+      outside.dispatchEvent(
+        new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }),
+      )
+      outside.dispatchEvent(
+        new PointerEvent('pointercancel', { pointerType: 'touch', bubbles: true }),
+      )
+      page
+        .getByTestId('popup')
+        .element()
+        .dispatchEvent(new MouseEvent('click', { bubbles: true }))
+      expect(onOpenChange).toHaveBeenCalledTimes(1)
+    })
   })
 
   describe('Typeahead', () => {
@@ -480,6 +576,33 @@ describe('Menu', () => {
       await expect.element(popup).toHaveAttribute('data-state', 'closed')
       await expect.element(input).toHaveFocus()
     })
+
+    test('Escape closes menu and reaches the focused element without preventDefault', async () => {
+      const customTarget = document.createElement('input')
+      customTarget.dataset.testid = 'input'
+      customTarget.ariaLabel = 'Editor'
+      document.body.appendChild(customTarget)
+      customTarget.focus()
+      const onKeydown = vi.fn((event: KeyboardEvent) => event.defaultPrevented)
+      customTarget.addEventListener('keydown', onKeydown)
+
+      renderMenu(html`
+        <aria-ui-menu-root .defaultOpen=${true}>
+          <aria-ui-menu-trigger tabindex="0" data-testid="trigger">Open</aria-ui-menu-trigger>
+          <aria-ui-menu-positioner>
+            <aria-ui-menu-popup data-testid="popup" .eventTarget=${customTarget}>
+              <aria-ui-menu-item value="cut" data-testid="cut">Cut</aria-ui-menu-item>
+            </aria-ui-menu-popup>
+          </aria-ui-menu-positioner>
+        </aria-ui-menu-root>
+      `)
+
+      const { popup } = getMenu()
+      await expect.element(popup).toHaveAttribute('data-state', 'open')
+      await userEvent.keyboard('{Escape}')
+      await expect.element(popup).toHaveAttribute('data-state', 'closed')
+      expect(onKeydown).toHaveReturnedWith(false)
+    })
   })
 
   // ---- Submenu tests ----
@@ -641,6 +764,56 @@ describe('Menu', () => {
       pressKey(popup, 'ArrowRight')
       await expect.element(subPopup).toHaveAttribute('data-state', 'open')
       await page.getByTestId('email').click()
+      await expect.element(popup).toHaveAttribute('data-state', 'closed')
+    })
+
+    test('pressing an item in the parent menu closes submenu only', async () => {
+      renderMenu(html`
+        <aria-ui-menu-root>
+          <aria-ui-menu-trigger tabindex="0" data-testid="trigger">Open Menu</aria-ui-menu-trigger>
+          <aria-ui-menu-positioner>
+            <aria-ui-menu-popup data-testid="popup">
+              <aria-ui-menu-item value="cut" data-testid="cut" .closeOnSelect=${false}
+                >Cut</aria-ui-menu-item
+              >
+              <aria-ui-menu-submenu-root>
+                <aria-ui-menu-submenu-trigger value="share" data-testid="share-trigger"
+                  >Share</aria-ui-menu-submenu-trigger
+                >
+                <aria-ui-menu-positioner placement="right-start">
+                  <aria-ui-menu-popup data-testid="sub-popup">
+                    <aria-ui-menu-item value="email" data-testid="email">Email</aria-ui-menu-item>
+                  </aria-ui-menu-popup>
+                </aria-ui-menu-positioner>
+              </aria-ui-menu-submenu-root>
+            </aria-ui-menu-popup>
+          </aria-ui-menu-positioner>
+        </aria-ui-menu-root>
+      `)
+      await openMenu()
+      const { popup } = getMenu()
+      const { popup: subPopup } = getSubmenu()
+      pressKey(popup, 'ArrowDown')
+      pressKey(popup, 'ArrowRight')
+      await expect.element(subPopup).toHaveAttribute('data-state', 'open')
+      await page.getByTestId('cut').click()
+      await expect.element(subPopup).toHaveAttribute('data-state', 'closed')
+      await expect.element(popup).toHaveAttribute('data-state', 'open')
+    })
+
+    test('pressing outside closes entire menu tree', async () => {
+      renderMenu(html`
+        <div data-testid="outside">Outside</div>
+        ${SUBMENU_TEMPLATE}
+      `)
+      await openMenu()
+      const { popup } = getMenu()
+      const { popup: subPopup } = getSubmenu()
+      pressKey(popup, 'ArrowDown')
+      pressKey(popup, 'ArrowRight')
+      await expect.element(subPopup).toHaveAttribute('data-state', 'open')
+      await page.getByTestId('outside').click()
+      await expect.element(subPopup).toHaveAttribute('data-state', 'closed')
       await expect.element(popup).toHaveAttribute('data-state', 'closed')
     })
 

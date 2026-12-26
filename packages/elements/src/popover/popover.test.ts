@@ -2,7 +2,7 @@ import { FeatureDetectionInternals } from '@aria-ui/utils'
 import { checkPattern } from '@ui-sdk/core/testing'
 import { html, render, type TemplateResult } from 'lit-html'
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 
 import { registerElements } from '../index.ts'
 import { checkAxe } from '../testing/check-axe.ts'
@@ -156,6 +156,150 @@ function runTests() {
       const { trigger, popup } = getPopover()
       await trigger.click()
       await expect.element(popup).not.toBeVisible()
+    })
+  })
+
+  describe('Close Behaviors', () => {
+    test('Escape closes popover and returns focus to the trigger', async () => {
+      renderPopover(html`
+        <aria-ui-popover-root>
+          <aria-ui-popover-trigger tabindex="0" data-testid="trigger"
+            >Trigger</aria-ui-popover-trigger
+          >
+          <aria-ui-popover-positioner>
+            <aria-ui-popover-popup data-testid="popup">
+              <button data-testid="copy">Copy link</button>
+            </aria-ui-popover-popup>
+          </aria-ui-popover-positioner>
+        </aria-ui-popover-root>
+      `)
+
+      const { trigger, popup } = getPopover()
+      const copy = page.getByTestId('copy')
+      await trigger.click()
+      await expect.element(copy).toHaveFocus()
+      copy.element().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      await expect.element(popup).not.toBeVisible()
+      await expect.element(trigger).toHaveFocus()
+    })
+
+    test('Escape closes the popover that opened last', async () => {
+      renderPopover(html`
+        <aria-ui-popover-root>
+          <aria-ui-popover-trigger data-testid="trigger">Trigger</aria-ui-popover-trigger>
+          <aria-ui-popover-positioner>
+            <aria-ui-popover-popup data-testid="popup">
+              <aria-ui-popover-root>
+                <aria-ui-popover-trigger tabindex="0" data-testid="inner-trigger">
+                  More
+                </aria-ui-popover-trigger>
+                <aria-ui-popover-positioner>
+                  <aria-ui-popover-popup data-testid="inner-popup">Content</aria-ui-popover-popup>
+                </aria-ui-popover-positioner>
+              </aria-ui-popover-root>
+            </aria-ui-popover-popup>
+          </aria-ui-popover-positioner>
+        </aria-ui-popover-root>
+      `)
+
+      const { trigger, popup } = getPopover()
+      const innerTrigger = page.getByTestId('inner-trigger')
+      const innerPopup = page.getByTestId('inner-popup')
+      await trigger.click()
+      await innerTrigger.click()
+      await expect.element(innerPopup).toHaveFocus()
+
+      innerPopup
+        .element()
+        .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      await expect.element(innerPopup).not.toBeVisible()
+      await expect.element(innerTrigger).toHaveFocus()
+      await expect.element(popup).toBeVisible()
+
+      innerTrigger
+        .element()
+        .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      await expect.element(popup).not.toBeVisible()
+    })
+
+    test('pressing outside closes popover', async () => {
+      renderPopover(html`
+        <button data-testid="outside">Outside</button>
+        <aria-ui-popover-root>
+          <aria-ui-popover-trigger data-testid="trigger">Trigger</aria-ui-popover-trigger>
+          <aria-ui-popover-positioner>
+            <aria-ui-popover-popup data-testid="popup">Content</aria-ui-popover-popup>
+          </aria-ui-popover-positioner>
+        </aria-ui-popover-root>
+      `)
+
+      const { trigger, popup } = getPopover()
+      await trigger.click()
+      await expect.element(popup).toBeVisible()
+      await page.getByTestId('outside').click()
+      await expect.element(popup).not.toBeVisible()
+    })
+
+    test('pressing inside the popup keeps popover open', async () => {
+      const onOpenChange = vi.fn()
+      renderPopover(html`
+        <aria-ui-popover-root @openChange=${onOpenChange}>
+          <aria-ui-popover-trigger data-testid="trigger">Trigger</aria-ui-popover-trigger>
+          <aria-ui-popover-positioner>
+            <aria-ui-popover-popup data-testid="popup">
+              <button data-testid="copy">Copy link</button>
+            </aria-ui-popover-popup>
+          </aria-ui-popover-positioner>
+        </aria-ui-popover-root>
+      `)
+
+      const { trigger, popup } = getPopover()
+      await trigger.click()
+      await expect.element(popup).toBeVisible()
+      await page.getByTestId('copy').click()
+      expect(onOpenChange).toHaveBeenCalledTimes(1)
+    })
+
+    test('moving focus outside closes popover', async () => {
+      renderPopover(html`
+        <button data-testid="outside">Outside</button>
+        <aria-ui-popover-root>
+          <aria-ui-popover-trigger data-testid="trigger">Trigger</aria-ui-popover-trigger>
+          <aria-ui-popover-positioner>
+            <aria-ui-popover-popup data-testid="popup">Content</aria-ui-popover-popup>
+          </aria-ui-popover-positioner>
+        </aria-ui-popover-root>
+      `)
+
+      const { trigger, popup } = getPopover()
+      const outside = page.getByTestId('outside')
+      await trigger.click()
+      await expect.element(popup).toHaveFocus()
+      ;(outside.element() as HTMLElement).focus()
+      await expect.element(popup).not.toBeVisible()
+      await expect.element(outside).toHaveFocus()
+    })
+
+    test('Escape in a modal dialog closes popover and keeps the dialog open', async () => {
+      renderPopover(html`
+        <dialog data-testid="dialog" aria-label="Settings">
+          <aria-ui-popover-root>
+            <aria-ui-popover-trigger data-testid="trigger">Trigger</aria-ui-popover-trigger>
+            <aria-ui-popover-positioner>
+              <aria-ui-popover-popup data-testid="popup">Content</aria-ui-popover-popup>
+            </aria-ui-popover-positioner>
+          </aria-ui-popover-root>
+        </dialog>
+      `)
+
+      const dialog = page.getByTestId('dialog').element() as HTMLDialogElement
+      dialog.showModal()
+      const { trigger, popup } = getPopover()
+      await trigger.click()
+      await expect.element(popup).toHaveFocus()
+      await userEvent.keyboard('{Escape}')
+      await expect.element(popup).not.toBeVisible()
+      expect(dialog.open).toBe(true)
     })
   })
 
@@ -463,7 +607,7 @@ function runTests() {
   })
 
   describe('APG pattern', () => {
-    test.fails('open popover matches the dialog pattern', async () => {
+    test('open popover matches the dialog pattern', async () => {
       const container = renderPopover(html`
         <aria-ui-popover-root>
           <aria-ui-popover-trigger data-testid="trigger">
@@ -471,14 +615,16 @@ function runTests() {
           </aria-ui-popover-trigger>
           <aria-ui-popover-positioner>
             <aria-ui-popover-popup data-testid="popup" aria-label="Share">
-              <button>Copy link</button>
+              <button data-testid="copy">Copy link</button>
             </aria-ui-popover-popup>
           </aria-ui-popover-positioner>
         </aria-ui-popover-root>
+        <button>Next</button>
       `)
       const { trigger, popup } = getPopover()
       await trigger.click()
       await expect.element(popup).toBeVisible()
+      await expect.element(page.getByTestId('copy')).toHaveFocus()
       await checkPattern(container, 'dialog')
     })
   })

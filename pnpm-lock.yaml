@@ -152,12 +152,6 @@ importers:
       '@floating-ui/dom':
         specifier: ^1.8.1
         version: 1.8.1
-      '@zag-js/dismissable':
-        specifier: ^1.49.5
-        version: 1.49.5
-      '@zag-js/dom-query':
-        specifier: ^1.49.5
-        version: 1.49.5
     devDependencies:
       '@aria-ui/config-vitest':
         specifier: workspace:*
