@@ -28,15 +28,15 @@ export function setupPopoverPopup(host: HostElement, _props: State<PopoverPopupP
 
   useOverlayDismiss(host, getStore)
 
-  const getIsOpenedByHover = () => getStore()?.getIsOpenedByHover() ?? false
-  const getIsModal = () => getStore()?.getIsModal() ?? false
-
-  useOverlayModal(host, getStore, () => getIsModal() && !getIsOpenedByHover())
+  useOverlayModal(host, getStore, () => {
+    const store = getStore()
+    return !!store?.getIsModal() && !store.getIsOpenedByHover()
+  })
 
   useOverlayFocus(
     host,
     getStore,
-    () => !getIsOpenedByHover(),
+    () => !getStore()?.getIsOpenedByHover(),
     () => findFirstTabbable(host) ?? host,
   )
 
