@@ -1,4 +1,5 @@
 import { FeatureDetectionInternals } from '@aria-ui/utils'
+import { sleep } from '@ocavue/utils'
 import { checkPattern } from '@ui-sdk/core/testing'
 import { html, render, type TemplateResult } from 'lit-html'
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest'
@@ -576,6 +577,28 @@ function runTests() {
       await expect.element(popup).toBeVisible()
       await expect.element(page.getByTestId('outside')).not.toHaveAttribute('inert')
       await expect.element(popup).not.toHaveAttribute('aria-modal')
+    })
+
+    test('a press on a trigger that opens on hover opens a modal popover', async () => {
+      const onOpenChange = vi.fn()
+      renderPopover(html`
+        <button data-testid="outside">Outside</button>
+        <aria-ui-popover-root modal @openChange=${onOpenChange}>
+          <aria-ui-popover-trigger .openOnHover=${true} data-testid="trigger">
+            Trigger
+          </aria-ui-popover-trigger>
+          <aria-ui-popover-positioner>
+            <aria-ui-popover-popup data-testid="popup">Content</aria-ui-popover-popup>
+          </aria-ui-popover-positioner>
+        </aria-ui-popover-root>
+      `)
+
+      const { trigger, popup } = getPopover()
+      await trigger.click()
+      await expect.element(page.getByTestId('outside')).toHaveAttribute('inert')
+      await sleep(50)
+      expect(onOpenChange).toHaveBeenCalledTimes(1)
+      await expect.element(popup).toBeVisible()
     })
   })
 
