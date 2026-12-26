@@ -2339,11 +2339,20 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@zag-js/dismissable@1.49.5':
+    resolution: {integrity: sha512-iSPLtqPGmuVCk7H9BIUJAFHpXbVHDnqm/tFYH7CNPFw9jbdGG9ce/qWhaNcTtZNQm1UrRpNUaPtvk/EfAkkL4w==}
+
   '@zag-js/dom-query@1.49.5':
     resolution: {integrity: sha512-DscAWZ+CIlvp5wLgqrmehe/dlmRU3rSlRuHyGRembGf4WeOAbJdp/IEwN8TPu6oXtRpOZ+EUdChaagl21xUzXw==}
 
+  '@zag-js/interact-outside@1.49.5':
+    resolution: {integrity: sha512-Ri8Ikd0QTCvkXBGaVOg884kPuPpIh7QxH8jyRYJqYqy86aUC596g2xABV45g91g8oJTBLmDMIXKqxuKFBKA8vg==}
+
   '@zag-js/types@1.49.5':
     resolution: {integrity: sha512-YpF340wQWJACPO+PoXLLW2QRIPf3jAakFsD+axz2kAeBUO5YdrTVozm0fZhXuqAXyJwpBqLeTktHR797UQhy5A==}
+
+  '@zag-js/utils@1.49.5':
+    resolution: {integrity: sha512-JVPSNByztIFeaJaXXMH/cZS9j8CCE1hURI/V1mcNXlCiA6U8i9AYOGa1Yhvr6nbICGFSpE8cV0AUgkKWHzeybA==}
 
   acorn-jsx@5.3.2:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
@@ -6482,13 +6491,26 @@ snapshots:
   '@yuku-toolchain/win32-x64@0.30.2':
     optional: true
 
+  '@zag-js/dismissable@1.49.5':
+    dependencies:
+      '@zag-js/dom-query': 1.49.5
+      '@zag-js/interact-outside': 1.49.5
+      '@zag-js/utils': 1.49.5
+
   '@zag-js/dom-query@1.49.5':
     dependencies:
       '@zag-js/types': 1.49.5
 
+  '@zag-js/interact-outside@1.49.5':
+    dependencies:
+      '@zag-js/dom-query': 1.49.5
+      '@zag-js/utils': 1.49.5
+
   '@zag-js/types@1.49.5':
     dependencies:
       csstype: 3.2.4
+
+  '@zag-js/utils@1.49.5': {}
 
   acorn-jsx@5.3.2(acorn@8.19.0):
     dependencies:
