@@ -1,5 +1,22 @@
 # @aria-ui/utils
 
+## 0.2.0
+
+### Minor Changes
+
+- 211e93c: The `loop` prop of `<aria-ui-listbox-root>` now works. Arrow keys stop at the first and last item by default, as the prop always documented. Before, they always wrapped around. Set `loop` to keep the wrapping.
+
+### Patch Changes
+
+- 183380b: `<aria-ui-listbox-root>` now supports typeahead: typing a character highlights the next item whose text starts with it. Typeahead is off when `eventTarget` is set.
+
+  Menu typeahead now matches the text of an item instead of its `value`, and typing the same character again moves to the next match. Each menu keeps its own typeahead state, so typing in one menu no longer affects another menu.
+
+- Updated dependencies [a28ff74]
+- Updated dependencies [a589257]
+- Updated dependencies [f86c2c6]
+  - @aria-ui/core@0.3.0
+
 ## 0.1.8
 
 ### Patch Changes

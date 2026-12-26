@@ -1,5 +1,16 @@
 # @aria-ui/core
 
+## 0.3.0
+
+### Minor Changes
+
+- a589257: `setup` now runs when the element first connects, not in the constructor. Elements keep an `id` that is set before they connect.
+
+### Patch Changes
+
+- a28ff74: Assigning `undefined` to a property now restores its default value, if a value was assigned to that property before. A framework wrapper assigns `undefined` when a prop is removed, so removing a prop from a wrapper component now restores the default.
+- f86c2c6: A context consumer now reads the correct value after it moves in the document.
+
 ## 0.2.1
 
 ### Patch Changes
