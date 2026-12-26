@@ -1,7 +1,7 @@
 {
   "name": "@aria-ui/cli",
   "type": "module",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "CLI tool for aria-ui",
   "author": "ocavue <ocavue@gmail.com>",
   "license": "MIT",
