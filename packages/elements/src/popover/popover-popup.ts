@@ -3,6 +3,7 @@ import { defineCustomElement, onMount, registerCustomElement } from '@aria-ui/co
 
 import { useOverlayDismiss } from '../overlay/overlay-dismiss.ts'
 import { findFirstTabbable, useOverlayFocus } from '../overlay/overlay-focus.ts'
+import { useOverlayModal } from '../overlay/overlay-modal.ts'
 import {
   OverlayPopupPropsDeclaration,
   setupOverlayPopup,
@@ -26,6 +27,11 @@ export function setupPopoverPopup(host: HostElement, _props: State<PopoverPopupP
   setupOverlayPopup(host, getStore)
 
   useOverlayDismiss(host, getStore)
+
+  useOverlayModal(host, getStore, () => {
+    const store = getStore()
+    return !!store?.getIsModal() && !store.getIsOpenedByHover()
+  })
 
   useOverlayFocus(
     host,
