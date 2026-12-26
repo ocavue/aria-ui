@@ -1,0 +1,123 @@
+---
+import { getElementDoc } from '../api/extract.ts'
+
+import InlineMarkdown from './InlineMarkdown.astro'
+
+interface Props {
+  name: string
+}
+
+const { props, events, dataAttributes, cssVariables } = getElementDoc(Astro.props.name)
+---
+
+{props.length > 0 && (
+  <table>
+    <thead>
+      <tr>
+        <th>Property</th>
+        <th>Attribute</th>
+        <th>Type</th>
+        <th>Default</th>
+      </tr>
+    </thead>
+    <tbody>
+      {props.map((prop) => (
+        <tr>
+          <td>
+            <code>{prop.name}</code>
+            <p>
+              <InlineMarkdown text={prop.description} />
+            </p>
+          </td>
+          <td>{prop.attribute && <code>{prop.attribute}</code>}</td>
+          <td>
+            <code>{prop.type}</code>
+          </td>
+          <td>{prop.defaultValue && <code>{prop.defaultValue}</code>}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+)}
+
+{events.length > 0 && (
+  <table>
+    <thead>
+      <tr>
+        <th>Event</th>
+        <th>Type</th>
+        <th>Detail</th>
+      </tr>
+    </thead>
+    <tbody>
+      {events.map((event) => (
+        <tr>
+          <td>
+            <code>{event.name}</code>
+            <p>
+              <InlineMarkdown text={event.description} />
+            </p>
+          </td>
+          <td>
+            <code>{event.type}</code>
+          </td>
+          <td>
+            <code>{event.detailType}</code>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+)}
+
+{dataAttributes.length > 0 && (
+  <table>
+    <thead>
+      <tr>
+        <th>Data attribute</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      {dataAttributes.map((row) => (
+        <tr>
+          <td>
+            <code>{row.name}</code>
+          </td>
+          <td>
+            <InlineMarkdown text={row.description} />
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+)}
+
+{cssVariables.length > 0 && (
+  <table>
+    <thead>
+      <tr>
+        <th>CSS variable</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      {cssVariables.map((row) => (
+        <tr>
+          <td>
+            <code>{row.name}</code>
+          </td>
+          <td>
+            <InlineMarkdown text={row.description} />
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+)}
+
+<style>
+  table :global(a) {
+    overflow-wrap: anywhere;
+  }
+</style>

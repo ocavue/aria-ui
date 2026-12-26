@@ -1,0 +1,108 @@
+---
+title: Menu
+description: A list of actions that opens from a trigger.
+---
+
+import ApiReference from '../../../components/ApiReference.astro'
+import Example from '../../../components/Example.astro'
+
+<Example name="menu/basic" />
+
+## Anatomy
+
+```html
+<aria-ui-menu-root>
+  <aria-ui-menu-trigger></aria-ui-menu-trigger>
+  <aria-ui-menu-positioner>
+    <aria-ui-menu-popup>
+      <aria-ui-menu-item></aria-ui-menu-item>
+
+      <aria-ui-menu-submenu-root>
+        <aria-ui-menu-submenu-trigger></aria-ui-menu-submenu-trigger>
+        <aria-ui-menu-positioner>
+          <aria-ui-menu-popup>
+            <aria-ui-menu-item></aria-ui-menu-item>
+          </aria-ui-menu-popup>
+        </aria-ui-menu-positioner>
+      </aria-ui-menu-submenu-root>
+    </aria-ui-menu-popup>
+  </aria-ui-menu-positioner>
+</aria-ui-menu-root>
+```
+
+- `aria-ui-menu-root` keeps the open state.
+- `aria-ui-menu-trigger` opens and closes the menu.
+- `aria-ui-menu-positioner` places the popup next to the trigger. See [Positioning](/guides/positioning/).
+- `aria-ui-menu-popup` has the `menu` role and contains the items.
+- `aria-ui-menu-item` is one action. It dispatches `select` when the user selects it.
+- `aria-ui-menu-submenu-root` and `aria-ui-menu-submenu-trigger` nest a menu in a menu.
+
+## Examples
+
+### Disabled items
+
+Set `disabled` on an item. Keyboard navigation skips a disabled item.
+
+<Example name="menu/disabled-items" />
+
+### Submenu
+
+Put an `aria-ui-menu-submenu-root` in the popup. Its trigger is an item of the parent menu. Set `placement="right-start"` on its positioner to open the submenu at the side.
+
+<Example name="menu/submenu" />
+
+### Nested submenus
+
+A submenu can contain another submenu.
+
+<Example name="menu/nested-submenu" />
+
+## Keyboard
+
+Focus moves to the popup when the menu opens and returns to the trigger when it closes. The first item is highlighted when the menu opens.
+
+| Key                                               | Action                                                                         |
+| ------------------------------------------------- | ------------------------------------------------------------------------------ |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> on the trigger | Opens or closes the menu.                                                      |
+| <kbd>ArrowDown</kbd>                              | Highlights the next item. After the last item, it goes to the first item.      |
+| <kbd>ArrowUp</kbd>                                | Highlights the previous item. Before the first item, it goes to the last item. |
+| <kbd>Home</kbd>                                   | Highlights the first item.                                                     |
+| <kbd>End</kbd>                                    | Highlights the last item.                                                      |
+| <kbd>Enter</kbd>, <kbd>Space</kbd>                | Selects the highlighted item, or opens its submenu.                            |
+| <kbd>ArrowRight</kbd>                             | Opens the submenu of the highlighted item.                                     |
+| <kbd>ArrowLeft</kbd>                              | Closes the current submenu.                                                    |
+| <kbd>Escape</kbd>                                 | Closes the current menu. In a submenu, the parent menu stays open.             |
+| <kbd>Tab</kbd>                                    | Closes the menu and all its submenus.                                          |
+| A character                                       | Highlights the next item that starts with the typed characters.                |
+
+A click outside the menu closes the menu and all its submenus.
+
+## API
+
+### aria-ui-menu-root
+
+<ApiReference name="MenuRoot" />
+
+### aria-ui-menu-trigger
+
+<ApiReference name="MenuTrigger" />
+
+### aria-ui-menu-positioner
+
+<ApiReference name="MenuPositioner" />
+
+### aria-ui-menu-popup
+
+<ApiReference name="MenuPopup" />
+
+### aria-ui-menu-item
+
+<ApiReference name="MenuItem" />
+
+### aria-ui-menu-submenu-root
+
+<ApiReference name="MenuSubmenuRoot" />
+
+### aria-ui-menu-submenu-trigger
+
+<ApiReference name="MenuSubmenuTrigger" />

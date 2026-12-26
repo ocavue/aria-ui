@@ -1,0 +1,64 @@
+---
+title: Tooltip
+description: A short text that shows when the user hovers or focuses a trigger.
+---
+
+import ApiReference from '../../../components/ApiReference.astro'
+import Example from '../../../components/Example.astro'
+
+<Example name="tooltip/basic" />
+
+## Anatomy
+
+```html
+<aria-ui-tooltip-root>
+  <aria-ui-tooltip-trigger></aria-ui-tooltip-trigger>
+  <aria-ui-tooltip-positioner>
+    <aria-ui-tooltip-popup></aria-ui-tooltip-popup>
+  </aria-ui-tooltip-positioner>
+</aria-ui-tooltip-root>
+```
+
+- `aria-ui-tooltip-root` keeps the open state.
+- `aria-ui-tooltip-trigger` opens the tooltip on hover and on focus. While the tooltip is open, the trigger points to the popup with `aria-describedby`.
+- `aria-ui-tooltip-positioner` places the popup next to the trigger. See [Positioning](/guides/positioning/).
+- `aria-ui-tooltip-popup` contains the text.
+
+## Examples
+
+### Placement
+
+Set `placement` on the positioner.
+
+<Example name="tooltip/placement" />
+
+### Adjacent tooltips
+
+When one tooltip closes, the next tooltip opens with no delay for a short time. The user can move across a toolbar and read each tooltip at once.
+
+<Example name="tooltip/group" />
+
+## Keyboard
+
+| Key                              | Action                                        |
+| -------------------------------- | --------------------------------------------- |
+| <kbd>Tab</kbd> to the trigger    | Opens the tooltip after the `openDelay` time. |
+| <kbd>Escape</kbd> on the trigger | Closes the tooltip.                           |
+
+## API
+
+### aria-ui-tooltip-root
+
+<ApiReference name="TooltipRoot" />
+
+### aria-ui-tooltip-trigger
+
+<ApiReference name="TooltipTrigger" />
+
+### aria-ui-tooltip-positioner
+
+<ApiReference name="TooltipPositioner" />
+
+### aria-ui-tooltip-popup
+
+<ApiReference name="TooltipPopup" />

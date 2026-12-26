@@ -1,0 +1,39 @@
+---
+title: Introduction
+description: What Aria UI is and which package to use.
+sidebar:
+  order: 1
+---
+
+Aria UI is a set of unstyled, accessible web components. Each component is a group of custom elements that render in the light DOM.
+
+```html
+<aria-ui-listbox-root>
+  <aria-ui-listbox-item value="apple">Apple</aria-ui-listbox-item>
+  <aria-ui-listbox-item value="banana">Banana</aria-ui-listbox-item>
+</aria-ui-listbox-root>
+```
+
+The elements add roles, ARIA attributes, focus management, and keyboard interaction. You write the markup and the styles.
+
+## Principles
+
+- **Light DOM only.** The elements have no Shadow DOM. Your global CSS and your utility classes apply directly.
+- **Unstyled.** The elements ship no CSS. See [Styling](/guides/styling/).
+- **Accessible.** The elements follow the [WAI-ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/).
+- **Composable.** A component is split into parts, such as `root`, `trigger`, `positioner`, `popup`, and `item`. Each part is one custom element.
+
+## Packages
+
+| Package                                                                | Use it to                                                                                                   |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [`@aria-ui/elements`](https://www.npmjs.com/package/@aria-ui/elements) | Use the ready-made elements: listbox, menu, popover, and tooltip.                                           |
+| [`@aria-ui/core`](https://www.npmjs.com/package/@aria-ui/core)         | Write your own light-DOM custom elements with signals.                                                      |
+| [`@aria-ui/utils`](https://www.npmjs.com/package/@aria-ui/utils)       | Reuse the hooks that the elements are built from.                                                           |
+| [`@aria-ui/cli`](https://www.npmjs.com/package/@aria-ui/cli)           | Generate typed wrappers for React, Preact, Vue, Svelte, and Solid 2. See [Frameworks](/guides/frameworks/). |
+
+## Next steps
+
+- [Install the package](/getting-started/installation/) and render your first popover.
+- Browse the components: [Listbox](/components/listbox/), [Menu](/components/menu/), [Popover](/components/popover/), and [Tooltip](/components/tooltip/).
+- Open the [playground](/playground/) to try every example on its own page.

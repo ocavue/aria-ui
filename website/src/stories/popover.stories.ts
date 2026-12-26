@@ -1,17 +1,17 @@
-import PopoverStory from './popover.astro'
+import Story from './story.astro'
 
 export default {
-  component: PopoverStory,
+  component: Story,
 }
 
 export const Basic = {
-  args: { story: 'basic' },
+  args: { name: 'popover/basic' },
 }
 
 export const DefaultOpen = {
-  args: { story: 'default-open' },
+  args: { name: 'popover/default-open' },
 }
 
 export const OpenOnHover = {
-  args: { story: 'open-on-hover' },
+  args: { name: 'popover/open-on-hover' },
 }
