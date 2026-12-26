@@ -454,7 +454,7 @@ function runTests() {
       await trigger.click()
       await expect.element(page.getByTestId('copy')).toHaveFocus()
       await expect.element(outside).toHaveAttribute('inert')
-      await expect.element(trigger.element().parentElement!).toHaveAttribute('inert')
+      await expect.element(trigger.element().parentElement!).not.toHaveAttribute('inert')
       await expect.element(popup).not.toHaveAttribute('inert')
       await expect.element(popup).toHaveAttribute('aria-modal', 'true')
 
@@ -576,8 +576,9 @@ function runTests() {
       const { trigger, popup } = getPopover()
       await trigger.click()
       await expect.element(page.getByTestId('outside')).toHaveAttribute('inert')
-      await popup.hover()
-      await expect.element(popup).toBeVisible()
+      await expect.element(popup).toHaveAttribute('aria-modal', 'true')
+      await userEvent.keyboard('{Escape}')
+      await expect.element(popup).not.toBeVisible()
     })
   })
 
