@@ -28,9 +28,16 @@ import Example from '../../../components/Example.astro'
 
 ### Open by default
 
-Set `default-open` on the root.
+Set `default-open` on the root. The popup takes the focus when the page loads. See the [example in the playground](/playground/dashboard/popover/default-open/).
 
-<Example name="popover/default-open" />
+```html
+<aria-ui-popover-root default-open>
+  <aria-ui-popover-trigger tabindex="0">Open</aria-ui-popover-trigger>
+  <aria-ui-popover-positioner>
+    <aria-ui-popover-popup>Content</aria-ui-popover-popup>
+  </aria-ui-popover-positioner>
+</aria-ui-popover-root>
+```
 
 ### Open on hover
 

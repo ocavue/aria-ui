@@ -115,3 +115,9 @@ const { props, events, dataAttributes, cssVariables } = getElementDoc(Astro.prop
     </tbody>
   </table>
 )}
+
+<style>
+  table :global(a) {
+    overflow-wrap: anywhere;
+  }
+</style>

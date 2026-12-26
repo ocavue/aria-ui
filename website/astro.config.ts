@@ -18,6 +18,7 @@ export default defineConfig({
         { label: 'Getting Started', items: [{ autogenerate: { directory: 'getting-started' } }] },
         { label: 'Guides', items: [{ autogenerate: { directory: 'guides' } }] },
         { label: 'Components', items: [{ autogenerate: { directory: 'components' } }] },
+        { label: 'Playground', link: '/playground/' },
       ],
       customCss: ['./src/styles/docs.css'],
       plugins: [

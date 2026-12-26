@@ -17,7 +17,11 @@ const { html, css } = getExample(name)
   <div class="example-preview">
     <ExamplePreview name={name} />
   </div>
-  <a class="example-link" href={`/playground/dashboard/${name}/`}>
+  <a
+    class="example-link"
+    href={`/playground/dashboard/${name}/`}
+    aria-label={`Open ${name} in playground`}
+  >
     Open in playground
   </a>
 </div>

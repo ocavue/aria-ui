@@ -24,7 +24,6 @@ const storySources = import.meta.glob<string>('../stories/*.stories.ts', {
 })
 
 export interface Example {
-  name: string
   Component: AstroComponentFactory
   html: string
   css: string | undefined
@@ -41,5 +40,5 @@ export function getExample(name: string): Example {
   if (!storySources[`../stories/${group}.stories.ts`]?.includes(`'${name}'`)) {
     throw new Error(`The example "${name}" has no story in src/stories/${group}.stories.ts`)
   }
-  return { name, Component, html, css: cssSources[`./${group}/${group}.css`] }
+  return { Component, html, css: cssSources[`./${group}/${group}.css`] }
 }
