@@ -1,0 +1,72 @@
+---
+title: Popover
+description: A popup with any content, anchored to a trigger.
+---
+
+import ApiReference from '../../../components/ApiReference.astro'
+import Example from '../../../components/Example.astro'
+
+<Example name="popover/basic" />
+
+## Anatomy
+
+```html
+<aria-ui-popover-root>
+  <aria-ui-popover-trigger></aria-ui-popover-trigger>
+  <aria-ui-popover-positioner>
+    <aria-ui-popover-popup></aria-ui-popover-popup>
+  </aria-ui-popover-positioner>
+</aria-ui-popover-root>
+```
+
+- `aria-ui-popover-root` keeps the open state.
+- `aria-ui-popover-trigger` opens and closes the popover.
+- `aria-ui-popover-positioner` places the popup next to the trigger. See [Positioning](/guides/positioning/).
+- `aria-ui-popover-popup` has the `dialog` role and contains your content.
+
+## Examples
+
+### Open by default
+
+Set `default-open` on the root. The popup takes the focus when the page loads. See the [example in the playground](/playground/dashboard/popover/default-open/).
+
+```html
+<aria-ui-popover-root default-open>
+  <aria-ui-popover-trigger tabindex="0">Open</aria-ui-popover-trigger>
+  <aria-ui-popover-positioner>
+    <aria-ui-popover-popup>Content</aria-ui-popover-popup>
+  </aria-ui-popover-positioner>
+</aria-ui-popover-root>
+```
+
+### Open on hover
+
+Set `open-on-hover` on the trigger. Use `delay` and `close-delay` to set the wait time in milliseconds.
+
+<Example name="popover/open-on-hover" />
+
+## Keyboard
+
+When the popover opens, focus moves to the first focusable element in the popup, or to the popup itself. Focus returns to the trigger when the popover closes. A popover that opens on hover does not move focus.
+
+| Key                                               | Action                       |
+| ------------------------------------------------- | ---------------------------- |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> on the trigger | Opens or closes the popover. |
+
+## API
+
+### aria-ui-popover-root
+
+<ApiReference name="PopoverRoot" />
+
+### aria-ui-popover-trigger
+
+<ApiReference name="PopoverTrigger" />
+
+### aria-ui-popover-positioner
+
+<ApiReference name="PopoverPositioner" />
+
+### aria-ui-popover-popup
+
+<ApiReference name="PopoverPopup" />

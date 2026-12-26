@@ -11,13 +11,16 @@
   },
   "devDependencies": {
     "@aria-ui/elements": "workspace:*",
+    "@astrojs/starlight": "^0.43.4",
     "@ocavue/tsconfig": "^0.7.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.0.0",
     "@typescript/lib-dom": "npm:@types/web@^0.0.369",
     "astro": "^7.5.3",
     "astrobook": "^0.13.3",
+    "starlight-theme-nova": "^0.12.3",
     "tailwindcss": "^4.3.5",
+    "ts-morph": "^29.1.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.6"
   }

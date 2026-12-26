@@ -37,6 +37,9 @@
 <script>
   const input = document.getElementById('listbox-filter-input')
   const root = document.getElementById('listbox-filter-root')
+  customElements.whenDefined('aria-ui-listbox-root').then(() => {
+    root.eventTarget = input
+  })
   input.addEventListener('input', (e) => {
     root.query = e.target.value
   })
