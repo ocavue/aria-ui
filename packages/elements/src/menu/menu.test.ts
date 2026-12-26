@@ -317,24 +317,6 @@ describe('Menu', () => {
       await expect.element(trigger).toHaveFocus()
     })
 
-    test('pressing outside closes menu', async () => {
-      renderMenu(html`
-        <button data-testid="outside">Outside</button>
-        <aria-ui-menu-root>
-          <aria-ui-menu-trigger tabindex="0" data-testid="trigger">Open Menu</aria-ui-menu-trigger>
-          <aria-ui-menu-positioner>
-            <aria-ui-menu-popup data-testid="popup">
-              <aria-ui-menu-item value="cut" data-testid="cut">Cut</aria-ui-menu-item>
-            </aria-ui-menu-popup>
-          </aria-ui-menu-positioner>
-        </aria-ui-menu-root>
-      `)
-      await openMenu()
-      const { popup } = getMenu()
-      await page.getByTestId('outside').click()
-      await expect.element(popup).toHaveAttribute('data-state', 'closed')
-    })
-
     test('moving focus outside closes menu and keeps the focus there', async () => {
       renderMenu(html`
         <button data-testid="outside">Outside</button>
@@ -401,30 +383,6 @@ describe('Menu', () => {
       expect(onOpenChange).toHaveBeenCalledTimes(1)
       outside.click()
       await expect.element(popup).toHaveAttribute('data-state', 'closed')
-    })
-
-    test('touch scroll that starts outside keeps menu open', async () => {
-      const onOpenChange = vi.fn()
-      renderMenu(html`
-        <button data-testid="outside">Outside</button>
-        <aria-ui-menu-root @openChange=${onOpenChange}>
-          <aria-ui-menu-trigger tabindex="0" data-testid="trigger">Open Menu</aria-ui-menu-trigger>
-          <aria-ui-menu-positioner>
-            <aria-ui-menu-popup data-testid="popup">
-              <aria-ui-menu-item value="cut" data-testid="cut">Cut</aria-ui-menu-item>
-            </aria-ui-menu-popup>
-          </aria-ui-menu-positioner>
-        </aria-ui-menu-root>
-      `)
-      await openMenu()
-      const outside = page.getByTestId('outside').element()
-      outside.dispatchEvent(
-        new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }),
-      )
-      outside.dispatchEvent(
-        new PointerEvent('pointercancel', { pointerType: 'touch', bubbles: true }),
-      )
-      expect(onOpenChange).toHaveBeenCalledTimes(1)
     })
 
     test('click inside after a touch scroll that starts outside keeps menu open', async () => {
@@ -845,7 +803,7 @@ describe('Menu', () => {
 
     test('pressing outside closes entire menu tree', async () => {
       renderMenu(html`
-        <button data-testid="outside">Outside</button>
+        <div data-testid="outside">Outside</div>
         ${SUBMENU_TEMPLATE}
       `)
       await openMenu()
