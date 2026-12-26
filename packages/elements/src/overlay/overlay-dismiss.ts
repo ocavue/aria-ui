@@ -7,8 +7,6 @@ import type { OverlayStore } from './overlay-store.ts'
 const escapeLayers: HTMLElement[] = []
 
 /**
- * Closes the overlay when the user dismisses its popup.
- *
  * @internal
  */
 export function useOverlayDismiss(
