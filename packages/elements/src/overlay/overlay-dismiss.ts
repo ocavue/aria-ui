@@ -24,10 +24,6 @@ export function useOverlayDismiss(
     const doc = host.ownerDocument
     let hasOutsideTouch = false
 
-    const dismiss = () => {
-      if (store.getIsOpen()) store.requestOpenChange(false)
-    }
-
     const isInside = (event: Event) => {
       const path = event.composedPath()
       const anchor = store.getAnchorElement()
@@ -35,7 +31,7 @@ export function useOverlayDismiss(
     }
 
     const dismissOutside = (event: Event) => {
-      if (!isInside(event)) dismiss()
+      if (!isInside(event)) store.requestOpenChange(false)
     }
 
     escapeLayers.push(host)
@@ -49,7 +45,7 @@ export function useOverlayDismiss(
         if (event.key !== 'Escape' || event.isComposing) return
         if (escapeLayers[escapeLayers.length - 1] !== host) return
         if (isInside(event)) event.preventDefault()
-        dismiss()
+        store.requestOpenChange(false)
       },
       listenerOptions,
     )
@@ -64,9 +60,7 @@ export function useOverlayDismiss(
     doc.addEventListener(
       'click',
       (event) => {
-        if (!hasOutsideTouch) return
-        hasOutsideTouch = false
-        dismissOutside(event)
+        if (hasOutsideTouch) dismissOutside(event)
       },
       listenerOptions,
     )
